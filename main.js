@@ -29,10 +29,15 @@ function appIconPath() {
 function createWindow() {
   const saved = readWindowState();
   const bounds = saved.bounds && isOnScreen(saved.bounds) ? saved.bounds : { width: 1200, height: 800 };
+  // Settings -> Appearance -> Display -> "Use the system title bar": off (the default) draws
+  // Prism's own title bar with themed minimise / maximise / close buttons; on keeps the
+  // system frame (handy on tiling window managers). Takes effect on the next launch.
+  const customFrame = !saved.nativeFrame;
   const win = new BrowserWindow({
     ...bounds,
     minWidth: 360,
     minHeight: 480,
+    frame: !customFrame,
     icon: appIconPath(),
     webPreferences: {
       nodeIntegration: false,
@@ -44,13 +49,21 @@ function createWindow() {
   });
   if (saved.maximized) win.maximize();
 
-  win.loadFile(path.join(__dirname, 'www', 'index.html'));
+  win.loadFile(path.join(__dirname, 'www', 'index.html'), customFrame ? { query: { frame: 'custom' } } : undefined);
   win.setMenuBarVisibility(false);
 
+  // The page's title bar shows a "restore" icon while maximised, and pauses its animated
+  // background while the window is minimised or hidden in the tray.
+  const sendWin = () => { if (!win.isDestroyed()) win.webContents.send('win:state', { maximized: win.isMaximized(), fullscreen: win.isFullScreen(), hidden: !win.isVisible() || win.isMinimized() }); };
+  for (const ev of ['maximize', 'unmaximize', 'enter-full-screen', 'leave-full-screen', 'minimize', 'restore', 'show', 'hide']) win.on(ev, sendWin);
+  win.webContents.on('did-finish-load', sendWin);
+
+  // Remembers the last normal size, which includes a snapped (half-screen) size, so the
+  // window comes back the way you left it; a maximised window keeps its size from before.
   const save = () => {
     if (win.isDestroyed()) return;
     const normal = !win.isMaximized() && !win.isMinimized() && !win.isFullScreen();
-    writeWindowState({ maximized: win.isMaximized(), bounds: normal ? win.getBounds() : readWindowState().bounds });
+    writeWindowState({ maximized: win.isMaximized(), bounds: normal ? win.getBounds() : (win.isMaximized() && win.getNormalBounds ? win.getNormalBounds() : readWindowState().bounds) });
   };
   let saveTimer = null;
   const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, 600); };
@@ -106,6 +119,12 @@ function openMini() {
   miniWin.on('closed', () => { miniWin = null; if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('mini:closed'); });
   if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('mini:opened');
 }
+// Title bar buttons (frameless window) and the "system title bar" setting.
+ipcMain.on('win:minimize', (e) => { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.minimize(); });
+ipcMain.on('win:maximize', (e) => { const w = BrowserWindow.fromWebContents(e.sender); if (w) { if (w.isMaximized()) w.unmaximize(); else w.maximize(); } });
+ipcMain.on('win:close', (e) => { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.close(); });
+ipcMain.handle('win:get-native-frame', () => !!readWindowState().nativeFrame);
+ipcMain.on('win:set-native-frame', (e, on) => writeWindowState({ nativeFrame: !!on }));
 ipcMain.on('mini:toggle', () => { if (miniWin && !miniWin.isDestroyed()) miniWin.close(); else openMini(); });
 ipcMain.on('mini:state', (event, state) => { if (miniWin && !miniWin.isDestroyed()) miniWin.webContents.send('mini:state', state); });
 ipcMain.on('mini:command', (event, cmd) => {
@@ -619,7 +638,7 @@ function hideToTray() {
 function trayCommand(type) { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('mini:command', { type }); }
 function buildTrayMenu() {
   if (!tray) return;
-  const t = trayState, song = t.title ? `${t.title}${t.artist ? ' — ' + t.artist : ''}` : 'Nothing playing';
+  const t = trayState, song = t.title ? `${t.title}${t.artist ? ' · ' + t.artist : ''}` : 'Nothing playing';
   tray.setToolTip(t.title ? `Prism · ${song}` : 'Prism');
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: song.length > 60 ? song.slice(0, 57) + '…' : song, enabled: false },

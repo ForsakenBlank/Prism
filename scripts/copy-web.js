@@ -10,6 +10,17 @@ const FILES = [
     "mini.html", "style.css", "sw.js", "sync.js", "tags.js", "themes.js", "trim-worker.js"
 ];
 
+// Folders copied whole: the bundled fonts (woff2 files and their licences).
+const DIRS = ["fonts"];
+
 fs.mkdirSync(path.join(root, "www"), { recursive: true });
 for (const f of FILES) fs.copyFileSync(path.join(root, f), path.join(root, "www", f));
-console.log(`Copied ${FILES.length} files into www/`);
+let extra = 0;
+for (const d of DIRS) {
+    const from = path.join(root, d), to = path.join(root, "www", d);
+    if (!fs.existsSync(from)) continue;
+    fs.rmSync(to, { recursive: true, force: true });
+    fs.mkdirSync(to, { recursive: true });
+    for (const f of fs.readdirSync(from)) { fs.copyFileSync(path.join(from, f), path.join(to, f)); extra++; }
+}
+console.log(`Copied ${FILES.length} files and ${extra} font files into www/`);

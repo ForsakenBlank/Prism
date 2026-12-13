@@ -13,18 +13,33 @@
         // The saved layout (Settings → Appearance → Layout) goes on before the page draws, so it
         // doesn't flash the Classic one first. app.v2.js (UI BASES) owns these and keeps them up to date.
         (function () {
-            var b = { nav: "side", player: "bar", queue: "side", panels: "flat", headings: "bold", library: "grid", density: "comfy", radius: 10 };
+            // Studio is the default; the built-ins here must match UI_BUILTIN in app.v2.js.
+            var BUILTIN = {
+                classic: { nav: "side", player: "bar", queue: "side", panels: "flat", headings: "bold", library: "grid", density: "comfy", radius: 10, chrome: "flat", gap: 0, sw: "normal", np: "big", art: "rounded" },
+                studio: { nav: "side", player: "bar", queue: "side", panels: "flat", headings: "bold", library: "grid", density: "comfy", radius: 12, chrome: "inset", gap: 8, sw: "normal", np: "split", art: "rounded" },
+                modern: { nav: "top", player: "float", queue: "drawer", panels: "cards", headings: "mono", library: "grid", density: "compact", radius: 14, chrome: "inset", gap: 10, sw: "normal", np: "split", art: "rounded" },
+                focus: { nav: "rail", player: "island", queue: "drawer", panels: "open", headings: "bold", library: "grid", density: "comfy", radius: 16, chrome: "inset", gap: 10, sw: "normal", np: "minimal", art: "rounded" },
+                half: { nav: "rail", player: "bar", queue: "drawer", panels: "flat", headings: "bold", library: "list", density: "compact", radius: 12, chrome: "inset", gap: 6, sw: "narrow", np: "big", art: "rounded" }
+            };
+            var b = {}, k;
+            for (k in BUILTIN.studio) b[k] = BUILTIN.studio[k];
+            var root = document.documentElement, w = window.innerWidth;
             try {
                 var s = JSON.parse(localStorage.getItem("spootify-ui") || "null") || {};
-                var pick = s.base === "modern" ? { nav: "top", player: "float", queue: "drawer", panels: "cards", headings: "mono", density: "compact", radius: 12 }
-                    : (s.custom || []).filter(function (c) { return c && c.id === s.base; })[0] || {};
-                for (var k in pick) if (k in b) b[k] = pick[k];
+                var id = s.base || "studio";
+                // Saved custom layouts made before the new knobs start from Classic's values for them.
+                var pick = BUILTIN[id] || (s.custom || []).filter(function (c) { return c && c.id === id; })[0];
+                if (pick && !BUILTIN[id]) for (k in BUILTIN.classic) b[k] = BUILTIN.classic[k];
+                for (k in pick || {}) if (k in b) b[k] = pick[k];
+                if (window.location.search.indexOf("frame=custom") >= 0) root.setAttribute("data-frame", "custom");
             } catch (e) {}
-            var root = document.documentElement, w = window.innerWidth;
-            if (w > 768 && b.nav === "side" && w < 1000) b.nav = "rail";
+            if (w > 768 && b.nav === "side" && w < 960) b.nav = "rail";
             if (w > 768 && b.queue === "side" && w < 1180) b.queue = "drawer";
-            for (var key in b) if (key !== "radius") root.setAttribute("data-ui-" + key, b[key]);
+            if (w > 768 && b.player === "island" && w < 700) b.player = "bar";
+            for (var key in b) if (key !== "radius" && key !== "gap") root.setAttribute("data-ui-" + key, b[key]);
             root.style.setProperty("--ui-r", (Number(b.radius) || 0) + "px");
+            root.style.setProperty("--ui-rk", String((Number(b.radius) || 0) / 10));
+            root.style.setProperty("--panel-gap", (b.chrome === "inset" ? Number(b.gap) || 0 : 0) + "px");
         })();
     </script>
     <script>
@@ -38,43 +53,61 @@
 <body>
     <div id="theme-bg" class="theme-layer" aria-hidden="true" hidden></div>
     <div id="boot-progress" class="boot-progress" aria-hidden="true"><div></div></div>
+    <!-- Boot splash: the logo for a moment while the app starts; CSS fades it out on its own -->
+    <div class="boot-splash" aria-hidden="true"><svg viewBox="0 0 24 24" class="prism-logo boot-logo" aria-hidden="true"><rect x="2" y="9" width="3" height="6" rx="1.5"/><rect x="6.25" y="6.75" width="3" height="10.5" rx="1.5"/><rect x="10.5" y="5" width="3" height="14" rx="1.5"/><rect x="14.75" y="7.5" width="3" height="9" rx="1.5"/><rect x="19" y="9.5" width="3" height="5" rx="1.5"/></svg></div>
+    <!-- Title bar (desktop app, when the system frame is off): drag area + window buttons -->
+    <header class="titlebar" id="titlebar">
+        <span class="titlebar-brand"><svg viewBox="0 0 24 24" class="prism-logo " aria-hidden="true"><rect x="2" y="9" width="3" height="6" rx="1.5"/><rect x="6.25" y="6.75" width="3" height="10.5" rx="1.5"/><rect x="10.5" y="5" width="3" height="14" rx="1.5"/><rect x="14.75" y="7.5" width="3" height="9" rx="1.5"/><rect x="19" y="9.5" width="3" height="5" rx="1.5"/></svg><span>Prism</span></span>
+        <span class="titlebar-title" id="titlebar-title"></span>
+        <span class="titlebar-btns">
+            <button type="button" class="titlebar-btn" id="tb-tray" title="Close to tray (keeps playing) &middot; Ctrl+W" aria-label="Close to tray" hidden><svg viewBox="0 0 24 24" class="ic"><path d="M12 4v10m0 0-4-4m4 4 4-4M5 19h14"/></svg></button>
+            <button type="button" class="titlebar-btn" id="tb-min" title="Minimise" aria-label="Minimise"><svg viewBox="0 0 24 24" class="ic"><path d="M6 12h12"/></svg></button>
+            <button type="button" class="titlebar-btn" id="tb-max" title="Maximise" aria-label="Maximise"><svg viewBox="0 0 24 24" class="ic"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg></button>
+            <button type="button" class="titlebar-btn close" id="tb-close" title="Close" aria-label="Close"><svg viewBox="0 0 24 24" class="ic"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+        </span>
+    </header>
     <div class="app-container">
         <!-- Top bar: the navigation for layouts that put it at the top (Settings → Appearance → Layout) -->
         <nav class="top-nav" id="top-nav" aria-label="Main">
-            <div class="top-brand"><svg viewBox="0 0 24 24" class="top-brand-icon"><path d="M12 2.5c.4 4.6 2.9 7.1 7.5 7.5-4.6.4-7.1 2.9-7.5 7.5-.4-4.6-2.9-7.1-7.5-7.5 4.6-.4 7.1-2.9 7.5-7.5Z" fill="var(--accent)"/></svg><span>Prism</span></div>
+            <div class="top-brand"><svg viewBox="0 0 24 24" class="prism-logo top-brand-icon" aria-hidden="true"><rect x="2" y="9" width="3" height="6" rx="1.5"/><rect x="6.25" y="6.75" width="3" height="10.5" rx="1.5"/><rect x="10.5" y="5" width="3" height="14" rx="1.5"/><rect x="14.75" y="7.5" width="3" height="9" rx="1.5"/><rect x="19" y="9.5" width="3" height="5" rx="1.5"/></svg><span>Prism</span></div>
             <div class="top-tabs" role="tablist">
                 <button type="button" class="top-tab" data-top="home">Home</button>
-                <button type="button" class="top-tab" data-top="library" aria-haspopup="true">Library <svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <button type="button" class="top-tab" data-top="library" aria-haspopup="true">Library <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
                 <button type="button" class="top-tab" data-top="liked">Liked</button>
                 <button type="button" class="top-tab" data-top="stats">Stats</button>
                 <button type="button" class="top-tab" data-top="settings">Settings</button>
             </div>
             <div class="top-tools">
-                <button type="button" id="tray-hide-top" class="brand-close" title="Close to tray (keeps playing) · Ctrl+W" aria-label="Close to tray" hidden><svg viewBox="0 0 24 24"><path d="M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>
+                <button type="button" id="tray-hide-top" class="brand-close" title="Close to tray (keeps playing) · Ctrl+W" aria-label="Close to tray" hidden><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M5 12h14"/></svg></button>
             </div>
         </nav>
         <!-- Desktop sidebar -->
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-brand">
-                <svg viewBox="0 0 24 24" class="brand-icon"><circle cx="12" cy="12" r="10.5" fill="var(--accent)"/><circle cx="12" cy="12" r="7.4" fill="none" stroke="var(--on-accent-icon)" stroke-opacity="0.4" stroke-width="0.9"/><circle cx="12" cy="12" r="5.2" fill="none" stroke="var(--on-accent-icon)" stroke-opacity="0.3" stroke-width="0.8"/><path d="M10.3 8.9v6.2l4.9-3.1z" fill="var(--on-accent-icon)"/></svg>
+                <svg viewBox="0 0 24 24" class="prism-logo brand-icon" aria-hidden="true"><rect x="2" y="9" width="3" height="6" rx="1.5"/><rect x="6.25" y="6.75" width="3" height="10.5" rx="1.5"/><rect x="10.5" y="5" width="3" height="14" rx="1.5"/><rect x="14.75" y="7.5" width="3" height="9" rx="1.5"/><rect x="19" y="9.5" width="3" height="5" rx="1.5"/></svg>
                 <span>Prism</span>
-                <button type="button" id="tray-hide-btn" class="brand-close" title="Close to tray (keeps playing) · Ctrl+W. Quit from the tray icon or Ctrl+Q" aria-label="Close to tray" hidden><svg viewBox="0 0 24 24"><path d="M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>
+                <button type="button" id="tray-hide-btn" class="brand-close" title="Close to tray (keeps playing) · Ctrl+W. Quit from the tray icon or Ctrl+Q" aria-label="Close to tray" hidden><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M5 12h14"/></svg></button>
             </div>
             <button id="home-btn" class="nav-btn active">
-                <svg viewBox="0 0 24 24"><path d="M3 10.8 12 3l9 7.8v9.7a.5.5 0 0 1-.5.5H15v-6H9v6H3.5a.5.5 0 0 1-.5-.5v-9.7Z"/></svg>
+                <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 10.4 12 4l8 6.4V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-8.6Z"/></svg>
                 <span>Home</span>
             </button>
             <button id="create-playlist-btn" class="nav-btn accent-btn">
-                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                 <span>Create Playlist</span>
             </button>
             <hr class="sidebar-rule">
             <div class="sidebar-section-label">Your Library</div>
+            <div class="lib-chips" id="lib-chips" role="tablist" aria-label="Show in your library">
+                <button type="button" class="chip active" data-lib="all">All</button>
+                <button type="button" class="chip" data-lib="playlists">Playlists</button>
+                <button type="button" class="chip" data-lib="artists">Artists</button>
+            </div>
             <ul id="playlist-links"></ul>
         </aside>
 
         <button id="toggle-sidebar-btn" class="sidebar-toggle-arrow" aria-label="Collapse sidebar"></button>
-        <button type="button" id="tray-hide-float" class="tray-hide-float" title="Close to tray (keeps playing) · Ctrl+W" aria-label="Close to tray" hidden><svg viewBox="0 0 24 24"><path d="M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>
+        <button type="button" id="tray-hide-float" class="tray-hide-float" title="Close to tray (keeps playing) · Ctrl+W" aria-label="Close to tray" hidden><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M5 12h14"/></svg></button>
 
         <main class="main-content" id="main-content">
             <!-- HOME -->
@@ -86,7 +119,7 @@
                     </div>
                     <div class="library-actions">
                         <button id="dj-open-btn" class="utility-btn dj-open-btn" title="Mix two songs live">
-                            <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z" fill="currentColor"/></svg>
+                            <svg viewBox="0 0 24 24" width="16" height="16" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/></svg>
                             DJ
                         </button>
                         <button id="import-link-home-btn" class="utility-btn">From Link</button>
@@ -95,22 +128,22 @@
                         <label class="utility-btn" for="import-library-input">Import</label>
                         <input type="file" id="import-library-input" accept="application/json,.json" multiple hidden>
                         <button id="quiet-open-btn" class="quiet-open-btn" type="button" aria-label="Quiet mode" title="Quiet mode: just the background and the essentials">
-                            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z" fill="currentColor"/></svg>
+                            <svg viewBox="0 0 24 24" width="18" height="18" class="ic" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
                         </button>
                     </div>
                 </div>
                 <button id="stats-card" class="stats-card" type="button" aria-label="Open your most listened songs">
-                    <div class="stats-card-icon"><svg viewBox="0 0 24 24"><path d="M5 12h3v8H5zM10.5 4h3v16h-3zM16 8h3v12h-3z"/></svg></div>
+                    <div class="stats-card-icon"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M5 20v-7M10.5 20V5M16 20v-9M21 20H3"/></svg></div>
                     <div class="stats-card-text">
                         <div class="stats-card-title">Most Listened</div>
                         <div class="stats-card-subtitle" id="stats-card-subtitle">Play something to start tracking</div>
                     </div>
                     <div class="stats-card-chart" id="stats-card-chart" aria-hidden="true" hidden></div>
                     <div class="stats-card-arts" id="stats-card-arts"></div>
-                    <svg class="stats-card-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                    <svg class="ic stats-card-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
                 </button>
                 <div id="sotd-card" class="sotd-card" role="button" tabindex="0" aria-label="Play the song of the day" hidden>
-                    <div class="sotd-art-wrap"><img id="sotd-art" src="" alt=""><span class="sotd-play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7-11-7Z"/></svg></span></div>
+                    <div class="sotd-art-wrap"><img id="sotd-art" src="" alt=""><span class="sotd-play"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path class="ic-fill" d="M8 5.7v12.6a1 1 0 0 0 1.52.85l10.1-6.3a1 1 0 0 0 0-1.7L9.52 4.85A1 1 0 0 0 8 5.7Z"/></svg></span></div>
                     <div class="sotd-text">
                         <span class="sotd-label">Song of the day</span>
                         <strong id="sotd-title"></strong>
@@ -118,11 +151,11 @@
                         <span id="sotd-reason" class="sotd-reason"></span>
                     </div>
                     <button type="button" id="sotd-reroll" class="sotd-reroll" aria-label="Pick another song" title="Pick another">
-                        <svg viewBox="0 0 24 24"><path d="M17.6 6.4A8 8 0 1 0 19.7 14h-2.1a6 6 0 1 1-1.4-6.2L13 11h7V4l-2.4 2.4Z"/></svg>
+                        <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.5"/><path d="M20 4v4.5h-4.5"/></svg>
                     </button>
                 </div>
                 <div class="search-container">
-                    <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    <svg class="ic search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
                     <input type="text" id="home-search" class="search-input" placeholder="Search songs, artists, playlists..." autocomplete="off" spellcheck="false">
                     <button id="home-search-clear" class="search-clear" style="display:none" aria-label="Clear search">&times;</button>
                 </div>
@@ -155,17 +188,19 @@
                 <div class="playlists-head">
                     <h2 class="section-title playlists-heading" id="playlists-heading">Your playlists</h2>
                     <button type="button" id="playlist-sort-btn" class="playlist-sort-btn" aria-label="Sort playlists" hidden>
-                        <svg viewBox="0 0 24 24"><path d="M3 7h12v2H3V7Zm0 4h8v2H3v-2Zm0 4h5v2H3v-2Zm15-8h2v9.2l2.3-2.3 1.4 1.4-4.7 4.7-4.7-4.7 1.4-1.4 2.3 2.3V7Z"/></svg>
+                        <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 7h10M4 12h7M4 17h4M18 6v12m0 0-3-3m3 3 3-3"/></svg>
                         <span>Your order</span>
                     </button>
                 </div>
                 <div id="no-playlists-msg" class="empty-state" style="display:none">
-                    <svg viewBox="0 0 24 24" width="48" height="48"><path d="M9 18V5l12-2v13" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg>
-                    <p>No playlists yet</p>
-                    <span>Create one to get started &mdash; or drop audio files anywhere</span>
+                    <svg viewBox="0 0 24 24" class="ic"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                    <p>No playlists yet. Drop music files anywhere, or:</p>
+                    <button type="button" class="accent-btn" id="empty-create-btn">Create a playlist</button>
                 </div>
                 <div id="no-search-results" class="empty-state" style="display:none">
+                    <svg viewBox="0 0 24 24" class="ic"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                     <p>Nothing matches your search</p>
+                    <button type="button" class="utility-btn" id="empty-clear-search">Clear search</button>
                 </div>
                 <div class="playlist-grid" id="playlist-grid"></div>
                 </section>
@@ -174,7 +209,7 @@
             <!-- PLAYLIST VIEW -->
             <div id="playlist-view" class="view" style="display:none;">
                 <button id="back-to-home-btn" class="back-btn">
-                    <svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 18 9 12l6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                    <svg viewBox="0 0 24 24" width="20" height="20" class="ic" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
                     Back
                 </button>
                 <header id="playlist-header" class="playlist-header-container">
@@ -193,7 +228,7 @@
                         </div>
                         <div class="playlist-actions">
                             <button id="play-all-btn" class="play-all-btn" aria-label="Play all">
-                                <svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7-11-7Z" fill="currentColor"/></svg>
+                                <svg viewBox="0 0 24 24" width="22" height="22" class="ic" aria-hidden="true"><path class="ic-fill" d="M8 5.7v12.6a1 1 0 0 0 1.52.85l10.1-6.3a1 1 0 0 0 0-1.7L9.52 4.85A1 1 0 0 0 8 5.7Z"/></svg>
                             </button>
                             <button id="add-song-btn" class="accent-btn">+ Add Songs</button>
                             <button id="import-link-btn" class="utility-btn">&#8595; From Link</button>
@@ -202,7 +237,7 @@
                     </div>
                 </header>
                 <div class="search-container">
-                    <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    <svg class="ic search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
                     <input type="text" id="playlist-search" class="search-input" placeholder="Search songs..." autocomplete="off" spellcheck="false">
                     <button id="playlist-search-clear" class="search-clear" style="display:none" aria-label="Clear search">&times;</button>
                 </div>
@@ -245,8 +280,11 @@
                 <div><h2>Queue</h2><span>Drag songs to reorder</span></div>
                 <button id="clear-queue-btn" class="utility-btn">Clear</button>
             </div>
+            <h3 class="queue-label" id="now-heading">Now playing</h3>
+            <div id="queue-now" class="queue-now"></div>
+            <h3 class="queue-label" id="queue-heading">Next in queue</h3>
             <div id="queue-list" class="drag-list" data-list="queue"></div>
-            <h3 id="next-heading">Next from playlist</h3>
+            <h3 id="next-heading" class="queue-label">Next from playlist</h3>
             <div id="next-list" class="drag-list" data-list="next"></div>
         </aside>
     </div>
@@ -289,10 +327,10 @@
                 <input type="range" id="volume-bar" min="0" max="100" value="80" aria-label="Volume">
             </div>
             <button id="mini-player-btn" class="icon-btn" aria-label="Mini player" title="Mini player (stays on top)" hidden>
-                <svg viewBox="0 0 24 24" width="18" height="18"><path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6h-2V5H5v14h6v2H5a2 2 0 0 1-2-2V5Zm10 9a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-6Z" fill="currentColor"/></svg>
+                <svg viewBox="0 0 24 24" width="18" height="18" class="ic" aria-hidden="true"><rect x="3" y="4.5" width="18" height="14" rx="2.5"/><rect class="ic-fill" x="12" y="11" width="6.5" height="5" rx="1.2"/></svg>
             </button>
             <button id="settings-btn" class="icon-btn" aria-label="Settings" title="Settings">
-                <svg viewBox="0 0 24 24" width="18" height="18"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.26.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58ZM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2Z" fill="currentColor"/></svg>
+                <svg viewBox="0 0 24 24" width="18" height="18" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.26.6.85 1 1.51 1.04H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
             </button>
         </div>
     </footer>
@@ -308,10 +346,10 @@
             </div>
             <button class="like-btn mini-like" id="mini-like-btn" aria-label="Save to Liked Songs"></button>
             <button class="mini-play-btn" id="mini-play-btn" aria-label="Play">
-                <svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5v14l11-7-11-7Z" fill="currentColor"/></svg>
+                <svg viewBox="0 0 24 24" width="28" height="28" class="ic" aria-hidden="true"><path class="ic-fill" d="M8 5.7v12.6a1 1 0 0 0 1.52.85l10.1-6.3a1 1 0 0 0 0-1.7L9.52 4.85A1 1 0 0 0 8 5.7Z"/></svg>
             </button>
             <button class="mini-next-btn" id="mini-next-btn" aria-label="Next">
-                <svg viewBox="0 0 24 24" width="22" height="22"><path d="M16 5h2v14h-2V5ZM5 19l10-7L5 5v14Z" fill="currentColor"/></svg>
+                <svg viewBox="0 0 24 24" width="22" height="22" class="ic" aria-hidden="true"><path class="ic-fill" d="M5.5 6.3v11.4a1 1 0 0 0 1.55.83l8.35-5.7a1 1 0 0 0 0-1.66L7.05 5.47A1 1 0 0 0 5.5 6.3Z"/><path d="M18 5.5v13" stroke-width="2.2"/></svg>
             </button>
         </div>
     </div>
@@ -319,19 +357,19 @@
     <!-- MOBILE bottom navigation -->
     <nav class="mobile-bottom-nav" id="mobile-bottom-nav">
         <button class="bottom-nav-item active" data-tab="home" id="tab-home">
-            <svg viewBox="0 0 24 24"><path d="M3 10.8 12 3l9 7.8v9.7a.5.5 0 0 1-.5.5H15v-6H9v6H3.5a.5.5 0 0 1-.5-.5v-9.7Z"/></svg>
+            <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 10.4 12 4l8 6.4V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-8.6Z"/></svg>
             <span>Home</span>
         </button>
         <button class="bottom-nav-item" data-tab="create" id="tab-create">
-            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
+            <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
             <span>Create</span>
         </button>
         <button class="bottom-nav-item" data-tab="import" id="tab-import">
-            <svg viewBox="0 0 24 24"><path d="M10.6 13.4a1 1 0 0 1 0-1.4l2.8-2.8a1 1 0 1 1 1.4 1.4l-2.8 2.8a1 1 0 0 1-1.4 0Zm-2.1 4.2a3 3 0 0 1 0-4.2l2.1-2.1a1 1 0 0 0-1.4-1.4l-2.1 2.1a5 5 0 0 0 7 7l2.1-2.1a1 1 0 0 0-1.4-1.4l-2.1 2.1a3 3 0 0 1-4.2 0Zm7-11.2a3 3 0 0 1 0 4.2l-2.1 2.1a1 1 0 1 0 1.4 1.4l2.1-2.1a5 5 0 0 0-7-7L7.8 7.1a1 1 0 0 0 1.4 1.4l2.1-2.1a3 3 0 0 1 4.2 0Z"/></svg>
+            <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>
             <span>Import</span>
         </button>
         <button class="bottom-nav-item" data-tab="settings" id="tab-settings">
-            <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.26.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58ZM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2Z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.26.6.85 1 1.51 1.04H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
             <span>Settings</span>
         </button>
     </nav>
@@ -341,11 +379,11 @@
         <div id="np-theme-bg" class="theme-layer np-theme-bg" aria-hidden="true" hidden></div>
         <div class="np-header">
             <button class="np-collapse-btn" id="np-collapse-btn" aria-label="Collapse">
-                <svg viewBox="0 0 24 24" width="28" height="28"><path d="M7 10l5 5 5-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                <svg viewBox="0 0 24 24" width="28" height="28" class="ic" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
             <div class="np-source" id="np-source">Playing from playlist</div>
             <button class="np-options-btn dots-trigger-btn" id="np-options-btn" aria-label="Options">
-                <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" class="ic" aria-hidden="true"><circle class="ic-fill" cx="12" cy="5.5" r="1.6"/><circle class="ic-fill" cx="12" cy="12" r="1.6"/><circle class="ic-fill" cx="12" cy="18.5" r="1.6"/></svg>
             </button>
         </div>
         <div class="np-art-container">
@@ -373,28 +411,28 @@
         </div>
         <div class="np-controls">
             <button class="np-ctrl-btn" id="np-shuffle-btn" aria-label="Shuffle">
-                <svg viewBox="0 0 24 24"><path d="M17 3h4v4h-2V6h-2.4l-3.2 4.1-1.3-1.6L15.6 4H19V3h-2ZM4 7h3.4l10.2 13H19v-1h2v4h-4v-2h-1.4L5.4 9H4V7Zm0 10h1.4l3.2-4.1 1.3 1.6L6.4 19H4v-2Z"/></svg>
+                <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M3 7h3.2c2 0 3.3 1 4.3 2.7l3 5.6c1 1.7 2.3 2.7 4.3 2.7H21"/><path d="M3 17h3.2c1.2 0 2.1-.4 2.9-1.1M14.9 8.1c.8-.7 1.7-1.1 2.9-1.1H21"/><path d="m18 4 3 3-3 3M18 14l3 3-3 3"/></svg>
             </button>
             <button class="np-ctrl-btn np-ctrl-lg" id="np-prev-btn" aria-label="Previous">
-                <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6V5Zm3 7 10 7V5L9 12Z"/></svg>
+                <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path class="ic-fill" d="M18.5 6.3v11.4a1 1 0 0 1-1.55.83L8.6 12.83a1 1 0 0 1 0-1.66l8.35-5.7a1 1 0 0 1 1.55.83Z"/><path d="M6 5.5v13" stroke-width="2.2"/></svg>
             </button>
             <button class="np-play-btn" id="np-play-btn" aria-label="Play">
-                <svg viewBox="0 0 24 24" width="32" height="32"><path d="M8 5v14l11-7-11-7Z" fill="currentColor"/></svg>
+                <svg viewBox="0 0 24 24" width="32" height="32" class="ic" aria-hidden="true"><path class="ic-fill" d="M8 5.7v12.6a1 1 0 0 0 1.52.85l10.1-6.3a1 1 0 0 0 0-1.7L9.52 4.85A1 1 0 0 0 8 5.7Z"/></svg>
             </button>
             <button class="np-ctrl-btn np-ctrl-lg" id="np-next-btn" aria-label="Next">
-                <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2V5ZM5 19l10-7L5 5v14Z"/></svg>
+                <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path class="ic-fill" d="M5.5 6.3v11.4a1 1 0 0 0 1.55.83l8.35-5.7a1 1 0 0 0 0-1.66L7.05 5.47A1 1 0 0 0 5.5 6.3Z"/><path d="M18 5.5v13" stroke-width="2.2"/></svg>
             </button>
             <button class="np-ctrl-btn" id="np-loop-btn" aria-label="Loop">
-                <svg viewBox="0 0 24 24"><path d="M7 7h9.6L15 5.4 16.4 4 20.4 8l-4 4L15 10.6 16.6 9H7a3 3 0 0 0-3 3H2a5 5 0 0 1 5-5Zm10 10H7.4L9 18.6 7.6 20l-4-4 4-4L9 13.4 7.4 15H17a3 3 0 0 0 3-3h2a5 5 0 0 1-5 5Z"/></svg>
+                <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m17 2.5 3 3-3 3"/><path d="M4 11v-1.5A4 4 0 0 1 8 5.5h12"/><path d="m7 21.5-3-3 3-3"/><path d="M20 13v1.5a4 4 0 0 1-4 4H4"/></svg>
             </button>
         </div>
         <div class="np-queue-section">
             <div class="np-queue-header">
-                <h3>Queue</h3>
+                <h3>Up next</h3>
                 <button class="np-queue-clear" id="np-queue-clear">Clear</button>
             </div>
             <div class="np-queue-list drag-list" id="np-queue-list" data-list="queue"></div>
-            <div class="np-next-label" id="np-next-label">Next up</div>
+            <div class="np-next-label queue-label" id="np-next-label">Next up</div>
             <div class="np-queue-list drag-list" id="np-next-list" data-list="next"></div>
         </div>
     </div>
@@ -406,11 +444,11 @@
                 <h2>Most Listened</h2>
                 <span class="settings-header-spacer"></span>
                 <button type="button" id="wrapped-open-btn" class="wrapped-open-btn" title="Your year (or month) in music">
-                    <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 2l2.4 5.6L20 10l-5.6 2.4L12 18l-2.4-5.6L4 10l5.6-2.4L12 2Zm7 13 1 2.3 2.3 1-2.3 1L19 22l-1-2.3-2.3-1 2.3-1L19 15Z" fill="currentColor"/></svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" class="ic" aria-hidden="true"><path d="M12 3.5c.6 4.2 2.4 6.2 6.5 7-4.1.8-5.9 2.8-6.5 7-.6-4.2-2.4-6.2-6.5-7 4.1-.8 5.9-2.8 6.5-7Z"/><path d="M19 15.5c.25 1.6.9 2.3 2.5 2.6-1.6.3-2.25 1-2.5 2.6-.25-1.6-.9-2.3-2.5-2.6 1.6-.3 2.25-1 2.5-2.6Z"/></svg>
                     Wrapped
                 </button>
                 <button id="stats-close-btn" class="settings-close-btn" aria-label="Close">
-                    <svg viewBox="0 0 24 24" width="24" height="24"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                    <svg viewBox="0 0 24 24" width="24" height="24" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
             </div>
             <div class="listen-chart">
@@ -421,9 +459,9 @@
                     <button type="button" data-value="all">All time</button>
                 </div>
                 <div class="chart-head">
-                    <button type="button" class="chart-nav" id="chart-prev" aria-label="Previous period"><svg viewBox="0 0 24 24"><path d="M15 18 9 12l6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+                    <button type="button" class="chart-nav" id="chart-prev" aria-label="Previous period"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
                     <div class="chart-head-text"><strong id="chart-total">0s</strong><span id="chart-range">This week</span></div>
-                    <button type="button" class="chart-nav" id="chart-next" aria-label="Next period"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+                    <button type="button" class="chart-nav" id="chart-next" aria-label="Next period"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
                 </div>
                 <div class="chart-badges"><span id="chart-compare" class="chart-compare" hidden></span><span id="chart-streak" class="chart-streak" hidden></span></div>
                 <div class="chart-area" id="chart-area">
@@ -477,7 +515,7 @@
             <div class="settings-header">
                 <h2>Settings</h2>
                 <button id="settings-close-btn" class="settings-close-btn" aria-label="Close">
-                    <svg viewBox="0 0 24 24" width="24" height="24"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                    <svg viewBox="0 0 24 24" width="24" height="24" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
             </div>
             <div class="settings-tabs" role="tablist">
@@ -595,17 +633,19 @@
                 </div>
               </div>
               <div class="settings-tab-panel" data-tab="appearance" style="display:none;">
+                <h3 class="settings-group-title">Layout</h3>
                 <div class="settings-group" id="ui-base-group">
                     <div class="fx-header">
-                        <label class="settings-label">Layout</label>
+                        <span class="settings-hint fx-lead">Built-in layouts and the ones you made.</span>
                         <span class="theme-head-btns"><button type="button" id="ui-base-new" class="utility-btn">New layout</button></span>
                     </div>
                     <span class="settings-hint">The shape of the app: where the navigation, player and queue sit, and how panels and headings are drawn. Themes still pick the colours.</span>
                     <div class="ui-base-grid" id="ui-base-grid"></div>
                 </div>
+                <h3 class="settings-group-title">Theme</h3>
                 <div class="settings-group">
                     <div class="fx-header">
-                        <label class="settings-label">Theme</label>
+                        <span class="settings-hint fx-lead">Colours, fonts, shapes and background.</span>
                         <span class="theme-head-btns"><button type="button" id="theme-paste-btn" class="utility-btn" title="Add a theme someone shared as a code">Paste code</button><button type="button" id="theme-new-btn" class="utility-btn">+ New theme</button></span>
                     </div>
                     <div class="theme-grid" id="theme-grid"></div>
@@ -614,13 +654,44 @@
                     <label class="settings-label">Accent Colour</label>
                     <div class="accent-swatches" id="accent-swatches"></div>
                 </div>
+                <h3 class="settings-group-title">Fonts</h3>
+                <div class="settings-group" id="font-group">
+                    <label class="settings-label">Heading font</label>
+                    <span class="settings-hint">Page titles, section headings and the song on the player.</span>
+                    <div class="tile-grid" id="head-font-grid" role="radiogroup" aria-label="Heading font"></div>
+                    <label class="settings-label settings-label-gap">Body font</label>
+                    <span class="settings-hint">Everything else: song rows, menus and settings.</span>
+                    <div class="tile-grid" id="body-font-grid" role="radiogroup" aria-label="Body font"></div>
+                    <div class="font-sample" id="font-sample" aria-hidden="true"><b>Late Night Drive</b><span>The Midnight Club · 14 songs · 52 min</span></div>
+                </div>
+                <h3 class="settings-group-title">Background</h3>
+                <div class="settings-group" id="bg-group">
+                    <div class="settings-toggle-row settings-toggle-row-first">
+                        <label for="bg-anim-toggle">Animated background</label>
+                        <input type="checkbox" id="bg-anim-toggle" class="settings-switch">
+                    </div>
+                    <span class="settings-hint">A slow moving backdrop behind the panels. It pauses when Prism is hidden or minimised, and on low battery.</span>
+                    <div class="tile-grid" id="bg-anim-grid" role="radiogroup" aria-label="Background animation"></div>
+                </div>
+                <h3 class="settings-group-title">Motion</h3>
+                <div class="settings-group">
+                    <div class="settings-toggle-row settings-toggle-row-first">
+                        <label for="reduce-motion-toggle">Reduce motion</label>
+                        <input type="checkbox" id="reduce-motion-toggle" class="settings-switch">
+                    </div>
+                    <div class="settings-toggle-row">
+                        <label for="animations-toggle">Extra animations</label>
+                        <input type="checkbox" id="animations-toggle" class="settings-switch">
+                    </div>
+                    <span class="settings-hint">Buttons, cards, rows, menus and pop-ups all move a little. Reduce motion turns every animation off, the background included. Your system's own "reduce motion" setting does the same.</span>
+                </div>
+                <h3 class="settings-group-title">Icon</h3>
                 <div class="settings-group" id="app-icon-group">
-                    <label class="settings-label">App icon</label>
                     <span class="settings-hint">The colours of the Prism icon on your home screen, taskbar and tray. Your launcher can take a moment to show it.</span>
                     <div class="app-icon-grid" id="app-icon-grid"></div>
                 </div>
+                <h3 class="settings-group-title">Display</h3>
                 <div class="settings-group">
-                    <label class="settings-label">Display</label>
                     <div class="settings-toggle-row settings-toggle-row-first">
                         <label for="art-colors-toggle">Colours from album art</label>
                         <input type="checkbox" id="art-colors-toggle" class="settings-switch">
@@ -652,19 +723,16 @@
                         <input type="checkbox" id="compact-toggle" class="settings-switch">
                     </div>
                     <div class="settings-toggle-row">
-                        <label for="reduce-motion-toggle">Reduce motion</label>
-                        <input type="checkbox" id="reduce-motion-toggle" class="settings-switch">
-                    </div>
-                    <div class="settings-toggle-row">
-                        <label for="animations-toggle">Extra animations</label>
-                        <input type="checkbox" id="animations-toggle" class="settings-switch">
-                    </div>
-                    <span class="settings-hint">Buttons, cards, rows, menus and pop-ups all move a little. Reduce motion turns every animation off.</span>
-                    <div class="settings-toggle-row">
                         <label for="native-picker-toggle">Use the system colour picker</label>
                         <input type="checkbox" id="native-picker-toggle" class="settings-switch">
                     </div>
                     <span class="settings-hint">Off: Prism's own picker, which always opens on the colour you already have.</span>
+                    <div class="settings-toggle-row" id="native-frame-row" hidden>
+                        <label for="native-frame-toggle">Use the system title bar</label>
+                        <input type="checkbox" id="native-frame-toggle" class="settings-switch">
+                    </div>
+                    <span class="settings-hint" id="native-frame-hint" hidden>Off: Prism draws its own title bar in your theme's colours. On suits tiling window managers. Takes effect the next time Prism starts.</span>
+                    <div class="settings-reset-row"><button type="button" id="appearance-reset-btn" class="utility-btn">Reset appearance</button></div>
                 </div>
                 <div class="settings-group">
                     <label class="settings-label">Star Ratings</label>
@@ -767,7 +835,7 @@
                 <div class="settings-group" id="update-group" hidden>
                     <label class="settings-label">App updates</label>
                     <div class="update-row">
-                        <span id="update-version">Prism</span>
+                        <span class="about-brand"><svg viewBox="0 0 24 24" class="prism-logo about-logo" aria-hidden="true"><rect x="2" y="9" width="3" height="6" rx="1.5"/><rect x="6.25" y="6.75" width="3" height="10.5" rx="1.5"/><rect x="10.5" y="5" width="3" height="14" rx="1.5"/><rect x="14.75" y="7.5" width="3" height="9" rx="1.5"/><rect x="19" y="9.5" width="3" height="5" rx="1.5"/></svg><span id="update-version">Prism</span></span>
                         <div class="update-actions">
                             <button type="button" id="update-check-btn" class="utility-btn">Check for updates</button>
                             <button type="button" id="update-install-btn" class="utility-btn accent-outline" hidden>Update now</button>
@@ -824,16 +892,16 @@
                     <label class="settings-label">Library</label>
                     <div class="library-tools">
                         <button type="button" id="open-bin-btn" class="library-tool">
-                            <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7Zm3-3h6l1 2H8l1-2Zm-4 2h14v2H5V6Z"/></svg>
+                            <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7"/></svg>
                             <span><strong>Recently deleted</strong><small>Get back songs and playlists from the last 30 days</small></span>
                             <em id="bin-count" class="library-tool-count"></em>
                         </button>
                         <button type="button" id="open-dup-btn" class="library-tool">
-                            <svg viewBox="0 0 24 24"><path d="M8 3h11a2 2 0 0 1 2 2v11h-2V5H8V3Zm-3 4h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm0 2v11h11V9H5Z"/></svg>
+                            <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
                             <span><strong>Find duplicates</strong><small>Songs added twice, or saved as two files</small></span>
                         </button>
                         <button type="button" id="open-storage-btn" class="library-tool">
-                            <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3H4V5Zm0 5h16v4H4v-4Zm0 6h16v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3Zm3-10.5v1h2v-1H7Zm0 6.5v1h2v-1H7Zm0 6.5v1h2v-1H7Z"/></svg>
+                            <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.75"/><path d="M4.5 5.5v13c0 1.5 3.4 2.75 7.5 2.75s7.5-1.25 7.5-2.75v-13"/><path d="M4.5 12c0 1.5 3.4 2.75 7.5 2.75s7.5-1.25 7.5-2.75"/></svg>
                             <span><strong>Storage</strong><small>What takes up space, the biggest songs, and what can be cleaned up</small></span>
                         </button>
                     </div>
@@ -904,16 +972,22 @@
         <div class="theme-editor-head">
             <h2 id="theme-editor-title">New theme</h2>
             <span class="te-head-tools">
-                <button type="button" id="te-undo-btn" class="te-icon-btn" title="Undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
-                <button type="button" id="te-redo-btn" class="te-icon-btn" title="Redo" aria-label="Redo" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+                <button type="button" id="te-undo-btn" class="te-icon-btn" title="Undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+                <button type="button" id="te-redo-btn" class="te-icon-btn" title="Redo" aria-label="Redo" disabled><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
                 <button type="button" id="te-close-btn" class="settings-close-btn" aria-label="Close">
-                    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                    <svg viewBox="0 0 24 24" width="22" height="22" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
             </span>
         </div>
         <div class="theme-editor-body">
             <div class="input-group"><label for="te-name">Name</label><input type="text" id="te-name" maxlength="32" autocomplete="off"></div>
-            <div class="te-row" id="te-base-row"><span>Start from</span><select id="te-base" class="settings-select te-select"></select></div>
+            <div class="te-row" id="te-base-row"><span>Start from</span><span class="te-inline"><select id="te-base" class="settings-select te-select"></select><button type="button" id="te-from-cover" class="utility-btn" title="Colours picked from the cover of the song that's playing">Song cover</button></span></div>
+            <!-- A small live drawing of the app in this theme, next to the controls -->
+            <div class="te-preview" id="te-preview" aria-hidden="true">
+                <div class="pv-side"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+                <div class="pv-main"><div class="pv-title">Late Night</div><div class="pv-row on"><b></b><div><span>Highway Glass</span><em>The Midnight Club</em></div></div><div class="pv-row"><b></b><div><span>Ocean Dreams</span><em>Velvet Static</em></div></div></div>
+                <div class="pv-player"><b></b><i></i></div>
+            </div>
 
             <details class="te-section" data-sec="bg" open>
                 <summary>Background</summary>
@@ -931,6 +1005,20 @@
                 </div>
                 <div class="te-row" id="te-angle-row"><span>Angle</span><input type="range" id="te-angle" class="settings-slider" min="0" max="360" step="5"></div>
                 <div class="te-row"><span>Base colour</span><input type="color" id="te-bg" aria-label="Base colour"></div>
+                <div class="te-row"><span>Light and dark pair</span><input type="checkbox" id="te-auto" class="settings-switch"></div>
+                <p class="te-hint">On: the theme comes in a light and a dark version and follows your system's setting.</p>
+            </details>
+
+            <details class="te-section" data-sec="anim">
+                <summary>Moving background <em class="te-badge" id="te-bganim-badge"></em></summary>
+                <div class="tile-grid te-bg-grid" id="te-bg-grid" role="radiogroup" aria-label="Background animation"></div>
+                <div id="te-bganim-opts">
+                    <div data-sliders="bganim"></div>
+                    <div class="te-row"><span>Colours from</span>
+                        <div class="segmented" id="te-bg-source"><button type="button" data-value="theme">Theme</button><button type="button" data-value="art">Song cover</button><button type="button" data-value="both">Both</button></div>
+                    </div>
+                    <div class="te-row"><span>React to the music</span><input type="checkbox" id="te-bg-react" class="settings-switch"></div>
+                </div>
             </details>
 
             <details class="te-section" data-sec="dots">
@@ -988,10 +1076,31 @@
             </details>
 
             <details class="te-section" data-sec="panels">
-                <summary>Panels</summary>
+                <summary>Shape</summary>
+                <div data-sliders="shape"></div>
                 <div class="te-row" id="te-glass-row"><span>See-through panels</span><input type="checkbox" id="te-glass" class="settings-switch"></div>
                 <div data-sliders="panels"></div>
                 <p class="te-hint" id="te-panels-hint"></p>
+                <div class="te-row"><span>Border around panels</span><input type="checkbox" id="te-outline" class="settings-switch"></div>
+            </details>
+
+            <details class="te-section" data-sec="type">
+                <summary>Typography</summary>
+                <div class="te-row"><span>Heading font</span><select id="te-head-font" class="settings-select te-select"></select></div>
+                <div class="te-row"><span>Body font</span><select id="te-font" class="settings-select te-select"></select></div>
+                <div class="te-font-sample" id="te-font-sample"><b>Late Night Drive</b> · 14 songs · 52 min</div>
+                <div data-sliders="type"></div>
+            </details>
+
+            <details class="te-section" data-sec="motion">
+                <summary>Motion</summary>
+                <div class="te-row"><span>Speed</span>
+                    <div class="segmented" id="te-anim-speed"><button type="button" data-value="slow">Slow</button><button type="button" data-value="normal">Normal</button><button type="button" data-value="fast">Fast</button></div>
+                </div>
+                <div class="te-row"><span>Lift on hover</span><input type="checkbox" id="te-lift" class="settings-switch"></div>
+                <div class="te-row"><span>Page change</span>
+                    <div class="segmented" id="te-page-anim"><button type="button" data-value="rise">Rise</button><button type="button" data-value="fade">Fade</button><button type="button" data-value="slide">Slide</button><button type="button" data-value="none">None</button></div>
+                </div>
             </details>
 
             <details class="te-section" data-sec="text">
@@ -1003,7 +1112,7 @@
                     <div class="te-inline"><label class="te-inline-check"><input type="checkbox" id="te-text-on"> Custom</label><input type="color" id="te-text" aria-label="Text colour"></div>
                 </div>
                 <p class="te-hint" id="te-text-hint" hidden></p>
-                <div class="te-row"><span>Font</span><select id="te-font" class="settings-select te-select"></select></div>
+                <div class="te-contrast" id="te-contrast"></div>
             </details>
 
             <details class="te-section" data-sec="elements">
@@ -1015,7 +1124,7 @@
 
             <div class="te-btn-row te-tools">
                 <button type="button" id="te-random-btn" class="utility-btn">
-                    <svg viewBox="0 0 24 24" width="15" height="15"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2.5 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm9 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm-4.5 4.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3ZM7.5 15a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm9 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z" fill="currentColor"/></svg>
+                    <svg viewBox="0 0 24 24" width="15" height="15" class="ic" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle class="ic-fill" cx="8.5" cy="8.5" r="1.3"/><circle class="ic-fill" cx="15.5" cy="8.5" r="1.3"/><circle class="ic-fill" cx="12" cy="12" r="1.3"/><circle class="ic-fill" cx="8.5" cy="15.5" r="1.3"/><circle class="ic-fill" cx="15.5" cy="15.5" r="1.3"/></svg>
                     Surprise me
                 </button>
                 <button type="button" id="te-code-btn" class="utility-btn" title="Copy a code you can send to someone (pictures stay on this device)">Copy code</button>
@@ -1036,7 +1145,7 @@
             <div class="settings-header">
                 <h2>Artist</h2>
                 <button id="artist-close-btn" class="settings-close-btn" aria-label="Close">
-                    <svg viewBox="0 0 24 24" width="24" height="24"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                    <svg viewBox="0 0 24 24" width="24" height="24" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
             </div>
             <div class="artist-hero">
@@ -1045,7 +1154,7 @@
                     <h1 id="artist-name">Artist</h1>
                     <div class="artist-meta" id="artist-meta"></div>
                     <div class="artist-actions">
-                        <button type="button" id="artist-play-btn" class="play-all-btn artist-play" aria-label="Play all"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5v14l11-7-11-7Z" fill="currentColor"/></svg></button>
+                        <button type="button" id="artist-play-btn" class="play-all-btn artist-play" aria-label="Play all"><svg viewBox="0 0 24 24" width="20" height="20" class="ic" aria-hidden="true"><path class="ic-fill" d="M8 5.7v12.6a1 1 0 0 0 1.52.85l10.1-6.3a1 1 0 0 0 0-1.7L9.52 4.85A1 1 0 0 0 8 5.7Z"/></svg></button>
                         <button type="button" id="artist-shuffle-btn" class="utility-btn">Shuffle</button>
                     </div>
                 </div>
@@ -1073,7 +1182,7 @@
             <div class="settings-header">
                 <h2>Trim audio</h2>
                 <button id="trim-close-btn" class="settings-close-btn" aria-label="Close">
-                    <svg viewBox="0 0 24 24" width="24" height="24"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                    <svg viewBox="0 0 24 24" width="24" height="24" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
             </div>
             <div class="trim-body">
@@ -1120,7 +1229,7 @@
             <div class="settings-header">
                 <h2 id="crop-title">Choose the cover</h2>
                 <button id="crop-close-btn" class="settings-close-btn" aria-label="Close">
-                    <svg viewBox="0 0 24 24" width="24" height="24"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                    <svg viewBox="0 0 24 24" width="24" height="24" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
             </div>
             <div class="crop-body">
@@ -1129,9 +1238,9 @@
                     <div class="crop-window" aria-hidden="true"></div>
                 </div>
                 <div class="crop-zoom-row">
-                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="m16 16 4.5 4.5M8 11h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" class="ic"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M8.5 11h5"/></svg>
                     <input type="range" id="crop-zoom" class="settings-slider" min="0" max="100" step="1" value="0" aria-label="Zoom">
-                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="m16 16 4.5 4.5M8 11h6M11 8v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" class="ic"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M8.5 11h5M11 8.5v5"/></svg>
                 </div>
                 <p class="te-hint crop-hint">Drag the picture to move it. Pinch, scroll or use the slider to zoom in. What's inside the square becomes the cover.</p>
                 <div id="crop-status" class="yt-status"></div>
@@ -1153,7 +1262,7 @@
                 <h2>Storage</h2>
                 <span class="settings-header-spacer"></span>
                 <button id="storage-close-btn" class="settings-close-btn" aria-label="Close">
-                    <svg viewBox="0 0 24 24" width="24" height="24"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                    <svg viewBox="0 0 24 24" width="24" height="24" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
             </div>
             <div id="storage-body" class="storage-body"></div>
@@ -1166,7 +1275,7 @@
                 <h2>Song info</h2>
                 <span class="settings-header-spacer"></span>
                 <button id="info-close-btn" class="settings-close-btn" aria-label="Close">
-                    <svg viewBox="0 0 24 24" width="24" height="24"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                    <svg viewBox="0 0 24 24" width="24" height="24" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
             </div>
             <div id="info-body" class="info-body"></div>
@@ -1179,7 +1288,7 @@
                 <span class="settings-header-spacer"></span>
                 <button type="button" id="bin-empty-btn" class="utility-btn danger" hidden>Empty</button>
                 <button id="bin-close-btn" class="settings-close-btn" aria-label="Close">
-                    <svg viewBox="0 0 24 24" width="24" height="24"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                    <svg viewBox="0 0 24 24" width="24" height="24" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
             </div>
             <p class="panel-intro">Songs you remove and playlists you delete wait here for 30 days, then they're gone for good.</p>
@@ -1195,7 +1304,7 @@
                 <span class="settings-header-spacer"></span>
                 <button type="button" id="dup-fix-all" class="utility-btn" hidden>Fix all</button>
                 <button id="dup-close-btn" class="settings-close-btn" aria-label="Close">
-                    <svg viewBox="0 0 24 24" width="24" height="24"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                    <svg viewBox="0 0 24 24" width="24" height="24" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
             </div>
             <p class="panel-intro"><strong id="dup-summary"></strong> Fixing keeps one audio file for the song (plays, likes and history are combined) and moves extra copies inside a playlist to Recently deleted.</p>
@@ -1210,7 +1319,7 @@
             <div class="wrapped-top">
                 <div class="segmented wrapped-period" id="wrapped-period"></div>
                 <button type="button" id="wrapped-close-btn" class="wrapped-close" aria-label="Close">
-                    <svg viewBox="0 0 24 24" width="24" height="24"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+                    <svg viewBox="0 0 24 24" width="24" height="24" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
             </div>
             <div class="wrapped-card" id="wrapped-card"></div>
@@ -1229,7 +1338,7 @@
                 <span class="dj-header-tools">
                 <button type="button" id="dj-reset-btn" class="utility-btn" title="Put every knob, slider and effect back to its default (songs and hot cues stay)">Reset to defaults</button>
                 <button id="dj-close-btn" class="settings-close-btn" aria-label="Close DJ">
-                    <svg viewBox="0 0 24 24" width="24" height="24"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                    <svg viewBox="0 0 24 24" width="24" height="24" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
                 </span>
             </div>
@@ -1240,11 +1349,11 @@
                 <div class="dj-picker-head">
                     <strong id="dj-picker-title">Load to deck A</strong>
                     <button type="button" id="dj-picker-close" class="settings-close-btn" aria-label="Close">
-                        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                        <svg viewBox="0 0 24 24" width="22" height="22" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                     </button>
                 </div>
                 <div class="search-container dj-picker-search">
-                    <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    <svg class="ic search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
                     <input type="text" id="dj-picker-search" class="search-input" placeholder="Search your library..." autocomplete="off" spellcheck="false">
                 </div>
                 <div id="dj-picker-list" class="stats-list dj-picker-list"></div>
@@ -1292,7 +1401,7 @@
             <div class="yt-head">
                 <h2>Import</h2>
                 <button type="button" id="yt-close-x" class="settings-close-btn" aria-label="Close">
-                    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                    <svg viewBox="0 0 24 24" width="22" height="22" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
             </div>
             <div class="segmented yt-tabs" id="yt-tabs" role="tablist">
@@ -1307,7 +1416,7 @@
             <div id="yt-search-pane" class="yt-pane yt-search-pane">
                 <form id="yt-search-form" class="yt-search-row" autocomplete="off">
                     <div class="search-container yt-search-box">
-                        <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                        <svg class="ic search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
                         <input type="text" id="yt-q" class="search-input" placeholder="Search songs, artists, albums..." autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search YouTube">
                         <button type="button" id="yt-q-clear" class="search-clear" style="display:none" aria-label="Clear search">&times;</button>
                     </div>
@@ -1346,7 +1455,7 @@
                 <div class="yt-queue-head">
                     <button type="button" id="yt-queue-toggle" class="yt-queue-title" aria-expanded="true">
                         <strong>About to import</strong><em id="yt-queue-count" class="te-badge"></em>
-                        <svg viewBox="0 0 24 24" width="16" height="16"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                        <svg viewBox="0 0 24 24" width="16" height="16" class="ic" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                     </button>
                     <button type="button" id="yt-queue-clear" class="yt-link-btn">Clear</button>
                 </div>
@@ -1372,7 +1481,7 @@
     </div>
     <!-- Shown while the import list downloads with the Import screen closed; tap to reopen it -->
     <button type="button" id="import-pill" class="import-pill" hidden aria-label="Show imports">
-        <span class="import-pill-ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="ring-bg"/><circle cx="18" cy="18" r="15" class="ring-fg" id="import-pill-arc"/></svg><svg class="import-pill-icon" viewBox="0 0 24 24"><path d="M12 3v11m0 0-4.5-4.5M12 14l4.5-4.5M5 19h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span>
+        <span class="import-pill-ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="ring-bg"/><circle cx="18" cy="18" r="15" class="ring-fg" id="import-pill-arc"/></svg><svg class="ic import-pill-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg></span>
         <span class="import-pill-text"><strong id="import-pill-title">Importing</strong><span id="import-pill-sub"></span></span>
     </button>
     <div id="confirm-overlay" class="modal-overlay" style="display:none;">
@@ -1394,6 +1503,8 @@
             <div id="ui-base-knobs" class="ui-base-knobs"></div>
             <div class="modal-actions">
                 <button type="button" id="ui-base-delete" class="te-delete-btn">Delete</button>
+                <button type="button" id="ui-base-reset" class="ui-base-ghost">Reset to built-in</button>
+                <button type="button" id="ui-base-duplicate" class="ui-base-ghost" hidden>Duplicate</button>
                 <span class="yt-actions-spacer"></span>
                 <button type="button" id="ui-base-cancel">Cancel</button>
                 <button type="button" id="ui-base-save" class="accent-action">Save layout</button>
@@ -1510,13 +1621,13 @@
         <div class="settings-panel stats-panel addfrom-panel">
             <div class="settings-header">
                 <button type="button" id="addfrom-back-btn" class="settings-close-btn addfrom-back" aria-label="Back to playlists" hidden>
-                    <svg viewBox="0 0 24 24" width="24" height="24"><path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                    <svg viewBox="0 0 24 24" width="24" height="24" class="ic" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
                 </button>
                 <h2 id="addfrom-title">Add songs</h2>
                 <span class="settings-header-spacer"></span>
                 <button type="button" id="addfrom-all-btn" class="utility-btn" hidden>Select all</button>
                 <button id="addfrom-close-btn" class="settings-close-btn" aria-label="Close">
-                    <svg viewBox="0 0 24 24" width="24" height="24"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                    <svg viewBox="0 0 24 24" width="24" height="24" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
             </div>
             <p class="panel-intro" id="addfrom-intro"></p>
@@ -1531,7 +1642,7 @@
     <!-- Quiet mode: the background and the bare controls, nothing else drawn -->
     <div id="quiet-overlay" class="quiet-overlay" hidden>
         <button type="button" id="quiet-back-btn" class="quiet-back" aria-label="Leave quiet mode">
-            <svg viewBox="0 0 24 24" width="24" height="24"><path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+            <svg viewBox="0 0 24 24" width="24" height="24" class="ic" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
         </button>
         <div class="quiet-card">
             <img id="quiet-art" class="quiet-art" src="" alt="">
@@ -1542,15 +1653,15 @@
             <div class="quiet-progress" id="quiet-progress" role="slider" aria-label="Seek" tabindex="0"><div class="quiet-progress-fill" id="quiet-progress-fill"></div></div>
             <div class="quiet-times"><span id="quiet-time">0:00</span><span id="quiet-total">0:00</span></div>
             <div class="quiet-controls">
-                <button type="button" id="quiet-prev-btn" aria-label="Previous"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 5h2v14H6V5Zm13 14L9 12l10-7v14Z" fill="currentColor"/></svg></button>
+                <button type="button" id="quiet-prev-btn" aria-label="Previous"><svg viewBox="0 0 24 24" width="22" height="22" class="ic" aria-hidden="true"><path class="ic-fill" d="M18.5 6.3v11.4a1 1 0 0 1-1.55.83L8.6 12.83a1 1 0 0 1 0-1.66l8.35-5.7a1 1 0 0 1 1.55.83Z"/><path d="M6 5.5v13" stroke-width="2.2"/></svg></button>
                 <button type="button" id="quiet-play-btn" class="quiet-play" aria-label="Play"></button>
-                <button type="button" id="quiet-next-btn" aria-label="Next"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M16 5h2v14h-2V5ZM5 19l10-7L5 5v14Z" fill="currentColor"/></svg></button>
+                <button type="button" id="quiet-next-btn" aria-label="Next"><svg viewBox="0 0 24 24" width="22" height="22" class="ic" aria-hidden="true"><path class="ic-fill" d="M5.5 6.3v11.4a1 1 0 0 0 1.55.83l8.35-5.7a1 1 0 0 0 0-1.66L7.05 5.47A1 1 0 0 0 5.5 6.3Z"/><path d="M18 5.5v13" stroke-width="2.2"/></svg></button>
             </div>
         </div>
     </div>
     <div id="drop-overlay" class="drop-overlay" hidden>
         <div class="drop-box">
-            <svg viewBox="0 0 24 24" width="44" height="44"><path d="M9 18V5l12-2v13" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24" width="44" height="44" class="ic" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>
             <strong id="drop-title">Drop to add songs</strong>
             <span id="drop-sub">Title, artist and cover art come from the files' tags</span>
         </div>

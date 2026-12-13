@@ -7,10 +7,18 @@
      It has no audio of its own; app.v2.js sends it state and it sends back commands
      through window.electronAPI.mini (see main.js MINI PLAYER). -->
 <style>
+    /* The bundled Poppins (fonts/), the app's default face, so the mini player matches it. */
+    @font-face { font-family: "Poppins"; font-style: normal; font-display: swap; font-weight: 400; src: url(fonts/poppins-latin-400-normal.woff2) format("woff2"); }
+    @font-face { font-family: "Poppins"; font-style: normal; font-display: swap; font-weight: 600; src: url(fonts/poppins-latin-600-normal.woff2) format("woff2"); }
+    @font-face { font-family: "Poppins"; font-style: normal; font-display: swap; font-weight: 700; src: url(fonts/poppins-latin-700-normal.woff2) format("woff2"); }
+    .logo { width: 14px; height: 14px; align-self: center; order: -1; margin: 0 4px 0 2px; opacity: 0.85; flex-shrink: 0; }
+    .logo rect { fill: var(--accent); }
+    .logo rect:nth-child(3) { fill: color-mix(in srgb, var(--accent) 50%, var(--accent-2, var(--accent))); }
+    .logo rect:nth-child(5) { fill: var(--accent-2, var(--accent)); }
     :root { --bg: #121212; --surface: #1c1c1c; --text-1: #fff; --text-3: #9a9a9a; --accent: #1db954; --accent-grad: #1db954; --on-accent: #000; --fg-rgb: 255, 255, 255; }
     * { box-sizing: border-box; margin: 0; }
     html, body { height: 100%; overflow: hidden; }
-    body { font-family: var(--font, 'Segoe UI', sans-serif); color: var(--text-1); background: var(--bg); -webkit-user-select: none; user-select: none; -webkit-app-region: drag; display: flex; flex-direction: column; }
+    body { font-family: var(--font, "Poppins", 'Segoe UI', sans-serif); color: var(--text-1); background: var(--bg); -webkit-user-select: none; user-select: none; -webkit-app-region: drag; display: flex; flex-direction: column; }
     .tint { position: fixed; inset: 0; background: radial-gradient(120% 140% at 0% 50%, var(--tint, transparent), transparent 70%); opacity: 0.55; pointer-events: none; transition: background 0.6s; }
     .row { position: relative; flex: 1; display: flex; align-items: center; gap: 12px; padding: 10px 10px 6px 10px; min-height: 0; }
     .art { width: 76px; height: 76px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: rgba(var(--fg-rgb), 0.08); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); cursor: pointer; -webkit-app-region: no-drag; }
@@ -55,6 +63,7 @@
     <div class="side">
         <button data-cmd="show-main" aria-label="Open Prism" title="Open Prism"><svg viewBox="0 0 24 24"><path d="M14 3h7v7h-2V6.4l-8.3 8.3-1.4-1.4L17.6 5H14V3ZM5 5h6v2H5v12h12v-6h2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/></svg></button>
         <button data-cmd="close" aria-label="Close mini player" title="Close"><svg viewBox="0 0 24 24"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7l-1.4-1.4L9.2 12 2.9 5.7l1.4-1.4 6.3 6.3 6.3-6.3 1.4 1.4Z"/></svg></button>
+        <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="3" height="6" rx="1.5"/><rect x="6.25" y="6.75" width="3" height="10.5" rx="1.5"/><rect x="10.5" y="5" width="3" height="14" rx="1.5"/><rect x="14.75" y="7.5" width="3" height="9" rx="1.5"/><rect x="19" y="9.5" width="3" height="5" rx="1.5"/></svg>
     </div>
 </div>
 <div class="bar" id="bar"><div class="fill" id="fill"></div></div>

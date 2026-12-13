@@ -39,6 +39,19 @@ contextBridge.exposeInMainWorld('electronAPI', {
     quit: () => ipcRenderer.send('app:quit'),
     setState: (state) => ipcRenderer.send('tray:state', state)
   },
+  // Window buttons for Prism's own title bar (see main.js), and its maximised / hidden state.
+  win: {
+    minimize: () => ipcRenderer.send('win:minimize'),
+    maximize: () => ipcRenderer.send('win:maximize'),
+    close: () => ipcRenderer.send('win:close'),
+    getNativeFrame: () => ipcRenderer.invoke('win:get-native-frame'),
+    setNativeFrame: (on) => ipcRenderer.send('win:set-native-frame', !!on),
+    onState: (callback) => {
+      const handler = (_event, data) => callback(data);
+      ipcRenderer.on('win:state', handler);
+      return () => ipcRenderer.removeListener('win:state', handler);
+    }
+  },
   // The theme's base colour, used as the window background on the next launch.
   setBackground: (color) => ipcRenderer.send('app:set-background', String(color || '')),
   // Settings -> Appearance -> App icon: the window, mini player and tray icon colours.

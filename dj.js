@@ -606,7 +606,7 @@
         // Nothing typed: what you've played most recently first, then A–Z.
         list.sort((a, b) => terms.length ? cmpText(a.song.title, b.song.title)
             : ((listenStats[b.key]?.lastPlayed || 0) - (listenStats[a.key]?.lastPlayed || 0)) || cmpText(a.song.title, b.song.title));
-        if (!list.length) { pickerList.innerHTML = `<div class="stats-empty">${terms.length ? "Nothing matches" : "Your library is empty — add some songs first"}</div>`; return; }
+        if (!list.length) { pickerList.innerHTML = `<div class="stats-empty">${terms.length ? "Nothing matches" : "Your library is empty. Add some songs first"}</div>`; return; }
         const other = pickerDeck === decks.a ? decks.b : decks.a;
         pickerList.innerHTML = list.slice(0, 200).map(({ song, key }) => `<div class="stats-row dj-pick" data-key="${escapeHtml(key)}">
             <img src="${escapeHtml(song.art || DEFAULT_ART)}" alt="" loading="lazy">

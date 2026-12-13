@@ -19,38 +19,73 @@
         compact: false, cardSize: "m", reduceMotion: false, nativeColorPicker: false,
         showStats: true, miniChart: true, showRecent: true, showAdded: true, showSongOfDay: true, showDj: true, showRated: true,
         starsInLists: true, starsOnPlayer: true, vizExtreme: false, animations: true, showQuiet: true,
-        quietArt: true, quietText: true, quietProgress: true, quietButtons: true, quietDrift: false, quietSmooth: false
+        quietArt: true, quietText: true, quietProgress: true, quietButtons: true, quietDrift: false, quietSmooth: false,
+        // 2026-12: fonts picked here win over the theme's (null = the theme's own), the animated
+        // background can be switched off for every theme, and the desktop window can use the
+        // system's own title bar instead of Prism's (Linux tiling window managers).
+        headingFont: null, bodyFont: null, bgAnimations: true, nativeFrame: false,
+        // Settings -> Appearance -> Background: one animation for every theme (null = each theme's own).
+        bgOverride: null
     };
 
     // style: classic = solid app + tinted main panel (the original look);
     //        linear / glow / aurora = the colours paint the whole window; plain = just the base colour.
     // glass: panels are see-through so the background runs behind them.
+    // Every built-in has a matching animated background (bgAnim, see BACKGROUND ANIMATIONS).
     const BASE_THEMES = [
         { id: "spootify", name: "Prism", mode: "dark", style: "classic", bg: "#0a0a0a", colors: ["#1a1a2e"],
-          accent: "#1DB954", accentHi: "#1ed760", accentInk: "#1ed760", onAccent: "#ffffff", onAccentIcon: "#000000" },
+          accent: "#1DB954", accentHi: "#1ed760", accentInk: "#1ed760", onAccent: "#ffffff", onAccentIcon: "#000000", bgAnim: "mesh", bgIntensity: 30 },
+        { id: "violet", name: "Violet Dusk", mode: "dark", style: "glow", bg: "#0e0b17", surface: "#141022",
+          colors: ["#3b1f6e", "#5b2a86", "#1e1b4b"], glass: true, glassBlur: 26, panelOpacity: 62, accent: "#a78bfa", accent2: "#f0abfc", headWeight: 800, bgAnim: "aurora", bgIntensity: 45 },
         { id: "midnight", name: "Midnight", mode: "dark", style: "aurora", bg: "#070718", surface: "#0d0c26",
-          colors: ["#3b2a9e", "#6d28d9", "#0e7490"], glass: true, accent: "#a78bfa", accent2: "#22d3ee" },
+          colors: ["#3b2a9e", "#6d28d9", "#0e7490"], glass: true, accent: "#a78bfa", accent2: "#22d3ee", bgAnim: "aurora", bgIntensity: 55 },
+        { id: "graphite", name: "Graphite", mode: "dark", style: "plain", bg: "#111214", surface: "#16171a",
+          colors: ["#2a2c31", "#1d1f23"], glass: false, accent: "#e4e4e7", accent2: "#a1a1aa", onAccent: "#111214", onAccentIcon: "#111214",
+          font: "inter", headFont: "inter", headWeight: 700, roundness: 80, bgAnim: "mesh", bgIntensity: 20 },
+        { id: "nord", name: "Nord", mode: "dark", style: "linear", angle: 170, bg: "#2e3440", surface: "#3b4252",
+          colors: ["#3b4252", "#2e3440", "#434c5e"], glass: true, panelOpacity: 70, accent: "#88c0d0", accent2: "#81a1c1",
+          font: "manrope", headFont: "manrope", bgAnim: "waves", bgIntensity: 40 },
         { id: "ember", name: "Ember", mode: "dark", style: "glow", bg: "#120807", surface: "#1a0c0a",
-          colors: ["#9a3412", "#9d174d", "#7c2d12"], glass: true, accent: "#fb923c", accent2: "#f43f5e" },
+          colors: ["#9a3412", "#9d174d", "#7c2d12"], glass: true, accent: "#fb923c", accent2: "#f43f5e", bgAnim: "bokeh", bgIntensity: 50 },
+        { id: "sunset", name: "Sunset", mode: "dark", style: "aurora", bg: "#170b14", surface: "#1f0f1a",
+          colors: ["#be185d", "#ea580c", "#6d28d9"], glass: true, accent: "#fb7185", accent2: "#fdba74", headFont: "outfit", bgAnim: "waves", bgIntensity: 55 },
+        { id: "forest", name: "Forest", mode: "dark", style: "glow", bg: "#08110c", surface: "#0d1811",
+          colors: ["#14532d", "#065f46", "#365314"], glass: true, accent: "#4ade80", accent2: "#a3e635", font: "dmsans", headFont: "dmsans", bgAnim: "bokeh", bgIntensity: 40 },
         { id: "neon", name: "OLED Neon", mode: "dark", style: "glow", bg: "#000000", surface: "#000000",
-          colors: ["#4a0843", "#053447", "#16002b"], glass: false, accent: "#ff3cac", accent2: "#2bd2ff" },
+          colors: ["#4a0843", "#053447", "#16002b"], glass: false, accent: "#ff3cac", accent2: "#2bd2ff", headFont: "grotesk", bgAnim: "stars", bgIntensity: 60 },
         { id: "cloud", name: "Cloud", mode: "light", style: "linear", angle: 160, bg: "#f3f5fb", surface: "#f6f7fc",
-          colors: ["#dde6ff", "#eee4ff", "#fde6f2"], glass: true, accent: "#4f46e5", accent2: "#9333ea" },
+          colors: ["#dde6ff", "#eee4ff", "#fde6f2"], glass: true, accent: "#4f46e5", accent2: "#9333ea", bgAnim: "mesh", bgIntensity: 45 },
         { id: "peach", name: "Peach", mode: "light", style: "glow", bg: "#fff5ee", surface: "#fff8f3",
-          colors: ["#fdd2ad", "#fbcde6", "#ffe2c4"], glass: true, accent: "#ea580c", accent2: "#db2777" },
+          colors: ["#fdd2ad", "#fbcde6", "#ffe2c4"], glass: true, accent: "#ea580c", accent2: "#db2777", bgAnim: "mesh", bgIntensity: 50 },
         { id: "mint", name: "Mint", mode: "light", style: "aurora", bg: "#effaf5", surface: "#f3fbf7",
-          colors: ["#b5efd4", "#c0e5fb", "#fcefc0"], glass: true, accent: "#059669", accent2: "#0284c7" }
+          colors: ["#b5efd4", "#c0e5fb", "#fcefc0"], glass: true, accent: "#059669", accent2: "#0284c7", bgAnim: "waves", bgIntensity: 45 },
+        { id: "paper", name: "Paper", mode: "light", style: "plain", bg: "#f6f3ec", surface: "#fbf9f4",
+          colors: ["#ece6d8", "#f1ece1"], glass: false, accent: "#c2410c", accent2: "#b45309", text: "#24211c",
+          font: "jakarta", headFont: "jakarta", headWeight: 800, shadow: 30, outline: true, grain: 18, bgAnim: "none" }
     ];
 
+    // Bundled with the app (fonts/, all SIL OFL, latin subset; anything outside it falls back to
+    // the system font). "default" is Poppins. The legacy keys are the system-font choices older
+    // themes may still name: they keep working but aren't offered any more.
+    const SYS = "'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', sans-serif";
     const FONTS = {
-        default: { name: "Default", stack: "'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif" },
-        modern: { name: "Modern", stack: "system-ui, 'Segoe UI Variable Text', Roboto, 'Helvetica Neue', sans-serif" },
-        serif: { name: "Serif", stack: "Georgia, 'Noto Serif', 'Times New Roman', serif" },
-        mono: { name: "Mono", stack: "'Cascadia Code', Consolas, 'Roboto Mono', 'Droid Sans Mono', monospace" },
-        condensed: { name: "Condensed", stack: "'Bahnschrift SemiCondensed', 'Roboto Condensed', sans-serif-condensed, 'Arial Narrow', sans-serif" },
-        wide: { name: "Wide", stack: "Verdana, 'Trebuchet MS', 'DejaVu Sans', sans-serif" },
-        playful: { name: "Playful", stack: "'Comic Sans MS', 'Coming Soon', 'Chalkboard SE', casual, cursive" }
+        default: { name: "Poppins", stack: `'Poppins', ${SYS}` },
+        inter: { name: "Inter", stack: `'Inter', ${SYS}` },
+        jakarta: { name: "Plus Jakarta Sans", stack: `'Plus Jakarta Sans', ${SYS}` },
+        manrope: { name: "Manrope", stack: `'Manrope', ${SYS}` },
+        outfit: { name: "Outfit", stack: `'Outfit', ${SYS}` },
+        dmsans: { name: "DM Sans", stack: `'DM Sans', ${SYS}` },
+        grotesk: { name: "Space Grotesk", stack: `'Space Grotesk', ${SYS}` },
+        sora: { name: "Sora", stack: `'Sora', ${SYS}` },
+        mono: { name: "JetBrains Mono", stack: "'JetBrains Mono', 'Cascadia Code', Consolas, 'Roboto Mono', monospace" },
+        system: { name: "System", stack: SYS },
+        modern: { name: "Modern", legacy: true, stack: "system-ui, 'Segoe UI Variable Text', Roboto, 'Helvetica Neue', sans-serif" },
+        serif: { name: "Serif", legacy: true, stack: "Georgia, 'Noto Serif', 'Times New Roman', serif" },
+        condensed: { name: "Condensed", legacy: true, stack: "'Bahnschrift SemiCondensed', 'Roboto Condensed', sans-serif-condensed, 'Arial Narrow', sans-serif" },
+        wide: { name: "Wide", legacy: true, stack: "Verdana, 'Trebuchet MS', 'DejaVu Sans', sans-serif" },
+        playful: { name: "Playful", legacy: true, stack: "'Comic Sans MS', 'Coming Soon', 'Chalkboard SE', casual, cursive" }
     };
+    const fontStack = (k) => (FONTS[k] || FONTS.default).stack;
     const STYLES = ["classic", "linear", "glow", "aurora", "plain"];
 
     // ── Elements ── one part of the app restyled per theme (Theme editor → Elements).
@@ -211,7 +246,19 @@
         v["--fg-rgb"] = dark ? "255, 255, 255" : "0, 0, 0";
         v["--shadow-rgb"] = dark ? "0, 0, 0" : "40, 44, 70";
         v["--scrim"] = dark ? "rgba(0, 0, 0, 0.8)" : "rgba(24, 28, 42, 0.38)";
-        v["--font"] = (FONTS[t.font] || FONTS.default).stack;
+        // Typography (Theme editor → Typography; Settings → Appearance → Fonts wins over it).
+        const bodyKey = (settings && FONTS[settings.bodyFont] && settings.bodyFont) || t.font;
+        const headKey = (settings && FONTS[settings.headingFont] && settings.headingFont) || t.headFont || bodyKey;
+        v["--font"] = fontStack(bodyKey);
+        v["--font-head"] = fontStack(headKey);
+        v["--head-weight"] = String(num(t.headWeight, 500, 900, 800));
+        v["--tracking"] = `${(num(t.tracking, -4, 6, 0) / 100).toFixed(2)}em`;
+        v["--text-scale"] = String(num(t.textScale, 85, 120, 100) / 100);
+        // Shape: corners (times the layout's own rounding), shadow strength.
+        v["--theme-rk"] = String(num(t.roundness, 0, 200, 100) / 100);
+        v["--shadow-k"] = String((num(t.shadow, 0, 100, 50) / 50).toFixed(2));
+        // Motion: one speed for every transition and animation.
+        v["--motion-k"] = t.animSpeed === "slow" ? "1.6" : t.animSpeed === "fast" ? "0.6" : "1";
 
         v["--bg"] = bg;
         if (dark) {
@@ -233,6 +280,12 @@
 
         const appBg = appBackground(t, bg, colors);
         v["--app-bg"] = appBg;
+        // Inset layouts (floating panels): the backdrop between the panels and the panels'
+        // own surface. Classic themes get a darker backdrop and lifted panels; the others
+        // let their background show between panels that keep their own (glass) look.
+        v["--chrome-bg"] = style === "classic" ? (dark ? mix(bg, "#000000", 0.55) : mix(surf, "#000000", 0.07)) : appBg;
+        v["--panel-bg"] = style === "classic" ? (dark ? S(0.03) : mix(surf, "#ffffff", 0.7)) : "";
+        v["--panel-highlight"] = dark ? "inset 0 1px 0 rgba(255, 255, 255, 0.045)" : "inset 0 1px 0 rgba(255, 255, 255, 0.75)";
         if (style === "classic") {
             v["--sidebar-bg"] = bg; v["--queue-bg"] = v["--bg-2"];
             v["--player-bg"] = `linear-gradient(to right, ${v["--surface-2"]}, ${v["--line-1"]}, ${v["--surface-2"]})`;
@@ -341,11 +394,12 @@
         return (opts.thumbOnly ? null : cachedUrl(im.id)) || im.thumb || null;
     }
     function hasLayer(t) {
-        return !!((Array.isArray(t.dots) && t.dots.length) || t.image || num(t.grain, 0, 100, 0) || num(t.vignette, 0, 100, 0));
+        return !!((Array.isArray(t.dots) && t.dots.length) || t.image || num(t.grain, 0, 100, 0) || num(t.vignette, 0, 100, 0) || animKind(t));
     }
     function layerParts(t, opts) {
         return {
             base: !!layerImageUrl(t, opts),
+            anim: !!animKind(t, opts),
             dots: Array.isArray(t.dots) && t.dots.length > 0,
             top: !!(num(t.grain, 0, 100, 0) || num(t.vignette, 0, 100, 0))
         };
@@ -560,6 +614,231 @@
         }
     }
 
+    // ── BACKGROUND ANIMATIONS ── (Theme editor → Background)
+    // Slow, soft motion behind the app, on a small canvas of its own that the browser scales
+    // up (which also softens it), so every frame stays cheap: about 30 a second, none at all
+    // while the window is hidden or minimised, a pop-up covers it, the battery is low or
+    // motion is reduced (then it holds one still frame). Colours come from the theme, the
+    // playing song's cover, or both; "react to the music" reads the bass from the visualizer's
+    // analyser (app.v2.js sets window.PrismBeat).
+    const BG_ANIMS = {
+        none: { name: "None" },
+        mesh: { name: "Mesh drift", res: 360 },
+        aurora: { name: "Aurora flow", res: 360 },
+        waves: { name: "Waves", res: 520 },
+        bokeh: { name: "Bokeh", res: 520 },
+        stars: { name: "Starfield", res: 1000 },
+        artblur: { name: "Album art blur", res: 160 }
+    };
+    function animKind(t, opts) {
+        if (!t) return null;
+        const live = !(opts && (opts.static || opts.preview));
+        const over = live && current && current.settings && current.settings.bgOverride;
+        const k = over && BG_ANIMS[over] ? over : t.bgAnim;
+        if (!k || k === "none" || !BG_ANIMS[k]) return null;
+        if (opts && opts.static) return k;
+        const root = document.documentElement;
+        if (current && current.settings && current.settings.bgAnimations === false && !(opts && opts.preview)) return null;
+        // A classic theme on a flat layout covers the whole background: nothing would show.
+        if (t.style === "classic" && root.dataset.uiChrome !== "inset" && !(opts && opts.preview)) return null;
+        return k;
+    }
+    // Colours for the animation: the theme's own, the cover's, or both.
+    const artPalettes = new Map(); // url -> [hex] (or a pending marker)
+    function artPalette(url) {
+        if (!url) return null;
+        const hit = artPalettes.get(url);
+        if (Array.isArray(hit)) return hit;
+        if (hit) return null;
+        artPalettes.set(url, "pending");
+        decodePicture(url, 64).then((img) => {
+            const c = document.createElement("canvas"); c.width = c.height = 24;
+            const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0, 24, 24);
+            const d = g.getImageData(0, 0, 24, 24).data, bins = Array.from({ length: 12 }, () => ({ w: 0, r: 0, g: 0, b: 0 }));
+            for (let i = 0; i < d.length; i += 4) {
+                const [h, sat, l] = hexToHsl(rgbToHex([d[i], d[i + 1], d[i + 2]]));
+                const w = (0.05 + sat * sat) * Math.max(0.05, 1 - Math.abs(l - 0.5) * 1.8), b = bins[Math.floor(h / 30) % 12];
+                b.w += w; b.r += d[i] * w; b.g += d[i + 1] * w; b.b += d[i + 2] * w;
+            }
+            const out = bins.filter((b) => b.w > 0).sort((a, b) => b.w - a.w).slice(0, 4).map((b) => rgbToHex([b.r / b.w, b.g / b.w, b.b / b.w]));
+            artPalettes.set(url, out.length ? out : ["#555566"]);
+            if (artPalettes.size > 30) artPalettes.delete(artPalettes.keys().next().value);
+            for (const [canvas] of animating) canvas.__sig = null;
+        }).catch(() => artPalettes.set(url, ["#555566"]));
+        return null;
+    }
+    function animColors(t) {
+        const dark = t.mode !== "light";
+        const own = themeColors(t, dark).concat([t.accent, t.accent2].filter(isHex));
+        const src = t.bgSource || "theme";
+        let list = own;
+        if (src !== "theme") {
+            const art = artPalette(artUrl);
+            if (art) list = src === "art" ? art.concat(art) : art.slice(0, 2).concat(own);
+        }
+        // Brighter and stronger than the panels' colours, so the motion reads behind glass.
+        return list.slice(0, 6).map((c) => { const [h, sat, l] = hexToHsl(c); return hslToHex(h, Math.max(0.35, sat), dark ? Math.min(0.62, Math.max(0.3, l + 0.08)) : Math.max(0.62, Math.min(0.85, l))); });
+    }
+    function beat(t) {
+        if (!t.bgReact || typeof window.PrismBeat !== "function") return 0;
+        try { return Math.max(0, Math.min(1, Number(window.PrismBeat()) || 0)); } catch { return 0; }
+    }
+    const animating = new Map(); // canvas -> { el, t }
+    let animRaf = 0, animLast = 0, batteryLow = false;
+    if (typeof navigator !== "undefined" && typeof navigator.getBattery === "function") {
+        navigator.getBattery().then((b) => {
+            const check = () => { const was = batteryLow; batteryLow = !b.charging && b.level <= 0.2; if (was && !batteryLow) resumeAnim(); };
+            check(); b.addEventListener("levelchange", check); b.addEventListener("chargingchange", check);
+        }).catch(() => {});
+    }
+    function startAnim(canvas, el, t) {
+        animating.set(canvas, { el, t });
+        canvas.__sig = null;
+        if (!animRaf) animRaf = requestAnimationFrame(animTick);
+    }
+    function stopAnim(canvas) { if (canvas) animating.delete(canvas); }
+    function resumeAnim() { if (!animRaf && animating.size) animRaf = requestAnimationFrame(animTick); }
+    function animPaused() {
+        const root = document.documentElement;
+        return document.hidden || root.dataset.winHidden === "1" || root.dataset.overlay === "1" || root.dataset.motion === "reduce" || batteryLow
+            || (root.dataset.quiet === "1" && root.dataset.qDrift !== "1");
+    }
+    function animTick(now) {
+        animRaf = 0;
+        if (!animating.size) return;
+        // Paused: wake again on visibilitychange / resumeAnim(), not every frame.
+        if (animPaused()) { for (const [c, a] of animating) if (!c.__drawn) drawAnimFrame(c, a.el, a.t, 12, true); return; }
+        animRaf = requestAnimationFrame(animTick);
+        const reacting = [...animating.values()].some((a) => a.t.bgReact);
+        if (now - animLast < (reacting ? 15 : 32)) return;
+        animLast = now;
+        for (const [canvas, a] of animating) {
+            if (!canvas.isConnected) { animating.delete(canvas); continue; }
+            if (a.el.dataset.covered === "1") continue;
+            drawAnimFrame(canvas, a.el, a.t, performance.now() / 1000, false);
+        }
+    }
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { resumeAnim(); resumeDrift(); } });
+    // One frame of an animation at time sec (seconds). Still frames are only redrawn when
+    // something they show changes.
+    function drawAnimFrame(canvas, el, t, sec, still) {
+        const kind = canvas.__kind || t.bgAnim, spec = BG_ANIMS[kind]; if (!spec) return;
+        const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
+        const k = Math.min(1, spec.res / Math.max(W, H)) * (kind === "stars" ? Math.min(2, window.devicePixelRatio || 1) : 1);
+        const cw = Math.max(1, Math.round(W * k)), ch = Math.max(1, Math.round(H * k));
+        const colors = animColors(t);
+        if (still) {
+            const sig = JSON.stringify([kind, cw, ch, colors, t.bgIntensity, t.mode, kind === "artblur" ? artUrl : 0, sec]);
+            if (canvas.__sig === sig) return;
+            canvas.__sig = sig;
+        }
+        const ctx = fitCanvas(canvas, cw, ch);
+        ctx.clearRect(0, 0, cw, ch);
+        const I = num(t.bgIntensity, 0, 100, 40) / 100, sp = num(t.bgSpeed, 0.25, 3, 1), time = sec * sp, b = still ? 0 : beat(t);
+        const dark = t.mode !== "light";
+        try { ANIM_DRAW[kind](ctx, cw, ch, time, colors, I, b, dark, t); } catch (e) { console.warn("Background animation failed", e); }
+        canvas.__drawn = true;
+    }
+    const TAU = Math.PI * 2;
+    const ANIM_DRAW = {
+        // 4 to 6 soft blobs drifting on slow, never-repeating paths.
+        mesh(ctx, W, H, time, colors, I, b, dark) {
+            const M = Math.max(W, H), n = Math.max(4, Math.min(6, colors.length));
+            ctx.globalCompositeOperation = dark ? "lighter" : "source-over";
+            for (let i = 0; i < n; i++) {
+                const c = colors[i % colors.length], T = 26 + 14 * seeded(i, 1);
+                const x = W * (0.5 + 0.42 * Math.sin(TAU * time / T + TAU * seeded(i, 2)) * (0.6 + 0.4 * Math.sin(TAU * time / (T * 2.3))));
+                const y = H * (0.5 + 0.42 * Math.cos(TAU * time / (T * 1.3) + TAU * seeded(i, 3)));
+                const r = M * (0.32 + 0.14 * seeded(i, 4)) * (1 + 0.12 * b);
+                const a = (dark ? 0.22 : 0.4) * (0.35 + I * 0.9);
+                const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+                g.addColorStop(0, rgba(c, a)); g.addColorStop(0.55, rgba(c, a * 0.45)); g.addColorStop(1, rgba(c, 0));
+                ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+            }
+            ctx.globalCompositeOperation = "source-over";
+        },
+        // Wide blurred ribbons of colour that bend and flow across the upper half.
+        aurora(ctx, W, H, time, colors, I, b, dark) {
+            const M = Math.max(W, H);
+            if (CAN_FILTER) ctx.filter = `blur(${(M * 0.035).toFixed(1)}px)`;
+            ctx.globalCompositeOperation = dark ? "lighter" : "source-over";
+            for (let i = 0; i < 3; i++) {
+                const c = colors[i % colors.length], base = H * (0.22 + 0.2 * i), thick = H * (0.16 + 0.06 * seeded(i, 7)) * (1 + 0.3 * b);
+                const a = (dark ? 0.3 : 0.4) * (0.35 + I * 0.9), steps = 24;
+                const g = ctx.createLinearGradient(0, base - thick, 0, base + thick);
+                g.addColorStop(0, rgba(c, 0)); g.addColorStop(0.5, rgba(c, a)); g.addColorStop(1, rgba(c, 0));
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                const yAt = (x, off) => base + off + H * 0.08 * Math.sin(TAU * (x / W) * (1 + 0.5 * i) + time * (0.18 + 0.05 * i) + i) + H * 0.04 * Math.sin(TAU * (x / W) * 2.7 - time * 0.11 + i * 2);
+                for (let s = 0; s <= steps; s++) { const x = (s / steps) * W; ctx[s ? "lineTo" : "moveTo"](x, yAt(x, -thick)); }
+                for (let s = steps; s >= 0; s--) { const x = (s / steps) * W; ctx.lineTo(x, yAt(x, thick)); }
+                ctx.closePath(); ctx.fill();
+            }
+            ctx.filter = "none"; ctx.globalCompositeOperation = "source-over";
+        },
+        // Layered sine waves along the bottom; they swell with the bass.
+        waves(ctx, W, H, time, colors, I, b, dark) {
+            const layers = 4;
+            for (let i = 0; i < layers; i++) {
+                const c = colors[i % colors.length], top = H * (0.62 + i * 0.08), amp = H * (0.035 + 0.02 * i) * (1 + 1.4 * b);
+                const a = (dark ? 0.16 : 0.26) * (0.4 + I * 0.9) * (1 - i * 0.12);
+                const g = ctx.createLinearGradient(0, top - amp, 0, H);
+                g.addColorStop(0, rgba(c, a)); g.addColorStop(1, rgba(c, a * 0.25));
+                ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, H);
+                const steps = 48, f1 = 1.2 + i * 0.45, f2 = 2.6 + i * 0.3, v = 0.25 + i * 0.07;
+                for (let s = 0; s <= steps; s++) {
+                    const x = (s / steps) * W, u = x / W;
+                    ctx.lineTo(x, top + amp * Math.sin(TAU * u * f1 + time * v + i) + amp * 0.45 * Math.sin(TAU * u * f2 - time * v * 1.4 + i * 1.7));
+                }
+                ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+            }
+        },
+        // Soft out-of-focus dots floating upwards.
+        bokeh(ctx, W, H, time, colors, I, b, dark) {
+            const M = Math.max(W, H), n = 26;
+            ctx.globalCompositeOperation = dark ? "lighter" : "source-over";
+            for (let i = 0; i < n; i++) {
+                const c = colors[i % colors.length], r = M * (0.015 + 0.045 * seeded(i, 1)) * (1 + 0.25 * b);
+                const v = 0.012 + 0.03 * seeded(i, 2), p = (seeded(i, 3) + time * v) % 1;
+                const x = W * seeded(i, 4) + M * 0.03 * Math.sin(time * 0.3 + i), y = H + r - p * (H + 2 * r);
+                const a = (dark ? 0.32 : 0.38) * (0.35 + I * 0.9) * (0.5 + 0.5 * Math.sin(time * (0.4 + seeded(i, 5)) + i)) * Math.min(1, p * 5, (1 - p) * 5);
+                if (a <= 0.005) continue;
+                const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+                g.addColorStop(0, rgba(c, a)); g.addColorStop(0.6, rgba(c, a * 0.7)); g.addColorStop(1, rgba(c, 0));
+                ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+            }
+            ctx.globalCompositeOperation = "source-over";
+        },
+        // Tiny dots in three depths drifting slowly sideways (parallax), twinkling.
+        stars(ctx, W, H, time, colors, I, b, dark) {
+            const n = Math.round(90 + 110 * I), unit = Math.max(1, Math.round(Math.max(W, H) / 900));
+            for (let i = 0; i < n; i++) {
+                const depth = 1 + Math.floor(seeded(i, 1) * 3), speed = 0.004 * depth;
+                const x = ((seeded(i, 2) + time * speed) % 1) * W, y = seeded(i, 3) * H;
+                const tw = 0.55 + 0.45 * Math.sin(time * (0.6 + seeded(i, 4) * 1.6) + i);
+                const a = Math.min(1, (0.25 + 0.25 * depth) * tw * (0.5 + I * 0.8) * (1 + 0.6 * b));
+                const c = seeded(i, 5) < 0.18 ? colors[i % colors.length] : (dark ? "#ffffff" : "#1b1d26");
+                ctx.fillStyle = rgba(c, a);
+                const s = unit * (depth === 3 ? 2 : 1);
+                ctx.fillRect(Math.round(x), Math.round(y), s, s);
+            }
+        },
+        // The cover, blurred and slowly zooming, with a gentle beat pulse.
+        artblur(ctx, W, H, time, colors, I, b, dark, t) {
+            const img = artUrl ? picture(artUrl, 96, null) : null;
+            if (!img) { ANIM_DRAW.mesh(ctx, W, H, time, colors, I, b, dark); return; }
+            const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height; if (!iw || !ih) return;
+            const z = 1.15 + 0.08 * Math.sin(TAU * time / 40) + 0.05 * b, s = Math.max(W / iw, H / ih) * z;
+            const dx = (W - iw * s) / 2 + W * 0.04 * Math.sin(TAU * time / 55), dy = (H - ih * s) / 2 + H * 0.04 * Math.cos(TAU * time / 47);
+            if (CAN_FILTER) ctx.filter = `blur(${(Math.max(W, H) * 0.05).toFixed(1)}px) saturate(1.3)`;
+            ctx.globalAlpha = 0.3 + 0.7 * I;
+            ctx.drawImage(img, dx, dy, iw * s, ih * s);
+            ctx.globalAlpha = 1; ctx.filter = "none";
+            ctx.fillStyle = dark ? "rgba(0, 0, 0, 0.35)" : "rgba(255, 255, 255, 0.35)";
+            ctx.fillRect(0, 0, W, H);
+        }
+    };
+
     // ── Painting ── paintLayer() only records what to show; the drawing happens on the next
     // frame, once, however many times it was asked for in between.
     const dirtyLayers = new Set(), observedLayers = new Set();
@@ -591,20 +870,20 @@
     function layerCanvases(el, want, soft) {
         const store = el.__tlC || (el.__tlC = {}), out = {};
         let prev = null;
-        for (const kind of ["base", "dots", "top"]) {
+        for (const kind of ["base", "anim", "dots", "top"]) {
             let c = store[kind];
             if (want[kind]) {
                 if (!c) { c = store[kind] = document.createElement("canvas"); c.className = "tl-" + kind; c.__soft = !!soft; }
                 const at = prev ? prev.nextSibling : el.firstChild;
                 if (c !== at) el.insertBefore(c, at);
                 prev = out[kind] = c;
-            } else if (c) { stopDrift(c); c.remove(); store[kind] = null; }
+            } else if (c) { stopDrift(c); stopAnim(c); c.remove(); store[kind] = null; }
         }
         return out;
     }
     function drawLayer(el) {
         const spec = el.__tlSpec; if (!spec || !el.isConnected) return;
-        const { t, opts } = spec, want = layerParts(t, opts), any = want.base || want.dots || want.top;
+        const { t, opts } = spec, want = layerParts(t, opts), any = want.base || want.anim || want.dots || want.top;
         if (el.hidden !== !any) el.hidden = !any;
         const cans = layerCanvases(el, want, opts.static);
         if (!any) return;
@@ -614,6 +893,12 @@
         const dpr = Math.min(3, window.devicePixelRatio || 1), k = Math.max(0.2, Math.min(dpr, 2600 / Math.max(W, H)));
         const cw = Math.max(1, Math.round(W * k)), ch = Math.max(1, Math.round(H * k));
         if (cans.base) drawBase(el, cans.base, t, opts, W, H, k, cw, ch);
+        if (cans.anim) {
+            cans.anim.__kind = animKind(t, opts); // the theme's own, or the one picked for every theme
+            // Live layers move (unless motion is reduced); theme cards and previews get a still frame.
+            if (!opts.static && document.documentElement.dataset.motion !== "reduce") startAnim(cans.anim, el, t);
+            else { stopAnim(cans.anim); drawAnimFrame(cans.anim, el, t, opts.still != null ? opts.still : 12, true); }
+        }
         if (cans.dots) {
             const dots = t.dots.slice(0, MAX_DOTS);
             if (t.animate && !opts.static && document.documentElement.dataset.motion !== "reduce") startDrift(cans.dots, el, t, dots);
@@ -673,14 +958,14 @@
         if (!el || !t) return;
         if (!el.__tlInit) {
             el.__tlInit = true;
-            for (const c of [...el.children]) if (!/^tl-(base|dots|top)$/.test(c.className)) c.remove(); // markup from the old renderer
+            for (const c of [...el.children]) if (!/^tl-(base|anim|dots|top)$/.test(c.className)) c.remove(); // markup from the old renderer
             observeLayer(el);
         }
         el.__tlSpec = { t, opts };
         const im = t.image;
         if (im && im.src !== "art" && im.id && !opts.thumbOnly && !cachedUrl(im.id)) getImageUrl(im.id).then((u) => { if (u && el.__tlSpec && el.__tlSpec.t === t) queueDraw(el); });
         // Hide or show straight away, so a theme without a layer never shows the last one's.
-        const p = layerParts(t, opts), any = p.base || p.dots || p.top;
+        const p = layerParts(t, opts), any = p.base || p.anim || p.dots || p.top;
         if (el.hidden !== !any) el.hidden = !any;
         queueDraw(el);
     }
@@ -694,6 +979,7 @@
     function sanitizeTheme(raw) {
         if (!raw || typeof raw !== "object") return null;
         const t = {}, hex = (c, d) => (isHex(c) ? c.toLowerCase() : d);
+        const cleanDot = (d) => ({ x: num(d.x, -20, 120, 50), y: num(d.y, -20, 120, 50), c: hex(d.c, "#888888"), r: num(d.r, 3, 90, 30), s: num(d.s, 0, 100, 70), o: num(d.o, 0, 100, 80) });
         t.id = typeof raw.id === "string" && /^[\w-]{1,64}$/.test(raw.id) ? raw.id : "custom-" + Date.now().toString(36);
         t.name = String(raw.name || "My theme").slice(0, 32);
         t.mode = raw.mode === "light" ? "light" : "dark";
@@ -713,10 +999,41 @@
         for (const k of ["accentHi", "accentInk", "onAccent", "onAccentIcon"]) if (isHex(raw[k])) t[k] = raw[k];
         if (isHex(raw.text)) t.text = raw.text.toLowerCase();
         if (FONTS[raw.font] && raw.font !== "default") t.font = raw.font;
+        // 2026-12 fields (Typography, Shape, Motion, Background). Older themes just lack them.
+        if (FONTS[raw.headFont]) t.headFont = raw.headFont;
+        if (raw.headWeight != null) t.headWeight = Math.round(num(raw.headWeight, 500, 900, 800) / 100) * 100;
+        if (raw.tracking != null) t.tracking = num(raw.tracking, -4, 6, 0);
+        if (raw.textScale != null) t.textScale = num(raw.textScale, 85, 120, 100);
+        if (raw.roundness != null) t.roundness = num(raw.roundness, 0, 200, 100);
+        if (raw.shadow != null) t.shadow = num(raw.shadow, 0, 100, 50);
+        if (raw.outline) t.outline = true;
+        if (["slow", "fast"].includes(raw.animSpeed)) t.animSpeed = raw.animSpeed;
+        if (raw.hoverLift === false) t.hoverLift = false;
+        if (["fade", "slide", "none"].includes(raw.pageAnim)) t.pageAnim = raw.pageAnim;
+        if (BG_ANIMS[raw.bgAnim]) {
+            t.bgAnim = raw.bgAnim;
+            if (raw.bgSpeed != null) t.bgSpeed = num(raw.bgSpeed, 0.25, 3, 1);
+            if (raw.bgIntensity != null) t.bgIntensity = num(raw.bgIntensity, 0, 100, 40);
+            if (["art", "both"].includes(raw.bgSource)) t.bgSource = raw.bgSource;
+            if (raw.bgReact) t.bgReact = true;
+        }
+        // Light / dark pair: the other version's colours, used when the system asks for it.
+        if (raw.alt && typeof raw.alt === "object") {
+            const a = raw.alt, am = a.mode === "light" ? "light" : "dark";
+            if (am !== t.mode) {
+                t.alt = { mode: am, bg: hex(a.bg, am === "dark" ? "#0a0a0a" : "#f5f6f8") };
+                t.alt.surface = hex(a.surface, t.alt.bg);
+                t.alt.colors = (Array.isArray(a.colors) ? a.colors.filter(isHex).map((c) => c.toLowerCase()) : []).slice(0, MAX_COLORS);
+                if (!t.alt.colors.length) t.alt.colors = t.colors.slice();
+                t.alt.accent = hex(a.accent, t.accent);
+                t.alt.accent2 = isHex(a.accent2) ? a.accent2.toLowerCase() : null;
+                if (isHex(a.text)) t.alt.text = a.text.toLowerCase();
+                if (Array.isArray(a.dots)) t.alt.dots = a.dots.slice(0, MAX_DOTS).filter((d) => d && typeof d === "object").map(cleanDot);
+                if (raw.auto) t.auto = true;
+            }
+        }
         if (Array.isArray(raw.dots) && raw.dots.length) {
-            t.dots = raw.dots.slice(0, MAX_DOTS).filter((d) => d && typeof d === "object").map((d) => ({
-                x: num(d.x, -20, 120, 50), y: num(d.y, -20, 120, 50), c: hex(d.c, "#888888"), r: num(d.r, 3, 90, 30), s: num(d.s, 0, 100, 70), o: num(d.o, 0, 100, 80)
-            }));
+            t.dots = raw.dots.slice(0, MAX_DOTS).filter((d) => d && typeof d === "object").map(cleanDot);
         }
         if (raw.animate) { t.animate = true; t.speed = num(raw.speed, 0.25, 4, 1); t.wander = num(raw.wander, 10, 100, 100); }
         if (raw.image && typeof raw.image === "object") {
@@ -783,12 +1100,30 @@
     // picture or the grain now costs no restyle at all.
     let appliedVars = {};
     function setData(root, key, value) { if (root.dataset[key] !== value) root.dataset[key] = value; }
-    function apply(theme, settings) {
+    // A theme with a light / dark pair that follows the system shows the version the system asks for.
+    const darkQuery = typeof matchMedia === "function" ? matchMedia("(prefers-color-scheme: dark)") : null;
+    function resolvePair(theme) {
+        if (!theme || !theme.auto || !theme.alt || !darkQuery) return theme;
+        const want = darkQuery.matches ? "dark" : "light";
+        if ((theme.mode === "light" ? "light" : "dark") === want) return theme;
+        const out = Object.assign({}, theme, theme.alt);
+        if (!theme.alt.text) delete out.text;
+        if (!theme.alt.dots) out.dots = theme.dots;
+        delete out.alt; delete out.accentHi; delete out.accentInk; delete out.onAccent; delete out.onAccentIcon;
+        return out;
+    }
+    if (darkQuery) {
+        const onScheme = () => { if (current && current.source && current.source.auto) apply(current.source, current.settings); };
+        if (typeof darkQuery.addEventListener === "function") darkQuery.addEventListener("change", onScheme); else if (darkQuery.addListener) darkQuery.addListener(onScheme);
+    }
+    function apply(source, settings) {
+        const theme = resolvePair(source);
         const root = document.documentElement, vars = buildVars(theme, settings || DEFAULT_SETTINGS);
         for (const k in vars) if (appliedVars[k] !== vars[k]) root.style.setProperty(k, vars[k]);
         for (const k in appliedVars) if (!(k in vars)) root.style.removeProperty(k);
         appliedVars = vars;
         const s = settings || DEFAULT_SETTINGS;
+        current = { theme, source, settings: s };
         setData(root, "mode", theme.mode === "light" ? "light" : "dark");
         setData(root, "style", theme.style || "classic");
         setData(root, "glass", theme.glass && theme.style !== "classic" ? "1" : "0");
@@ -800,29 +1135,39 @@
         }
         setData(root, "compact", s.compact ? "1" : "0");
         setData(root, "cards", s.cardSize || "m");
-        setData(root, "motion", s.reduceMotion ? "reduce" : "full");
+        // The system's "reduce motion" counts the same as the setting.
+        const sysCalm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        setData(root, "motion", s.reduceMotion || sysCalm ? "reduce" : "full");
         for (const [k, attr] of [["quietArt", "qArt"], ["quietText", "qText"], ["quietProgress", "qProgress"], ["quietButtons", "qButtons"]]) setData(root, attr, s[k] === false ? "0" : "1");
         setData(root, "qDrift", s.quietDrift ? "1" : "0");
         setData(root, "qSmooth", s.quietSmooth ? "1" : "0");
-        setData(root, "anim", s.animations === false || s.reduceMotion ? "0" : "1");
+        setData(root, "anim", s.animations === false || s.reduceMotion || sysCalm ? "0" : "1");
+        setData(root, "outline", theme.outline ? "1" : "0");
+        setData(root, "lift", theme.hoverLift === false ? "0" : "1");
+        setData(root, "pageAnim", theme.pageAnim || "rise");
+        setData(root, "bgAnim", animKind(theme) || "none");
         const scheme = theme.mode === "light" ? "light" : "dark";
         if (root.style.colorScheme !== scheme) root.style.colorScheme = scheme;
         const meta = document.querySelector('meta[name="theme-color"]'), bg = theme.bg || "#0a0a0a";
         if (meta && meta.getAttribute("content") !== bg) meta.setAttribute("content", bg);
-        current = { theme, settings: s };
         if (document.body) paintLayers();
         return vars;
     }
     function setArtUrl(url) {
         if (artUrl === url) return;
         artUrl = url || null;
-        if (current && current.theme.image && current.theme.image.src === "art") paintLayers();
+        const t = current && current.theme;
+        if (t && ((t.image && t.image.src === "art") || t.bgAnim === "artblur" || (t.bgSource && t.bgSource !== "theme"))) {
+            for (const [c] of animating) c.__sig = null;
+            paintLayers();
+        }
     }
 
     window.SpootifyThemes = {
         BASE_THEMES, DEFAULT_SETTINGS, FONTS, STYLES, MAX_COLORS, MAX_DOTS, MAX_SPOTS, ELEMENTS, elementDefaults,
         loadSettings, saveSettings, loadCustom, saveCustom, allThemes, findTheme, buildVars, apply, sanitizeTheme,
-        paintLayer, paintLayers, resumeDrift, hasLayer, dotsFromStyle, setArtUrl, getArtUrl: () => artUrl,
+        paintLayer, paintLayers, resumeDrift: () => { resumeDrift(); resumeAnim(); }, hasLayer, dotsFromStyle, setArtUrl, getArtUrl: () => artUrl,
+        BG_ANIMS, fontStack, resolvePair, current: () => current,
         putImage, getImageUrl, deleteImage, pruneImages, encodeTheme, decodeTheme,
         util: { hexToRgb, rgbToHex, mix, rgba, lum, contrast, readableOn, hexToHsl, hslToHex, isHex }
     };

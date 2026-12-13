@@ -44,10 +44,33 @@ can't install an older version over a newer one, so going back there means unins
 - Play counts and listening time per song and artist, with a week / month / year / all-time chart.
 - A "when you listen" clock, streaks, milestones, most-skipped songs, song of the day, and a yearly Wrapped.
 
-**Make it yours**
-- Built-in themes and a theme editor (colours, pictures, effects), with colours taken from the album art.
-- A new bars app icon in four colours (Dark, Light, Mono, Spectrum): Settings → Appearance → App icon changes the
-  icon on your home screen, taskbar and tray.
+**Make it yours** (Settings → Appearance)
+- **Layout:** five built-in layouts, each with a little drawing so you can see what you get. Studio (the default)
+  floats the sidebar, page, queue and player as rounded panels; Classic is the old edge-to-edge look; Modern puts
+  the navigation in a top bar; Focus is an icon rail with a floating player "island"; Half fits a half-width
+  window. Make your own from any of them: navigation, sidebar width, how panels sit and the space between them,
+  the player (bar, floating, island), the queue, the Now playing view (big cover, split with the queue, minimal),
+  Home (grid, list, shelves), cover art shape, headings, spacing and corner rounding. Reset to built-in and
+  Duplicate are in the layout editor.
+- **Theme:** 13 built-in themes (Prism, Violet Dusk, Midnight, Graphite, Nord, Ember, Sunset, Forest, Neon, Cloud,
+  Peach, Mint, Paper), each with its own moving background, and a theme editor: colours, colour dots, pictures,
+  effects, Shape (corner roundness, see-through panels, borders, shadow strength), Typography (heading and body
+  fonts, heading weight, letter spacing, text size), Motion (speed, lift on hover, page change), and a Moving
+  background (Aurora flow, Mesh drift, Waves, Bokeh, Starfield, Album art blur; speed, intensity, colours from the
+  theme or the song cover, and an option to pulse with the bass). It can start from the song cover, "Surprise me"
+  always picks readable colours, a contrast check flags hard-to-read text with a one-tap fix, and a theme can be a
+  light and dark pair that follows your system. Theme codes carry all of it, and older codes still open.
+- **Fonts:** Poppins by default, plus Inter, Plus Jakarta Sans, Manrope, Outfit, DM Sans, Space Grotesk, Sora,
+  JetBrains Mono and your system font, with separate heading and body fonts. Every font ships with the app
+  (`fonts/`), so nothing is fetched from the internet.
+- **Background and motion:** pick one moving background for every theme or let each theme choose, or turn it off.
+  It pauses when Prism is hidden, minimised or on low battery. Reduce motion (or your system's own setting) turns
+  every animation off.
+- **Desktop window:** Prism draws its own title bar in your theme's colours (double-click it to maximise). On a
+  tiling window manager, Display → "Use the system title bar" switches back to the system frame.
+- A bars app icon in four colours (Dark, Light, Mono, Spectrum): Settings → Appearance → Icon changes the icon on
+  your home screen, taskbar and tray. Reset appearance puts the look back to the start and keeps your own themes
+  and layouts.
 
 **Between devices**
 - **Wi-Fi sync:** the PC hosts, and the phone connects with a 6-digit code. Only what changed since you last
@@ -79,9 +102,9 @@ npm install
 
 ### Where the code lives
 
-- `app.v2.js`, `index.html`, `style.css`, `sync.js`, `themes.js`, `dj.js`, `tags.js`: the app itself, shared
-  by every platform. Edit these in the project root. Builds copy them into `www/` for you
-  (`npm run copy-web`).
+- `app.v2.js`, `index.html`, `style.css`, `sync.js`, `themes.js`, `dj.js`, `tags.js`, `mini.html`: the app itself,
+  shared by every platform. Edit these in the project root. Builds copy them into `www/` for you
+  (`npm run copy-web`), along with `fonts/` (the bundled woff2 fonts and their licences).
 - `main.js`, `preload.js`: the desktop (Electron) side: windows, tray, file saving, Wi-Fi sync hosting, updates, YouTube downloads.
 - `www/main.js`: the Android-only start-up script.
 - `android/`: the Android project (Capacitor), including the native background-audio and sync code.

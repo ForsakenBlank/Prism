@@ -62,42 +62,72 @@ const DEFAULT_ART = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/
 const LEGACY_DEFAULT_ART = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23282828'/><circle cx='50' cy='50' r='25' fill='%23121212'/></svg>";
 
 const HEART_PATH = "M12 21.2 10.6 20C5.4 15.3 2 12.2 2 8.4 2 5.3 4.4 3 7.4 3c1.8 0 3.5.8 4.6 2.1C13.1 3.8 14.8 3 16.6 3 19.6 3 22 5.3 22 8.4c0 3.8-3.4 6.9-8.6 11.6L12 21.2Z";
+// One icon set (2026-12): a 24px grid with 1.75px rounded strokes (svg.ic in style.css). The
+// transport glyphs (play, pause, previous, next) are filled, rounded shapes so the player
+// controls read a little bolder. index.html's inline icons use the same drawings.
 const ICONS = {
-    home: '<svg viewBox="0 0 24 24"><path d="M3 10.8 12 3l9 7.8v9.7a.5.5 0 0 1-.5.5H15v-6H9v6H3.5a.5.5 0 0 1-.5-.5v-9.7Z"/></svg>',
-    panelLeft: '<svg viewBox="0 0 24 24"><path d="M15 18 9 12l6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
-    panelRight: '<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
-    play: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7-11-7Z"/></svg>',
-    pause: '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7V5Zm6 0h4v14h-4V5Z"/></svg>',
-    prev: '<svg viewBox="0 0 24 24"><path d="M6 5h2v14H6V5Zm3 7 10 7V5L9 12Z"/></svg>',
-    next: '<svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2V5ZM5 19l10-7L5 5v14Z"/></svg>',
-    shuffle: '<svg viewBox="0 0 24 24"><path d="M17 3h4v4h-2V6h-2.4l-3.2 4.1-1.3-1.6L15.6 4H19V3h-2ZM4 7h3.4l10.2 13H19v-1h2v4h-4v-2h-1.4L5.4 9H4V7Zm0 10h1.4l3.2-4.1 1.3 1.6L6.4 19H4v-2Z"/></svg>',
-    loop: '<svg viewBox="0 0 24 24"><path d="M7 7h9.6L15 5.4 16.4 4 20.4 8l-4 4L15 10.6 16.6 9H7a3 3 0 0 0-3 3H2a5 5 0 0 1 5-5Zm10 10H7.4L9 18.6 7.6 20l-4-4 4-4L9 13.4 7.4 15H17a3 3 0 0 0 3-3h2a5 5 0 0 1-5 5Z"/></svg>',
-    loopOne: '<svg viewBox="0 0 24 24"><path d="M7 7h9.6L15 5.4 16.4 4 20.4 8l-4 4L15 10.6 16.6 9H7a3 3 0 0 0-3 3H2a5 5 0 0 1 5-5Zm10 10H7.4L9 18.6 7.6 20l-4-4 4-4L9 13.4 7.4 15H17a3 3 0 0 0 3-3h2a5 5 0 0 1-5 5Z"/><path d="M13.4 9.6v4.8h-2.3v-2.7l-1.5.9v-2l1.9-1z"/></svg>',
-    volume: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.2-1.6-1.4 1.4a4.5 4.5 0 0 1 0 6.4l1.4 1.4a6.5 6.5 0 0 0 0-9.2Zm2.8-2.8-1.4 1.4a8.5 8.5 0 0 1 0 12l1.4 1.4a10.5 10.5 0 0 0 0-14.8Z"/></svg>',
-    volumeLow: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.2-1.6-1.4 1.4a4.5 4.5 0 0 1 0 6.4l1.4 1.4a6.5 6.5 0 0 0 0-9.2Z"/></svg>',
-    volumeMute: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m15.5 9.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>',
-    dots: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>',
-    star: '<svg viewBox="0 0 24 24"><path d="m12 2.5 2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8L12 2.5Z"/></svg>',
+    home: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 10.4 12 4l8 6.4V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-8.6Z"/></svg>',
+    panelLeft: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>',
+    panelRight: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
+    play: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path class="ic-fill" d="M8 5.7v12.6a1 1 0 0 0 1.52.85l10.1-6.3a1 1 0 0 0 0-1.7L9.52 4.85A1 1 0 0 0 8 5.7Z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect class="ic-fill" x="6.5" y="5" width="4" height="14" rx="1.3"/><rect class="ic-fill" x="13.5" y="5" width="4" height="14" rx="1.3"/></svg>',
+    prev: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path class="ic-fill" d="M18.5 6.3v11.4a1 1 0 0 1-1.55.83L8.6 12.83a1 1 0 0 1 0-1.66l8.35-5.7a1 1 0 0 1 1.55.83Z"/><path d="M6 5.5v13" stroke-width="2.2"/></svg>',
+    next: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path class="ic-fill" d="M5.5 6.3v11.4a1 1 0 0 0 1.55.83l8.35-5.7a1 1 0 0 0 0-1.66L7.05 5.47A1 1 0 0 0 5.5 6.3Z"/><path d="M18 5.5v13" stroke-width="2.2"/></svg>',
+    shuffle: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M3 7h3.2c2 0 3.3 1 4.3 2.7l3 5.6c1 1.7 2.3 2.7 4.3 2.7H21"/><path d="M3 17h3.2c1.2 0 2.1-.4 2.9-1.1M14.9 8.1c.8-.7 1.7-1.1 2.9-1.1H21"/><path d="m18 4 3 3-3 3M18 14l3 3-3 3"/></svg>',
+    loop: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m17 2.5 3 3-3 3"/><path d="M4 11v-1.5A4 4 0 0 1 8 5.5h12"/><path d="m7 21.5-3-3 3-3"/><path d="M20 13v1.5a4 4 0 0 1-4 4H4"/></svg>',
+    loopOne: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m17 2.5 3 3-3 3"/><path d="M4 11v-1.5A4 4 0 0 1 8 5.5h12"/><path d="m7 21.5-3-3 3-3"/><path d="M20 13v1.5a4 4 0 0 1-4 4H4"/><path d="M11 10.2 12.6 9v6" stroke-width="1.9"/></svg>',
+    volume: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 9.6v4.8a1 1 0 0 0 1 1h2.8l4.4 3.6a.6.6 0 0 0 1-.47V5.47a.6.6 0 0 0-1-.47L7.8 8.6H5a1 1 0 0 0-1 1Z"/><path d="M16.5 8.6a4.8 4.8 0 0 1 0 6.8M19.2 6a8.6 8.6 0 0 1 0 12"/></svg>',
+    volumeLow: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 9.6v4.8a1 1 0 0 0 1 1h2.8l4.4 3.6a.6.6 0 0 0 1-.47V5.47a.6.6 0 0 0-1-.47L7.8 8.6H5a1 1 0 0 0-1 1Z"/><path d="M16.5 8.6a4.8 4.8 0 0 1 0 6.8"/></svg>',
+    volumeMute: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 9.6v4.8a1 1 0 0 0 1 1h2.8l4.4 3.6a.6.6 0 0 0 1-.47V5.47a.6.6 0 0 0-1-.47L7.8 8.6H5a1 1 0 0 0-1 1Z"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>',
+    dots: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle class="ic-fill" cx="5.5" cy="12" r="1.6"/><circle class="ic-fill" cx="12" cy="12" r="1.6"/><circle class="ic-fill" cx="18.5" cy="12" r="1.6"/></svg>',
+    dotsV: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle class="ic-fill" cx="12" cy="5.5" r="1.6"/><circle class="ic-fill" cx="12" cy="12" r="1.6"/><circle class="ic-fill" cx="12" cy="18.5" r="1.6"/></svg>',
+    star: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m12 3.6 2.55 5.2 5.7.83-4.13 4.02.98 5.68L12 16.65l-5.1 2.68.98-5.68-4.13-4.02 5.7-.83L12 3.6Z"/></svg>',
+    queue: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 6h12M4 11h12M4 16h6"/><path class="ic-fill" d="M14.5 14.2v5.6a.6.6 0 0 0 .92.5l4.5-2.8a.6.6 0 0 0 0-1l-4.5-2.8a.6.6 0 0 0-.92.5Z"/></svg>',
+    queueAdd: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 6h12M4 11h12M4 16h6M17 13.5v6M14 16.5h6"/></svg>',
+    close: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    handle: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle class="ic-fill" cx="9" cy="6.5" r="1.4"/><circle class="ic-fill" cx="15" cy="6.5" r="1.4"/><circle class="ic-fill" cx="9" cy="12" r="1.4"/><circle class="ic-fill" cx="15" cy="12" r="1.4"/><circle class="ic-fill" cx="9" cy="17.5" r="1.4"/><circle class="ic-fill" cx="15" cy="17.5" r="1.4"/></svg>',
+    replay10: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4.6 12.5A7.5 7.5 0 1 0 7 6.6L4.5 9"/><path d="M4.5 4.8V9h4.2"/><text class="ic-fill" x="12.3" y="15.9" font-size="6.4" font-weight="700" text-anchor="middle" font-family="Poppins, Segoe UI, sans-serif">10</text></svg>',
+    forward10: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M19.4 12.5A7.5 7.5 0 1 1 17 6.6L19.5 9"/><path d="M19.5 4.8V9h-4.2"/><text class="ic-fill" x="11.7" y="15.9" font-size="6.4" font-weight="700" text-anchor="middle" font-family="Poppins, Segoe UI, sans-serif">10</text></svg>',
+    locate: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle class="ic-fill" cx="12" cy="12" r="2.3"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5"/></svg>',
+    pencil: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 20h4.2L19.1 9.1a2.9 2.9 0 0 0-4.2-4.2L4 15.8V20Z"/><path d="m13.5 6.5 4 4"/></svg>',
+    speaker: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 9.6v4.8a1 1 0 0 0 1 1h2.8l4.4 3.6a.6.6 0 0 0 1-.47V5.47a.6.6 0 0 0-1-.47L7.8 8.6H5a1 1 0 0 0-1 1Z"/><path d="M16.5 8.6a4.8 4.8 0 0 1 0 6.8M19.2 6a8.6 8.6 0 0 1 0 12"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    user: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>',
+    scissors: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="6" cy="6.5" r="2.8"/><circle cx="6" cy="17.5" r="2.8"/><path d="M8.3 8.2 20 18M8.3 15.8 20 6"/></svg>',
+    flame: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 21a6.5 6.5 0 0 0 6.5-6.5c0-4-2.9-6.6-4.6-10.5-.9 2.6-2.1 3.9-3.5 4.9-.6-.9-.9-1.9-1-3C7.3 7.9 5.5 10.6 5.5 14.5A6.5 6.5 0 0 0 12 21Z"/></svg>',
+    arrowDown: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+    arrowUp: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+    chevronLeft: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>',
+    chevronRight: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
+    chevronDown: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+    settings: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.26.6.85 1 1.51 1.04H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>',
+    miniPlayer: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3" y="4.5" width="18" height="14" rx="2.5"/><rect class="ic-fill" x="12" y="11" width="6.5" height="5" rx="1.2"/></svg>',
+    search: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>',
+    music: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>',
+    link: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>',
+    disc: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/></svg>',
+    sparkle: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 3.5c.6 4.2 2.4 6.2 6.5 7-4.1.8-5.9 2.8-6.5 7-.6-4.2-2.4-6.2-6.5-7 4.1-.8 5.9-2.8 6.5-7Z"/><path d="M19 15.5c.25 1.6.9 2.3 2.5 2.6-1.6.3-2.25 1-2.5 2.6-.25-1.6-.9-2.3-2.5-2.6 1.6-.3 2.25-1 2.5-2.6Z"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M5 20v-7M10.5 20V5M16 20v-9M21 20H3"/></svg>',
+    sort: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 7h10M4 12h7M4 17h4M18 6v12m0 0-3-3m3 3 3-3"/></svg>',
+    reroll: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.5"/><path d="M20 4v4.5h-4.5"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+    dice: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle class="ic-fill" cx="8.5" cy="8.5" r="1.3"/><circle class="ic-fill" cx="15.5" cy="8.5" r="1.3"/><circle class="ic-fill" cx="12" cy="12" r="1.3"/><circle class="ic-fill" cx="8.5" cy="15.5" r="1.3"/><circle class="ic-fill" cx="15.5" cy="15.5" r="1.3"/></svg>',
+    info: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle class="ic-fill" cx="12" cy="7.8" r="1.1"/></svg>',
+    select: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>',
+    playlists: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 6h11M4 11h11M4 16h6"/><path d="M18 16.5V9h3"/><circle cx="16.5" cy="17" r="2"/></svg>',
+    crop: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6 2.5V16a2 2 0 0 0 2 2h13.5M2.5 6H16a2 2 0 0 1 2 2v13.5"/></svg>',
+    download: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>',
+    expand: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg>',
+    check: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+    undo: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
+    redo: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>',
+    minus: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M5 12h14"/></svg>',
     heart: `<svg viewBox="0 0 24 24"><path d="${HEART_PATH}" fill="none" stroke="currentColor" stroke-width="2.1" transform="translate(1.2 1.3) scale(0.9)"/></svg>`,
     heartFill: `<svg viewBox="0 0 24 24"><path d="${HEART_PATH}" fill="currentColor"/></svg>`,
     // The Liked Songs cover: a heart with a little four-point sparkle.
-    likedTile: `<svg viewBox="0 0 24 24"><g transform="translate(1 3.4) scale(0.8)"><path d="${HEART_PATH}" fill="currentColor"/></g><path d="M19.2 1.6c.25 2.15 1.2 3.1 3.3 3.35-2.1.25-3.05 1.2-3.3 3.35-.25-2.15-1.2-3.1-3.3-3.35 2.1-.25 3.05-1.2 3.3-3.35Z" fill="currentColor" opacity="0.9"/></svg>`,
-    queue: '<svg viewBox="0 0 24 24"><path d="M3 5h13v2H3V5Zm0 4.5h13v2H3v-2ZM3 14h8v2H3v-2Zm11 0 7 4-7 4v-8Z"/></svg>',
-    close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>',
-    handle: '<svg viewBox="0 0 24 24"><path d="M4 7h16v2H4V7Zm0 4h16v2H4v-2Zm0 4h16v2H4v-2Z"/></svg>',
-    replay10: '<svg viewBox="0 0 24 24"><path d="M12 5V1.5L7 6l5 4.5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8Z"/><text x="12.2" y="16.6" font-size="6.6" font-weight="800" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif">10</text></svg>',
-    forward10: '<svg viewBox="0 0 24 24"><path d="M12 5V1.5L17 6l-5 4.5V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8Z"/><text x="11.8" y="16.6" font-size="6.6" font-weight="800" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif">10</text></svg>',
-    locate: '<svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8.9 3A9 9 0 0 0 13 3.1V1h-2v2.1A9 9 0 0 0 3.1 11H1v2h2.1a9 9 0 0 0 7.9 7.9V23h2v-2.1a9 9 0 0 0 7.9-7.9H23v-2h-2.1ZM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"/></svg>',
-    pencil: '<svg viewBox="0 0 24 24"><path d="M3 17.2V21h3.8L17.8 10l-3.8-3.8L3 17.2Zm17.7-10.2a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8 1.7-1.9Z"/></svg>',
-    speaker: '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3Zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4Zm-2.5-9.8v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6Z" fill="currentColor"/></svg>',
-    plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>',
-    user: '<svg viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z"/></svg>',
-    scissors: '<svg viewBox="0 0 24 24"><path d="M9.6 7.6A3.5 3.5 0 1 0 6.5 9.5c.5 0 1-.1 1.4-.3L10.7 12l-2.8 2.8a3.5 3.5 0 1 0 1.7 1.6L12 14l7 7h3v-1L9.6 7.6ZM6.5 7.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm0 11a1 1 0 1 1 0-2 1 1 0 0 1 0 2ZM19 3l-6 6 2 2 7-7V3h-3Z"/></svg>',
-    flame: '<svg viewBox="0 0 24 24"><path d="M13.5.7s.7 2.6.7 4.7c0 2-1.3 3.6-3.3 3.6S7.4 7.4 7.4 5.4l.1-.4C5.5 7.4 4 10.5 4 14a8 8 0 0 0 16 0C20 8.6 17.4 3.8 13.5.7ZM11.7 19c-1.8 0-3.2-1.4-3.2-3.1 0-1.6 1-2.8 2.8-3.1 1.8-.4 3.6-1.2 4.6-2.6.4 1.3.6 2.6.6 4 0 2.6-2.2 4.8-4.8 4.8Z"/></svg>',
-    arrowDown: '<svg viewBox="0 0 24 24"><path d="M11 4h2v12.2l5.3-5.3 1.4 1.4L12 20l-7.7-7.7 1.4-1.4 5.3 5.3V4Z"/></svg>',
-    arrowUp: '<svg viewBox="0 0 24 24"><path d="M13 20h-2V7.8l-5.3 5.3-1.4-1.4L12 4l7.7 7.7-1.4 1.4L13 7.8V20Z"/></svg>',
-    chevronLeft: '<svg viewBox="0 0 24 24"><path d="M15 18 9 12l6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
-    chevronRight: '<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'
+    likedTile: `<svg viewBox="0 0 24 24"><g transform="translate(1 3.4) scale(0.8)"><path d="${HEART_PATH}" fill="currentColor"/></g><path d="M19.2 1.6c.25 2.15 1.2 3.1 3.3 3.35-2.1.25-3.05 1.2-3.3 3.35-.25-2.15-1.2-3.1-3.3-3.35 2.1-.25 3.05-1.2 3.3-3.35Z" fill="currentColor" opacity="0.9"/></svg>`
 };
 
 // ── DOM REFS ──
@@ -1854,7 +1884,7 @@ function renderStatsPage() {
     const filter = $("stats-filter");
     if (filter) { filter.hidden = !bar; if (bar) setText($("stats-filter-label"), bar.long); }
     const when = bar ? `on ${bar.long}` : chartRangeLabel(periodRange(chartPeriod, chartOffset)).toLowerCase();
-    const empty = `<div class="stats-empty">Nothing ${chartPeriod === "all" && !bar ? "yet" : when} — songs show up here after you've listened for ${listenThreshold()} seconds.</div>`;
+    const empty = `<div class="stats-empty">Nothing ${chartPeriod === "all" && !bar ? "yet" : when}. Songs show up here after you've listened for ${listenThreshold()} seconds.</div>`;
     statsList.innerHTML = "";
     const skipped = statsView === "skipped";
     document.querySelectorAll("#stats-overlay .stats-sort-btn").forEach((b) => { b.hidden = skipped; });
@@ -1871,7 +1901,7 @@ function renderStatsSkippedRows() {
         .sort((a, b) => b.skips - a.skips || a.plays - b.plays || b.last - a.last);
     setText($("stats-count-label"), "Skipped"); setText($("stats-total-songs"), String(rows.length));
     const note = '<div class="stats-note">All time · counted when you press Next before a song is halfway through.</div>';
-    if (!rows.length) { statsList.innerHTML = note + '<div class="stats-empty">No skips yet — songs you skip early show up here.</div>'; return; }
+    if (!rows.length) { statsList.innerHTML = note + '<div class="stats-empty">No skips yet. Songs you skip early show up here.</div>'; return; }
     const activeKey = statsKeyFor(currentTrack), frag = document.createDocumentFragment();
     const head = document.createElement("div"); head.innerHTML = note; frag.appendChild(head.firstElementChild);
     rows.slice(0, 200).forEach((r, i) => {
@@ -2137,7 +2167,7 @@ function wrappedData(p) {
 }
 function wrappedCards(p, d) {
     const t = p.title, mins = Math.round(d.seconds / 60), cards = [];
-    if (!d.songs.length) return [{ cls: "w-empty", html: `<div class="w-kicker">${escapeHtml(t)} Wrapped</div><h2 class="w-title">Nothing to wrap yet</h2><p class="w-fact">Listen to some music and come back — every song you play for 10 seconds counts.</p>` }];
+    if (!d.songs.length) return [{ cls: "w-empty", html: `<div class="w-kicker">${escapeHtml(t)} Wrapped</div><h2 class="w-title">Nothing to wrap yet</h2><p class="w-fact">Listen to some music and come back. Every song you play for 10 seconds counts.</p>` }];
     const hours = d.seconds / 3600;
     const fact = hours >= 48 ? `That's ${(hours / 24).toFixed(1)} whole days of music.` : hours >= 2 ? `That's ${Math.round(hours)} hours of music.` : "Every minute counts.";
     cards.push({ cls: "w-intro", html: `<div class="w-kicker">Your ${escapeHtml(t)} Wrapped</div><div class="w-sub">You listened for</div><h2 class="w-big">${mins.toLocaleString()}</h2><div class="w-sub">minutes</div><p class="w-fact">${fact}<br>${d.plays.toLocaleString()} plays across ${d.songs.length.toLocaleString()} ${d.songs.length === 1 ? "song" : "songs"}.</p>` });
@@ -2616,25 +2646,99 @@ function renderQueueNow() {
     if (!(desktop && queueList && !document.body.classList.contains("queue-hidden")) && !npOpen) return;
     const next = getUpNext(upNextLimit());
     const src = contextSource || currentPlaylist;
-    const label = next.length ? `Next from ${src ? sourceLabel(src) : "playlist"}` : (currentTrack && loopMode === "off" ? "End of the playlist" : "Next up");
-    if (desktop && queueList) { fillQueueList(queueList, nextList, next, "No queued songs"); setText(nextHeading, label); if (nextHeading) nextHeading.hidden = !next.length && !currentTrack; }
-    if (npOpen && npQueueList) { fillQueueList(npQueueList, npNextList, next, "Nothing queued — drag a song up here"); setText(npNextLabel, label); }
+    // "Next from: <playlist>" with the name in a brighter weight; plain text when there is no source.
+    const labelHtml = next.length ? `Next from:<b>${escapeHtml(src ? sourceLabel(src) : "playlist")}</b>` : escapeHtml(currentTrack && loopMode === "off" ? "End of the playlist" : "Next up");
+    if (desktop && queueList) {
+        renderQueueNowRow();
+        fillQueueList(queueList, nextList, next, "No queued songs");
+        if (nextHeading) { if (nextHeading.innerHTML !== labelHtml) nextHeading.innerHTML = labelHtml; nextHeading.hidden = !next.length && !currentTrack; }
+    }
+    if (npOpen && npQueueList) { fillQueueList(npQueueList, npNextList, next, "Nothing queued. Drag a song up here"); if (npNextLabel && npNextLabel.innerHTML !== labelHtml) npNextLabel.innerHTML = labelHtml; }
 }
+// The song that's on, at the top of the docked queue: tinted, with a little equaliser on its cover.
+const queueNowEl = $("queue-now"), nowHeadingEl = $("now-heading");
+function renderQueueNowRow() {
+    if (!queueNowEl) return;
+    const song = currentTrack;
+    if (nowHeadingEl) nowHeadingEl.hidden = !song;
+    if (!song) { queueNowEl.innerHTML = ""; return; }
+    let row = queueNowEl.firstElementChild;
+    if (!row || row.dataset.key !== queueSongKey(song)) {
+        row = createMiniSongRow(song, "now", 0);
+        row.classList.add("now-row");
+        row.dataset.key = queueSongKey(song);
+        queueNowEl.replaceChildren(row);
+    }
+}
+function queueSongKey(song) { return String(song.id || song.mediaId || songIdentity(song)); }
+function queueMotionOff() { return document.documentElement.dataset.motion === "reduce" || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
+// Keyed rendering: every row is tied to its song, so when the queue changes the rows that
+// stay are kept (their covers never reload), moved with a short FLIP slide, and only new
+// rows fade in. Nothing is wiped, so the list doesn't jump and the scroll stays put.
 function fillQueueList(qEl, nEl, next, emptyText) {
-    qEl.innerHTML = ""; nEl.innerHTML = "";
-    if (!queue.length) qEl.innerHTML = `<div class="queue-empty">${escapeHtml(emptyText)}</div>`;
-    const qf = document.createDocumentFragment(), nf = document.createDocumentFragment();
-    queue.forEach((item, i) => qf.appendChild(createMiniSongRow(item.song, "queue", i)));
-    next.forEach((entry, i) => nf.appendChild(createMiniSongRow(entry.song, "next", i, entry.wrapped)));
-    qEl.appendChild(qf); nEl.appendChild(nf);
+    if (document.body.classList.contains("is-dragging")) return; // the drop renders again
+    const old = new Map(), first = new Map();
+    for (const row of [...qEl.querySelectorAll(":scope > .mini-song-row"), ...nEl.querySelectorAll(":scope > .mini-song-row")]) {
+        if (!row.dataset.key) { row.remove(); continue; }
+        old.set(row.dataset.key, row);
+    }
+    const animate = !queueMotionOff() && (qEl.offsetParent || nEl.offsetParent);
+    if (animate) for (const [k, row] of old) first.set(k, row.getBoundingClientRect().top);
+    const seen = new Map();
+    const keyFor = (song) => { const base = queueSongKey(song), n = (seen.get(base) || 0) + 1; seen.set(base, n); return base + "#" + n; };
+    const build = (song, kind, index, wrapped) => {
+        const key = keyFor(song);
+        let row = old.get(key);
+        if (row) {
+            old.delete(key);
+            row.className = `mini-song-row ${kind === "queue" ? "queue-item" : "next-item"}${wrapped ? " no-drag" : ""}`;
+            row.dataset.kind = kind; row.dataset.index = index;
+            const img = row.querySelector("img"), art = song.art || DEFAULT_ART;
+            if (img && img.getAttribute("src") !== art) img.src = art;
+            const st = row.querySelector("strong"), sp = row.querySelector(".mini-info span");
+            if (st && st.textContent !== (song.title || "Unknown")) st.textContent = song.title || "Unknown";
+            if (sp && sp.textContent !== (song.artist || "Unknown")) sp.textContent = song.artist || "Unknown";
+            const rm = row.querySelector(".mini-remove");
+            if (kind === "queue" && !rm) row.querySelector(".drag-handle").insertAdjacentHTML("beforebegin", `<button type="button" class="mini-remove" aria-label="Remove from queue" title="Remove from queue">${ICONS.close}</button>`);
+            else if (kind !== "queue" && rm) rm.remove();
+        } else {
+            row = createMiniSongRow(song, kind, index, wrapped);
+            row.dataset.key = key;
+            if (animate && first.size) row.classList.add("row-enter");
+        }
+        return row;
+    };
+    const qRows = queue.map((item, i) => build(item.song, "queue", i, false));
+    const nRows = next.map((entry, i) => build(entry.song, "next", i, entry.wrapped));
+    for (const row of old.values()) row.remove();
+    const placeRows = (el, rows) => {
+        let empty = el.querySelector(":scope > .queue-empty");
+        rows.forEach((row, i) => { const at = el.children[i + (empty ? 1 : 0)]; if (at !== row) el.insertBefore(row, at || null); });
+        while (el.children.length > rows.length + (empty ? 1 : 0)) el.lastElementChild.remove();
+        return empty;
+    };
+    const empty = qEl.querySelector(":scope > .queue-empty");
+    if (!queue.length && !empty) qEl.insertAdjacentHTML("afterbegin", `<div class="queue-empty">${escapeHtml(emptyText)}</div>`);
+    else if (queue.length && empty) empty.remove();
+    else if (empty && empty.textContent !== emptyText) empty.textContent = emptyText;
+    placeRows(qEl, qRows); placeRows(nEl, nRows);
+    if (!animate) return;
+    for (const row of [...qRows, ...nRows]) {
+        if (row.classList.contains("row-enter")) { row.addEventListener("animationend", () => row.classList.remove("row-enter"), { once: true }); continue; }
+        const was = first.get(row.dataset.key); if (was === undefined) continue;
+        const dy = was - row.getBoundingClientRect().top;
+        if (Math.abs(dy) < 1 || Math.abs(dy) > 1600) continue;
+        row.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 250, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+    }
 }
 function createMiniSongRow(song, kind, index, wrapped = false) {
     const row = document.createElement("div");
-    row.className = `mini-song-row ${kind === "queue" ? "queue-item" : "next-item"}${wrapped ? " no-drag" : ""}`;
+    row.className = `mini-song-row ${kind === "queue" ? "queue-item" : kind === "now" ? "now-item no-drag" : "next-item"}${wrapped ? " no-drag" : ""}`;
     row.dataset.kind = kind; row.dataset.index = index;
-    row.innerHTML = `<img src="${escapeHtml(song.art || DEFAULT_ART)}" alt="" loading="lazy"><div class="mini-info"><strong>${escapeHtml(song.title || "Unknown")}</strong><span>${escapeHtml(song.artist || "Unknown")}</span></div>`
+    const eq = kind === "now" ? `<span class="art-eq" aria-hidden="true"><i></i><i></i><i></i></span>` : "";
+    row.innerHTML = `<span class="mini-art"><img src="${escapeHtml(song.art || DEFAULT_ART)}" alt="" loading="lazy">${eq}</span><div class="mini-info"><strong>${escapeHtml(song.title || "Unknown")}</strong><span>${escapeHtml(song.artist || "Unknown")}</span></div>`
         + (kind === "queue" ? `<button type="button" class="mini-remove" aria-label="Remove from queue" title="Remove from queue">${ICONS.close}</button>` : "")
-        + `<span class="drag-handle" aria-hidden="true">${ICONS.handle}</span>`;
+        + (kind === "now" ? "" : `<span class="drag-handle" aria-hidden="true">${ICONS.handle}</span>`);
     return row;
 }
 // One set of listeners per list: click plays, × removes, right-click / long-press opens the menu.
@@ -2642,6 +2746,7 @@ let suppressQueueClickUntil = 0;
 function queueRowFromEvent(e) {
     const row = e.target.closest(".mini-song-row"); if (!row) return null;
     const kind = row.dataset.kind, index = Number(row.dataset.index);
+    if (kind === "now") return currentTrack ? { row, kind, index, song: currentTrack, playlistName: currentTrackSource || contextSource || currentPlaylist } : null;
     if (kind === "queue") { const item = queue[index]; return item ? { row, kind, index, song: item.song, playlistName: item.playlistName } : null; }
     const entry = getUpNext(upNextLimit())[index];
     return entry ? { row, kind, index, song: entry.song, playlistName: contextSource || currentPlaylist } : null;
@@ -2652,7 +2757,7 @@ function wireQueueList(el) {
         if (performance.now() < suppressQueueClickUntil) return;
         const hit = queueRowFromEvent(e); if (!hit) return;
         if (e.target.closest(".mini-remove")) { e.stopPropagation(); removeFromQueue(hit.index); return; }
-        if (e.target.closest(".drag-handle")) return;
+        if (e.target.closest(".drag-handle") || hit.kind === "now") return;
         if (hit.kind === "queue") { queue.splice(hit.index, 1); await saveLibrary(); await playSong(hit.song, hit.playlistName, true, { restart: true }); }
         else await playSong(hit.song, hit.playlistName);
         renderQueue();
@@ -2664,7 +2769,7 @@ function wireQueueList(el) {
         openSongMenu(hit.song, hit.playlistName, e.clientX, e.clientY, hit.kind === "queue" ? { queueIndex: hit.index } : {});
     });
 }
-[queueList, nextList, npQueueList, npNextList].forEach(wireQueueList);
+[queueList, nextList, npQueueList, npNextList, queueNowEl].forEach(wireQueueList);
 
 // ── QUEUE DRAG & DROP ──
 // Drag songs within the queue, within "Next up", or between them. Mouse: drag the
@@ -2789,6 +2894,7 @@ function moveQueueEntry(fromKind, fromIndex, toKind, toIndex) {
             st.lists.forEach((l) => l.classList.remove("drop-empty"));
             document.body.classList.remove("is-dragging");
             suppressQueueClickUntil = performance.now() + 350;
+            renderQueue(); // anything that changed while dragging
         }
     }
     function onUp(e) {
@@ -2878,12 +2984,12 @@ function attachSwipe(container, rowSelector, optsFor) {
     container.addEventListener("touchcancel", () => { if (state === "swiping") reset(true); else if (state !== "committing") state = "idle"; }, { passive: true });
 }
 
-const ICON_INFO = '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm-1 6h2v7h-2v-7Zm0-3h2v2h-2V7Z"/></svg>';
-const ICON_SELECT = '<svg viewBox="0 0 24 24"><path d="M5 3h10a2 2 0 0 1 2 2v1h-2V5H5v10h1v2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm4 4h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm0 2v10h10V9H9Zm1.6 4.6 1.4-1.4 1.6 1.6 3.4-3.4 1.4 1.4-4.8 4.8-3-3Z"/></svg>';
-const ICON_PLAYLISTS = '<svg viewBox="0 0 24 24"><path d="M3 5h13v2H3V5Zm0 4h13v2H3V9Zm0 4h8v2H3v-2Zm15-4v7.2a2.5 2.5 0 1 0 2 2.45V11h2V9h-4Z"/></svg>';
-const ICON_CROP = '<svg viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
-const SWIPE_ICON_QUEUE = '<svg viewBox="0 0 24 24"><path d="M3 6h12v2H3V6Zm0 4h12v2H3v-2Zm0 4h8v2H3v-2Zm14-2h2v3h3v2h-3v3h-2v-3h-3v-2h3v-3Z"/></svg>';
-const SWIPE_ICON_REMOVE = '<svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7Zm3-3h6l1 2H8l1-2Zm-4 2h14v2H5V6Z"/></svg>';
+const ICON_INFO = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle class="ic-fill" cx="12" cy="7.8" r="1.1"/></svg>';
+const ICON_SELECT = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>';
+const ICON_PLAYLISTS = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 6h11M4 11h11M4 16h6"/><path d="M18 16.5V9h3"/><circle cx="16.5" cy="17" r="2"/></svg>';
+const ICON_CROP = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6 2.5V16a2 2 0 0 0 2 2h13.5M2.5 6H16a2 2 0 0 1 2 2v13.5"/></svg>';
+const SWIPE_ICON_QUEUE = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 6h12M4 11h12M4 16h6M17 13.5v6M14 16.5h6"/></svg>';
+const SWIPE_ICON_REMOVE = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7"/></svg>';
 
 attachSwipe(songList, ".song-row", () => selection ? null : ({
     direction: 1, label: "Add to queue", icon: SWIPE_ICON_QUEUE, className: "swipe-reveal-queue",
@@ -2902,7 +3008,7 @@ function showToast(text, opts = {}) {
     let el = $("toast");
     if (!el) {
         el = document.createElement("div"); el.id = "toast"; el.className = "toast"; el.setAttribute("role", "status");
-        el.innerHTML = '<span class="toast-text"></span><button type="button" class="toast-action" hidden></button>';
+        el.innerHTML = '<span class="toast-icon" aria-hidden="true"></span><span class="toast-text"></span><button type="button" class="toast-action" hidden></button>';
         document.body.appendChild(el);
         el.querySelector(".toast-action").addEventListener("click", () => {
             const action = toastAction; toastAction = null; toastExpire = null;
@@ -2912,6 +3018,10 @@ function showToast(text, opts = {}) {
     }
     if (toastExpire) { const expire = toastExpire; toastExpire = null; expire(); }
     el.querySelector(".toast-text").textContent = text;
+    // A small icon that says what kind of message it is (opts.icon picks one by name).
+    const kind = opts.icon || (/\b(delet|remov|clear|cleared|gone)/i.test(text) ? "trash" : /^(already|couldn|can't|cannot|no |not |failed|error)/i.test(text) ? "info" : "check");
+    const ic = el.querySelector(".toast-icon"), icHtml = ICONS[kind] || (kind === "trash" ? SWIPE_ICON_REMOVE : kind === "info" ? ICON_INFO : ICONS.check || "");
+    if (ic && ic.dataset.kind !== kind) { ic.dataset.kind = kind; ic.innerHTML = icHtml; }
     const btn = el.querySelector(".toast-action");
     btn.textContent = opts.action || ""; btn.hidden = !opts.action;
     toastAction = opts.onAction || null; toastExpire = opts.onExpire || null;
@@ -3069,7 +3179,7 @@ if (fileInputSong) fileInputSong.addEventListener("change", async () => {
     $("group-1").style.display = multi ? "none" : "flex";
     group2.style.display = multi ? "none" : "flex";
     fileGroup2.style.display = multi ? "none" : "block";
-    setText($("file-hint"), multi ? `${files.length} files selected — title, artist and cover art come from each file's tags.` : "Title, artist and cover art are read from the file's tags. Edit them below if you like.");
+    setText($("file-hint"), multi ? `${files.length} files selected. Title, artist and cover art come from each file's tags.` : "Title, artist and cover art are read from the file's tags. Edit them below if you like.");
     if (modalSubmitBtn) modalSubmitBtn.textContent = multi ? `Add ${files.length} songs` : "Add";
     pendingTags = null;
     if (files.length === 1) {
@@ -3213,7 +3323,7 @@ if (modalForm) modalForm.addEventListener("submit", async (e) => {
             await saveLibrary(); renderSongs(); renderPlaylists(); renderQueue(); closeModal();
             gcUnreferencedBlobs();
         }
-    } catch (err) { console.error("Modal Submit Error", err); showToast("Something went wrong — nothing was changed"); }
+    } catch (err) { console.error("Modal Submit Error", err); showToast("Something went wrong. Nothing was changed"); }
     finally { setModalBusy(false); setModalProgress(null); }
 });
 
@@ -3435,11 +3545,36 @@ function sidebarItem(key, label, count, pinned) {
     li.className = "sidebar-playlist-item" + (pinned ? " pinned" : ""); li.dataset.name = key;
     li.title = label; // the icon rail shows only the cover
     const star = pinned ? `<span class="pin-star" title="Pinned">${ICONS.star}</span>` : "";
-    li.innerHTML = `<div class="sidebar-cover">${playlistCoverHtml(key)}</div><div class="sidebar-pl-info"><span class="sidebar-pl-name">${star}${escapeHtml(label)}</span><span class="sidebar-pl-count">${count} ${count === 1 ? "song" : "songs"}</span></div><span class="now-icon" title="Playing from here">${ICONS.speaker}</span>`;
+    li.innerHTML = `<div class="sidebar-cover">${playlistCoverHtml(key)}</div><div class="sidebar-pl-info"><span class="sidebar-pl-name">${star}${escapeHtml(label)}</span><span class="sidebar-pl-count">${count} ${count === 1 ? "song" : "songs"}</span></div><span class="now-eq" title="Playing from here" aria-label="Playing from here"><i></i><i></i><i></i></span>`;
     li.addEventListener("click", () => loadPlaylistPage(key));
     if (!isLikedSource(key)) li.addEventListener("contextmenu", (e) => { e.preventDefault(); openPlaylistMenu(key, e.clientX, e.clientY); });
     return li;
 }
+// ── Library chips (sidebar): which kinds of things the list shows. Not saved; starts on All.
+let libFilter = "all";
+function libraryArtists() {
+    const map = new Map();
+    for (const name of getOrderedPlaylistNames()) for (const song of playlists[name].songs || []) {
+        const k = artistKey(song.artist); if (k === "unknown artist") continue;
+        let a = map.get(k); if (!a) { a = { name: song.artist.trim(), keys: new Set(), art: null }; map.set(k, a); }
+        a.keys.add(statsKeyFor(song));
+        if (!a.art && song.art && song.art !== DEFAULT_ART) a.art = song.art;
+    }
+    return [...map.values()].map((a) => ({ name: a.name, count: a.keys.size, art: a.art })).sort((x, y) => y.count - x.count || cmpText(x.name, y.name));
+}
+function sidebarArtistItem(a) {
+    const li = document.createElement("li");
+    li.className = "sidebar-playlist-item artist-item"; li.dataset.artist = a.name; li.title = a.name;
+    li.innerHTML = `<div class="sidebar-cover artist-cover"><img src="${escapeHtml(a.art || DEFAULT_ART)}" alt="" loading="lazy"></div><div class="sidebar-pl-info"><span class="sidebar-pl-name">${escapeHtml(a.name)}</span><span class="sidebar-pl-count">Artist · ${a.count} ${a.count === 1 ? "song" : "songs"}</span></div>`;
+    li.addEventListener("click", () => openArtistPage(a.name));
+    return li;
+}
+if ($("lib-chips")) $("lib-chips").addEventListener("click", (e) => {
+    const c = e.target.closest(".chip"); if (!c || c.dataset.lib === libFilter) return;
+    libFilter = c.dataset.lib;
+    $("lib-chips").querySelectorAll(".chip").forEach((x) => { x.classList.toggle("active", x === c); x.setAttribute("aria-selected", x === c); });
+    renderPlaylists();
+});
 function playlistCard(key, label, count, pinned) {
     const liked = isLikedSource(key);
     const card = document.createElement("div");
@@ -3471,6 +3606,15 @@ function renderPlaylists() {
         sidebarFrag.appendChild(sidebarItem(name, name, count, !!pl.pinned));
         gridFrag.appendChild(playlistCard(name, name, count, !!pl.pinned));
     });
+    // The chips above the list: All (playlists, then your top artists), Playlists, Artists.
+    if (libFilter !== "all" || names.length) {
+        const artists = libFilter === "playlists" ? [] : libraryArtists();
+        if (libFilter === "artists") sidebarFrag.replaceChildren();
+        const shown = libFilter === "artists" ? artists : artists.slice(0, 6);
+        if (shown.length && libFilter === "all") { const h = document.createElement("li"); h.className = "sidebar-sub-label queue-label"; h.textContent = "Top artists"; sidebarFrag.appendChild(h); }
+        for (const a of shown) sidebarFrag.appendChild(sidebarArtistItem(a));
+        if (libFilter === "artists" && !artists.length) { const e = document.createElement("li"); e.className = "sidebar-empty"; e.textContent = "No artists yet"; sidebarFrag.appendChild(e); }
+    }
     playlistLinks.appendChild(sidebarFrag); playlistGrid.appendChild(gridFrag);
     updateSidebarActive(playlistView && playlistView.style.display !== "none" ? currentPlaylist : null);
     updateNowSourceIndicators();
@@ -3487,7 +3631,7 @@ function updateNowSourceIndicators() {
 function playCollection(name) {
     const songs = getPlaylistSongsSorted(name);
     if (songs.length) playSong(pickStartSong(songs), name);
-    else if (isLikedSource(name)) showToast("Like some songs first — tap the heart on any song");
+    else if (isLikedSource(name)) showToast("Like some songs first: tap the heart on any song");
 }
 
 function renderPlaylistHeaderCover() {
@@ -3544,7 +3688,7 @@ function renderSongs() {
     if (songs.length === 0) {
         songList.innerHTML = isLikedSource(currentPlaylist)
             ? '<div class="empty-state"><p>Songs you like will appear here</p><span>Tap the heart on any song to save it.</span></div>'
-            : '<div class="empty-state"><p>No songs yet</p><span>Add songs &mdash; or drop audio files here</span></div>';
+            : '<div class="empty-state"><p>No songs yet</p><span>Add songs, or drop audio files here</span></div>';
         updateJumpButton();
         return;
     }
@@ -3887,7 +4031,22 @@ function showTrackInfo(song, source) {
     if (document.documentElement.dataset.anim === "1" && currentArtShown !== art) {
         for (const img of [trackArt, miniTrackArt, npArt, $("quiet-art")]) if (img) { img.classList.remove("art-swap"); void img.offsetWidth; img.classList.add("art-swap"); }
     }
+    // Track change: the old cover fades out over the new one and the title and artist slide in.
+    if (currentArtShown && currentArtShown !== art && !queueMotionOff()) {
+        for (const img of [trackArt, npArt]) {
+            if (!img || !img.offsetParent || !img.getAttribute("src")) continue;
+            const r = img.getBoundingClientRect(); if (!r.width) continue;
+            const ghost = img.cloneNode(false); ghost.removeAttribute("id"); ghost.className = "art-ghost"; ghost.alt = "";
+            const cs = getComputedStyle(img);
+            Object.assign(ghost.style, { position: "fixed", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", borderRadius: cs.borderRadius, zIndex: 900 });
+            document.body.appendChild(ghost);
+            ghost.addEventListener("animationend", () => ghost.remove(), { once: true });
+            setTimeout(() => ghost.remove(), 800);
+        }
+        for (const el of [trackTitle, trackArtist, npTitle, npArtist]) if (el) { el.classList.remove("swap-in"); void el.offsetWidth; el.classList.add("swap-in"); }
+    }
     currentArtShown = art;
+    document.documentElement.style.setProperty("--np-cover", `url("${String(art).replace(/["\\\n]/g, "")}")`);
     if (trackArt) trackArt.src = art;
     if (trackTitle) { trackTitle.textContent = song.title; trackTitle.title = song.title; }
     if (trackArtist) trackArtist.textContent = song.artist;
@@ -4246,8 +4405,8 @@ const RESETS = {
     ratings: { title: "Clear ratings", message: "Remove the star rating from every song?", confirm: "Clear ratings", run: () => {
         ratings = {}; saveRatings(); sortedCache.clear(); renderSongs(); scheduleShelves(); updateRatingButtons(); showToast("Ratings cleared");
     } },
-    appearance: { title: "Reset appearance", message: "Go back to the Prism theme, the Classic layout and the default display and Home settings? Your own themes and layouts are kept.", confirm: "Reset appearance", run: () => {
-        appearance = { ...(Themes ? Themes.DEFAULT_SETTINGS : appearance) }; setUiBase("classic"); applyAppearance(); renderAppearanceUi(); showToast("Appearance reset");
+    appearance: { title: "Reset appearance", message: "Go back to the Prism theme, the Studio layout and the default display and Home settings? Your own themes and layouts are kept.", confirm: "Reset appearance", run: () => {
+        appearance = { ...(Themes ? Themes.DEFAULT_SETTINGS : appearance) }; setUiBase(UI_DEFAULT); applyAppearance(); renderAppearanceUi(); showToast("Appearance reset");
     } },
     themes: { title: "Delete all my themes", message: "Delete every theme you made or pasted in, and their pictures? The built-in themes stay.", confirm: "Delete themes", run: () => {
         if (!Themes) return;
@@ -4548,7 +4707,7 @@ async function refreshExportSummary() {
     const limit = Number(exportPrefs.size) * 1e6;
     const parts = splitParts(plan, limit).length;
     setExportStatus(`${songs} ${songs === 1 ? "song" : "songs"} · about ${formatBytes(bytes)} → 1 data file + ${parts} media ${parts === 1 ? "file" : "files"}, saved to ${sink}.`
-        + (!limit && bytes > 400e6 ? " One big file may be too large to save or import — splitting is safer." : ""));
+        + (!limit && bytes > 400e6 ? " One big file may be too large to save or import, so splitting is safer." : ""));
     exportEls.go.disabled = false;
 }
 function closeExportDialog() {
@@ -4610,7 +4769,7 @@ async function runExport() {
         if (job.cancelled) {
             if (handle) await sink.discard(handle);
             setExportProgress(null);
-            setExportStatus(written.length ? `Stopped. ${written.length} finished ${written.length === 1 ? "file was" : "files were"} kept in ${sink.where} — they're not a full export on their own.` : "Stopped. Nothing was saved.", "error");
+            setExportStatus(written.length ? `Stopped. ${written.length} finished ${written.length === 1 ? "file was" : "files were"} kept in ${sink.where}. They're not a full export on their own.` : "Stopped. Nothing was saved.", "error");
         } else {
             setExportProgress(1, "Done");
             setExportStatus(N ? `Saved 1 data file and ${N} media ${N === 1 ? "file" : "files"} to ${sink.where}. Keep them together: Import needs the data file and every media file (pick them all at once).`
@@ -4860,7 +5019,7 @@ if (importLibraryInput) importLibraryInput.addEventListener("change", async () =
     noteActivity(`importing a library (${files.length} ${files.length === 1 ? "file" : "files"})`);
     try {
         if ((await Promise.all(files.map(readExportHeader))).some(Boolean)) { await importSplitExport(files); return; }
-        if (files.length > 1) { await showMessage("One file at a time", "Older exports are a single file — pick just that one."); return; }
+        if (files.length > 1) { await showMessage("One file at a time", "Older exports are a single file: pick just that one."); return; }
         // An older single-file export (format 3 and before): the media are data URLs inside it.
         const mode = await showImportChoice(); if (!mode) return;
         showToast("Importing…", { duration: 600000 });
@@ -5172,7 +5331,7 @@ function renderDuplicates() {
     if (!dupList) return;
     const fixAll = $("dup-fix-all"); if (fixAll) fixAll.hidden = dupGroups.length < 2;
     setText($("dup-summary"), dupGroups.length ? `${dupGroups.length} ${dupGroups.length === 1 ? "song has" : "songs have"} duplicates` : "");
-    if (!dupGroups.length) { dupList.innerHTML = '<div class="stats-empty">No duplicates found — every song in your library is there once.</div>'; return; }
+    if (!dupGroups.length) { dupList.innerHTML = '<div class="stats-empty">No duplicates found. Every song in your library is there once.</div>'; return; }
     dupList.innerHTML = dupGroups.map((g, gi) => {
         const s = g.entries.find((e) => e.song.art && e.song.art !== DEFAULT_ART)?.song || g.entries[0].song;
         const where = [...g.perPlaylist].map(([n, c]) => `<span class="dup-chip${c > 1 ? " warn" : ""}">${c > 1 ? c + "× in " : ""}${escapeHtml(n)}</span>`).join("");
@@ -5362,11 +5521,100 @@ if ($("open-dup-btn")) $("open-dup-btn").addEventListener("click", openDuplicate
 // bottom); the "Add to playlist" submenu opens towards whichever side has room.
 // A menu taller than the window scrolls inside it (its submenus then open inline), and it's
 // fitted again whenever a submenu opens inline and makes it taller.
+// Every menu goes through here. On a phone it becomes a bottom sheet; on desktop it opens at
+// the pointer, grows from that point, and can be driven with the arrow keys.
 function positionMenu(menu, x, y) {
     document.body.appendChild(menu);
     menu._anchor = { x, y };
+    menu.setAttribute("role", "menu");
+    if (isMobile()) { makeSheet(menu); return; }
     fitMenu(menu);
+    menu.style.setProperty("--menu-ox", clamp(x - parseFloat(menu.style.left || 0), 0, menu.offsetWidth) + "px");
+    menu.style.setProperty("--menu-oy", clamp(y - parseFloat(menu.style.top || 0), 0, menu.offsetHeight) + "px");
     menu.querySelectorAll(".context-menu-group").forEach((g) => g.addEventListener("mouseenter", () => fitSubmenu(g)));
+    menuKeyboard(menu);
+}
+// ── Desktop menus: ↑ ↓ move, Enter picks, → opens a submenu, ← goes back out of it.
+function menuKeyboard(menu) {
+    const visible = () => [...menu.querySelectorAll(".context-menu-item")].filter((b) => {
+        const sub = b.closest(".context-submenu");
+        return b.offsetParent !== null && (!sub || sub.closest(".context-menu-group").classList.contains("open"));
+    });
+    const mark = (b) => { menu.querySelectorAll(".context-menu-item.kb").forEach((x) => x.classList.remove("kb")); if (b) { b.classList.add("kb"); b.focus({ preventScroll: false }); } };
+    const onKey = (e) => {
+        if (!menu.isConnected) { document.removeEventListener("keydown", onKey, true); return; }
+        if (!["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft", "Enter", "Home", "End"].includes(e.key)) return;
+        if (e.target.closest && e.target.closest("input, textarea, select") && !menu.contains(e.target)) return;
+        const items = visible(), cur = menu.querySelector(".context-menu-item.kb") || (menu.contains(document.activeElement) ? document.activeElement.closest(".context-menu-item") : null);
+        const inSub = cur && cur.closest(".context-submenu");
+        const scope = inSub ? items.filter((b) => b.closest(".context-submenu") === inSub) : items.filter((b) => !b.closest(".context-submenu"));
+        let i = scope.indexOf(cur);
+        e.preventDefault(); e.stopPropagation();
+        if (e.key === "ArrowDown") mark(scope[(i + 1) % scope.length]);
+        else if (e.key === "ArrowUp") mark(scope[(i - 1 + scope.length) % scope.length]);
+        else if (e.key === "Home") mark(scope[0]);
+        else if (e.key === "End") mark(scope[scope.length - 1]);
+        else if (e.key === "Enter") { if (cur) cur.click(); }
+        else if (e.key === "ArrowRight" && cur && cur.dataset.action === "submenu") {
+            const g = cur.closest(".context-menu-group"); if (!g.classList.contains("open")) toggleSubmenu(g);
+            mark(g.querySelector(".context-submenu .context-menu-item"));
+        } else if (e.key === "ArrowLeft" && inSub) {
+            const g = inSub.closest(".context-menu-group"); g.classList.remove("open"); mark(g.querySelector(":scope > .context-menu-item"));
+        }
+    };
+    document.addEventListener("keydown", onKey, true);
+}
+// ── Phone menus: a bottom sheet with a scrim, a drag handle and a header (cover, title,
+// subtitle). Swipe it down or tap the scrim to close; submenus push in as a second page
+// with a back arrow, and the Android back button steps back out of them first.
+function makeSheet(menu) {
+    menu.classList.add("sheet");
+    menu.setAttribute("role", "dialog"); menu.setAttribute("aria-modal", "true");
+    const head = menu._sheetHead;
+    let top = '<div class="sheet-handle" aria-hidden="true"></div>';
+    if (head) top += `<div class="sheet-head">${head.art ? `<img src="${escapeHtml(head.art)}" alt="">` : ""}<div class="sheet-head-text"><strong>${escapeHtml(head.title || "")}</strong>${head.sub ? `<span>${escapeHtml(head.sub)}</span>` : ""}</div></div>`;
+    menu.insertAdjacentHTML("afterbegin", top);
+    menu.querySelectorAll(".context-menu-group").forEach((g) => {
+        const label = g.querySelector(":scope > .context-menu-item span")?.textContent || "Back";
+        g.querySelector(".context-submenu")?.insertAdjacentHTML("afterbegin", `<button type="button" class="sheet-back">${ICONS.chevronLeft}<span>${escapeHtml(label)}</span></button>`);
+    });
+    const scrim = document.createElement("div"); scrim.className = "sheet-scrim";
+    menu.before(scrim);
+    const openedAt = performance.now(), calm = queueMotionOff();
+    const realRemove = HTMLElement.prototype.remove.bind(menu);
+    menu.remove = () => {
+        if (menu._closing) return;
+        menu._closing = true; menu.removeAttribute("id");
+        menu.classList.remove("show"); scrim.classList.remove("show");
+        menu.style.setProperty("--sheet-drag", "0px");
+        setTimeout(() => { realRemove(); scrim.remove(); }, calm ? 0 : 280);
+    };
+    scrim.addEventListener("click", (e) => { e.stopPropagation(); if (performance.now() - openedAt > 350) menu.remove(); });
+    menu.addEventListener("click", (e) => {
+        if (!e.target.closest(".sheet-back")) return;
+        e.stopPropagation(); sheetBack(menu);
+    }, true);
+    requestAnimationFrame(() => requestAnimationFrame(() => { menu.classList.add("show"); scrim.classList.add("show"); }));
+    // Drag the handle or header down to close.
+    let drag = null;
+    const down = (e) => { if (e.button > 0) return; drag = { y: e.clientY, t: performance.now(), id: e.pointerId }; menu.classList.add("dragging"); e.target.setPointerCapture?.(e.pointerId); };
+    const move = (e) => { if (!drag || e.pointerId !== drag.id) return; menu.style.setProperty("--sheet-drag", Math.max(0, e.clientY - drag.y) + "px"); };
+    const up = (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dy = e.clientY - drag.y, v = dy / Math.max(1, performance.now() - drag.t);
+        drag = null; menu.classList.remove("dragging");
+        if (dy > 90 || (dy > 24 && v > 0.6)) menu.remove(); else menu.style.setProperty("--sheet-drag", "0px");
+    };
+    for (const el of menu.querySelectorAll(".sheet-handle, .sheet-head")) {
+        el.addEventListener("pointerdown", down); el.addEventListener("pointermove", move);
+        el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+    }
+}
+function sheetBack(menu) {
+    const g = menu.querySelector(".context-menu-group.open");
+    if (g) g.classList.remove("open");
+    menu.classList.remove("sub-open");
+    menu.scrollTop = 0;
 }
 function fitMenu(menu) {
     const { x, y } = menu._anchor || { x: 0, y: 0 }, vw = window.innerWidth, vh = window.innerHeight, pad = 8;
@@ -5397,6 +5645,7 @@ function toggleSubmenu(group) {
     const open = !group.classList.contains("open");
     menu.querySelectorAll(".context-menu-group.open").forEach((g) => { if (g !== group) g.classList.remove("open"); });
     group.classList.toggle("open", open);
+    if (menu.classList.contains("sheet")) { menu.classList.toggle("sub-open", open); menu.scrollTop = 0; return; }
     fitMenu(menu); fitSubmenu(group);
     if (open && menu.classList.contains("scrolls")) group.scrollIntoView({ block: "nearest" });
 }
@@ -5441,6 +5690,7 @@ function openSongMenu(song, playlistName, x, y, opts = {}) {
         + (song.mediaId ? menuItem("trim", ICONS.scissors, "Trim audio…") : "")
         + (inQueue ? menuItem("unqueue", SWIPE_ICON_REMOVE, "Remove from queue", " danger")
             : home && !isVirtualSource(playlistName) ? menuItem("remove", SWIPE_ICON_REMOVE, "Remove from playlist", " danger") : "");
+    menu._sheetHead = { art: song.art || DEFAULT_ART, title: song.title || "Unknown", sub: song.artist || "Unknown Artist" };
     positionMenu(menu, x, y);
     menu.addEventListener("click", (ev) => {
         const rate = ev.target.closest("[data-rate]");
@@ -5489,6 +5739,8 @@ function openPlaylistMenu(name, x, y) {
         + menuItem("fix-durations", "", "Fix Song Lengths")
         + '<div class="context-menu-sep"></div>'
         + menuItem("delete", SWIPE_ICON_REMOVE, "Delete", " danger");
+    const plCount = playlists[name].songs.length;
+    menu._sheetHead = { art: playlists[name].art && playlists[name].art !== DEFAULT_ART ? playlists[name].art : autoCoverArts(playlists[name])[0] || DEFAULT_ART, title: name, sub: `Playlist · ${plCount} ${plCount === 1 ? "song" : "songs"}` };
     positionMenu(menu, x, y);
     menu.addEventListener("click", (e) => {
         const action = e.target.closest("[data-action]")?.dataset.action; if (!action) return;
@@ -5507,7 +5759,7 @@ function openPlaylistMenu(name, x, y) {
 }
 
 document.addEventListener("click", (e) => {
-    if (!e.target.closest(".context-menu")) closeContextMenu();
+    if (!e.target.closest(".context-menu, .sheet-scrim")) closeContextMenu();
     const cardPlay = e.target.closest(".playlist-card-play");
     if (cardPlay) { e.stopPropagation(); playCollection(cardPlay.dataset.playlist); return; }
     const cardMenu = e.target.closest(".playlist-card-menu");
@@ -5524,7 +5776,7 @@ const infoOverlay = $("info-overlay"), infoBody = $("info-body");
 let infoSong = null;
 const AUDIO_TYPES = { "audio/mpeg": "MP3", "audio/mp3": "MP3", "audio/mp4": "M4A", "audio/x-m4a": "M4A", "audio/aac": "AAC", "audio/webm": "WebM", "audio/ogg": "OGG", "audio/opus": "Opus", "audio/flac": "FLAC", "audio/x-flac": "FLAC", "audio/wav": "WAV", "audio/x-wav": "WAV", "audio/wave": "WAV", "audio/aiff": "AIFF", "audio/x-aiff": "AIFF" };
 function audioTypeName(mime) { return AUDIO_TYPES[(mime || "").toLowerCase()] || (mime ? mime.replace(/^audio\//, "").toUpperCase() : "Unknown"); }
-function longDate(t) { return t ? new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—"; }
+function longDate(t) { return t ? new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "-"; }
 async function openSongInfo(song) {
     if (!song || !infoOverlay) return;
     infoSong = song;
@@ -5559,16 +5811,16 @@ async function renderSongInfo() {
         <h3 class="info-heading">Listening</h3>
         <dl class="info-grid">
             ${row("Plays", String(st.plays || 0))}
-            ${row("Time listened", st.seconds ? formatListenTime(st.seconds) : "—")}
+            ${row("Time listened", st.seconds ? formatListenTime(st.seconds) : "-")}
             ${row("Skipped", String(st.skips || 0))}
             ${row("Last played", st.lastPlayed ? `${longDate(st.lastPlayed)} <small>${escapeHtml(getRelativeTimeString(st.lastPlayed))}</small>` : "Not yet")}
             ${row("Liked", likedAt ? longDate(likedAt) : "No")}
         </dl>
         <h3 class="info-heading">File</h3>
         <dl class="info-grid">
-            ${row("Length", dur ? formatTime(dur) : "—")}
+            ${row("Length", dur ? formatTime(dur) : "-")}
             ${row("Type", audio ? `${audioTypeName(audio.type)}${kbps ? ` · about ${kbps} kbps` : ""}` : "Audio missing")}
-            ${row("Size", size ? formatBytes(size) : "—")}
+            ${row("Size", size ? formatBytes(size) : "-")}
             ${row("Cover", art ? formatBytes(art.size) + (thumb ? ` <small>+ ${formatBytes(thumb.size)} original picture</small>` : "") : "None")}
             ${row("Added", `${longDate(song.timestamp)} <small>${escapeHtml(getRelativeTimeString(song.timestamp))}</small>`)}
             ${Number.isFinite(song.loudness) ? row("Loudness", `${song.loudness.toFixed(1)} dB <small>volume leveller</small>`) : ""}
@@ -5838,8 +6090,15 @@ async function recalcPlaylistDurations(name) {
 
 
 // ── MOBILE: Mini player & now-playing screen ──
+// On a phone it slides up over everything; on desktop it fills the space above the player
+// bar, shaped by the layout's "Now playing" setting (big cover, split with the queue, minimal).
 function openNowPlaying() {
-    if (!isMobile() || !nowPlayingScreen || !currentTrack) return;
+    if (!nowPlayingScreen || !currentTrack) return;
+    if (!isMobile()) {
+        const bar = $("desktop-player");
+        if (bar) document.documentElement.style.setProperty("--player-h", bar.offsetHeight + "px");
+        closeContextMenu();
+    }
     nowPlayingScreen.classList.remove("closing");
     nowPlayingScreen.classList.add("open");
     updateNpControls(); renderQueue(); renderProgress(true); applyTrackTint(); kickVisualizer();
@@ -5859,6 +6118,14 @@ function updateNpControls() {
 }
 
 if (mobileMiniPlayer) mobileMiniPlayer.addEventListener("click", (e) => { if (e.target.closest("button")) return; openNowPlaying(); });
+// Desktop: the cover in the player bar opens (and closes) the Now playing view.
+if (trackArt) {
+    trackArt.title = "Now playing";
+    trackArt.setAttribute("role", "button"); trackArt.tabIndex = 0;
+    const toggleNp = (e) => { if (isMobile()) return; e.stopPropagation(); if (isNowPlayingOpen()) closeNowPlaying(); else openNowPlaying(); };
+    trackArt.addEventListener("click", toggleNp);
+    trackArt.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleNp(e); } });
+}
 if (miniPlayBtn) miniPlayBtn.addEventListener("click", (e) => { e.stopPropagation(); togglePlayPause(); });
 if (miniNextBtn) miniNextBtn.addEventListener("click", (e) => { e.stopPropagation(); playNext(); });
 if (npCollapseBtn) npCollapseBtn.addEventListener("click", closeNowPlaying);
@@ -5933,7 +6200,7 @@ function setPlaybackSpeed(speed) {
 // for speech), which sounds grainy/warbly on music, especially below 1×. With
 // it off the engine just resamples, so speed changes pitch like a record but
 // stays completely clean. Off is the default; the toggle brings stretching back.
-const PITCH_HINT_FOLLOW = "Off: pitch follows speed — the classic slowed / sped-up sound, no artifacts.";
+const PITCH_HINT_FOLLOW = "Off: pitch follows speed, the classic slowed / sped-up sound, no artifacts.";
 const PITCH_HINT_KEEP = "On: pitch stays the same, but the time-stretching can sound grainy at extreme speeds.";
 function applyPitchModeTo(el) {
     const keep = preservePitch;
@@ -6210,7 +6477,7 @@ function maybeRemindUpNext() {
     remindedTrackId = currentTrack.id;
     if (loopMode === "one" || sleepAtTrackEnd || document.visibilityState !== "visible" || toastHasAction()) return;
     const next = peekNextSong();
-    if (next && next.song.id !== currentTrack.id) showToast(`Up next · ${next.song.title}${next.song.artist ? " — " + next.song.artist : ""}`, { duration: 3500 });
+    if (next && next.song.id !== currentTrack.id) showToast(`Up next · ${next.song.title}${next.song.artist ? " · " + next.song.artist : ""}`, { duration: 3500 });
 }
 
 // ── MINI PLAYER (desktop) ──
@@ -6248,7 +6515,7 @@ async function pushMiniState() {
         playing: !!t && isAudiblyPlaying(), position: audioPlayer.currentTime || 0, duration: audioPlayer.duration || (t && t.duration) || 0,
         rate: audioPlayer.playbackRate || 1, liked: !!t && isLiked(t),
         tint: (nowPlayingScreen && nowPlayingScreen.style.getPropertyValue("--np-tint")) || "",
-        colors: { bg: v("--bg"), "text-1": v("--text-1"), "text-3": v("--text-3"), accent: v("--accent"), "accent-grad": v("--accent-grad"), "on-accent": v("--on-accent"), "fg-rgb": v("--fg-rgb"), font: v("--font") }
+        colors: { bg: v("--bg"), "text-1": v("--text-1"), "text-3": v("--text-3"), accent: v("--accent"), "accent-2": v("--accent-2"), "accent-grad": v("--accent-grad"), "on-accent": v("--on-accent"), "fg-rgb": v("--fg-rgb"), font: v("--font") }
     });
 }
 function scheduleMiniState() { if (!miniOpen || miniPushTimer) return; miniPushTimer = setTimeout(() => { miniPushTimer = null; pushMiniState(); }, 60); }
@@ -6287,6 +6554,40 @@ if (trayApi) {
     scheduleTray();
 }
 
+// ── TITLE BAR ── (desktop app, frameless window; main.js adds ?frame=custom)
+// Drag anywhere on it to move the window, double-click to maximise, and the three buttons
+// on the right. Closing still goes to the tray when there is one, so the music keeps going.
+const winApi = window.electronAPI && window.electronAPI.win;
+if (winApi && document.documentElement.dataset.frame === "custom") {
+    const tb = $("titlebar"), maxBtn = $("tb-max"), closeBtn = $("tb-close");
+    const MAX_ICON = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg>';
+    const RESTORE_ICON = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="5.5" y="8.5" width="10" height="10" rx="2"/><path d="M9 5.5h7.5a2 2 0 0 1 2 2V15"/></svg>';
+    if ($("tb-min")) $("tb-min").addEventListener("click", () => winApi.minimize());
+    if (maxBtn) maxBtn.addEventListener("click", () => winApi.maximize());
+    if (closeBtn) {
+        closeBtn.addEventListener("click", () => winApi.close());
+        if (trayApi) { closeBtn.title = "Close to tray (keeps playing) · Ctrl+W"; closeBtn.setAttribute("aria-label", "Close to tray"); }
+    }
+    if (tb) tb.addEventListener("dblclick", (e) => { if (!e.target.closest("button")) winApi.maximize(); });
+    winApi.onState((st) => {
+        const root = document.documentElement;
+        root.dataset.winMax = st.maximized || st.fullscreen ? "1" : "0";
+        if (st.hidden) root.dataset.winHidden = "1"; else delete root.dataset.winHidden;
+        if (maxBtn) {
+            const max = !!st.maximized;
+            maxBtn.innerHTML = max ? RESTORE_ICON : MAX_ICON;
+            maxBtn.title = max ? "Restore" : "Maximise"; maxBtn.setAttribute("aria-label", maxBtn.title);
+        }
+        if (Themes && Themes.resumeDrift && !st.hidden) Themes.resumeDrift();
+    });
+    // The song that's on, in the middle of the bar.
+    const tbTitle = $("titlebar-title");
+    if (tbTitle) new MutationObserver(() => { const t = document.title === "Prism" ? "" : document.title; if (tbTitle.textContent !== t) tbTitle.textContent = t; })
+        .observe(document.querySelector("title"), { childList: true, characterData: true, subtree: true });
+} else if (document.documentElement.dataset.frame === "custom") {
+    delete document.documentElement.dataset.frame; // a browser tab opened with ?frame=custom
+}
+
 // ── UI BASES ── (Settings → Appearance → Layout)
 // A layout ("base") is the shape of the app, separate from the theme's colours: where the
 // navigation sits, how the player looks, whether the queue is docked, how panels and
@@ -6297,33 +6598,46 @@ if (trayApi) {
 const UI_KEY = "spootify-ui";
 const UI_KNOBS = [
     ["nav", "Navigation", [["side", "Sidebar"], ["rail", "Icon rail"], ["top", "Top bar"]]],
-    ["player", "Player", [["bar", "Full-width bar"], ["float", "Floating"]]],
+    ["chrome", "Panels sit", [["inset", "Floating"], ["flat", "Edge to edge"]]],
+    ["sw", "Sidebar width", [["narrow", "Narrow"], ["normal", "Normal"], ["wide", "Wide"]]],
+    ["player", "Player", [["bar", "Full-width bar"], ["float", "Floating"], ["island", "Island"]]],
     ["queue", "Queue", [["side", "Docked"], ["drawer", "Slide-over"]]],
+    ["np", "Now playing", [["big", "Big cover"], ["split", "Split"], ["minimal", "Minimal"]]],
     ["panels", "Panels", [["flat", "Flat"], ["cards", "Boxed"], ["open", "Open"]]],
     ["headings", "Headings", [["bold", "Bold"], ["mono", "Mono caps"]]],
-    ["library", "Playlists on Home", [["grid", "Grid"], ["list", "List"]]],
+    ["library", "Home", [["grid", "Grid"], ["list", "List"], ["shelves", "Shelves"]]],
+    ["art", "Cover art", [["rounded", "Rounded"], ["square", "Square"], ["circle", "Circle"]]],
     ["density", "Spacing", [["comfy", "Comfy"], ["compact", "Compact"]]]
 ];
+// Keep these in step with the BUILTIN copy in index.html's head script (it paints the first frame).
 const UI_BUILTIN = [
-    { id: "classic", name: "Classic", nav: "side", player: "bar", queue: "side", panels: "flat", headings: "bold", library: "grid", density: "comfy", radius: 10 },
-    { id: "modern", name: "Modern", nav: "top", player: "float", queue: "drawer", panels: "cards", headings: "mono", library: "grid", density: "compact", radius: 12 }
+    { id: "classic", name: "Classic", nav: "side", player: "bar", queue: "side", panels: "flat", headings: "bold", library: "grid", density: "comfy", radius: 10, chrome: "flat", gap: 0, sw: "normal", np: "big", art: "rounded" },
+    { id: "studio", name: "Studio", nav: "side", player: "bar", queue: "side", panels: "flat", headings: "bold", library: "grid", density: "comfy", radius: 12, chrome: "inset", gap: 8, sw: "normal", np: "split", art: "rounded" },
+    { id: "modern", name: "Modern", nav: "top", player: "float", queue: "drawer", panels: "cards", headings: "mono", library: "grid", density: "compact", radius: 14, chrome: "inset", gap: 10, sw: "normal", np: "split", art: "rounded" },
+    { id: "focus", name: "Focus", nav: "rail", player: "island", queue: "drawer", panels: "open", headings: "bold", library: "grid", density: "comfy", radius: 16, chrome: "inset", gap: 10, sw: "normal", np: "minimal", art: "rounded" },
+    { id: "half", name: "Half", nav: "rail", player: "bar", queue: "drawer", panels: "flat", headings: "bold", library: "list", density: "compact", radius: 12, chrome: "inset", gap: 6, sw: "narrow", np: "big", art: "rounded" }
 ];
+const UI_DEFAULT = "studio";
+// Layouts saved before the new knobs existed get Classic's values for them, so they look
+// exactly as they did.
 function sanitizeUiBase(b, id) {
     const out = { id, name: String(b?.name || "").trim().slice(0, 28) || "My layout" };
     for (const [k, , opts] of UI_KNOBS) out[k] = opts.some(([v]) => v === b?.[k]) ? b[k] : UI_BUILTIN[0][k];
     out.radius = clamp(Math.round(Number(b?.radius ?? 10)) || 0, 0, 24);
+    out.gap = clamp(Math.round(Number(b?.gap ?? 0)) || 0, 0, 16);
+    if (typeof b?.from === "string" && UI_BUILTIN.some((x) => x.id === b.from)) out.from = b.from;
     return out;
 }
 let uiState = (() => {
     try {
         const s = JSON.parse(localStorage.getItem(UI_KEY) || "null");
         const custom = Array.isArray(s?.custom) ? s.custom.filter((b) => b && /^ui-[\w-]{1,40}$/.test(b.id)).map((b) => sanitizeUiBase(b, b.id)) : [];
-        return { base: typeof s?.base === "string" ? s.base : "classic", custom };
-    } catch { return { base: "classic", custom: [] }; }
+        return { base: typeof s?.base === "string" ? s.base : UI_DEFAULT, custom };
+    } catch { return { base: UI_DEFAULT, custom: [] }; }
 })();
 function saveUiState() { try { localStorage.setItem(UI_KEY, JSON.stringify(uiState)); } catch {} }
 function allUiBases() { return UI_BUILTIN.concat(uiState.custom); }
-function findUiBase(id) { return allUiBases().find((b) => b.id === id) || UI_BUILTIN[0]; }
+function findUiBase(id) { return allUiBases().find((b) => b.id === id) || UI_BUILTIN.find((b) => b.id === UI_DEFAULT); }
 let uiPreview = null; // the layout being edited, shown live while its editor is open
 function activeUiBase() { return uiPreview || findUiBase(uiState.base); }
 
@@ -6331,13 +6645,17 @@ let queueAutoClosed = false; // the queue was open when the layout turned it int
 let uiFirstFit = true;
 function fitLayout() {
     const b = activeUiBase(), root = document.documentElement, w = window.innerWidth;
-    let nav = b.nav, queue = b.queue;
+    let nav = b.nav, queue = b.queue, player = b.player;
+    // 769 px and up is a (compact) desktop, never the phone layout. A full sidebar needs about
+    // 960 px, a docked queue about 1180 px; below that they become a rail and a slide-over.
     if (w > 768) {
-        if (nav === "side" && w < 1000) nav = "rail";
+        if (nav === "side" && w < 960) nav = "rail";
         if (queue === "side" && w < 1180) queue = "drawer";
+        if (player === "island" && w < 700) player = "bar";
     }
     const was = root.dataset.uiQueue;
     if (root.dataset.uiNav !== nav) root.dataset.uiNav = nav;
+    if (root.dataset.uiPlayer !== player) root.dataset.uiPlayer = player;
     if (was !== queue) root.dataset.uiQueue = queue;
     // A slide-over starts closed, so it never lands on top of what you're doing; going back
     // to a docked queue brings it back if it was open before.
@@ -6351,8 +6669,10 @@ function fitLayout() {
 }
 function applyUiBase() {
     const b = activeUiBase(), root = document.documentElement;
-    for (const [k] of UI_KNOBS) if (k !== "nav" && k !== "queue") root.dataset["ui" + k[0].toUpperCase() + k.slice(1)] = b[k];
+    for (const [k] of UI_KNOBS) if (k !== "nav" && k !== "queue" && k !== "player") root.dataset["ui" + k[0].toUpperCase() + k.slice(1)] = b[k];
     root.style.setProperty("--ui-r", b.radius + "px");
+    root.style.setProperty("--ui-rk", String(b.radius / 10));
+    root.style.setProperty("--panel-gap", (b.chrome === "inset" ? b.gap : 0) + "px");
     fitLayout();
     if (selection) setTimeout(placeSelectBar, 60);
 }
@@ -6394,7 +6714,7 @@ document.addEventListener("pointerdown", (e) => {
 // ── The Layout section and its editor
 // A tiny drawing of each layout: where the nav, main panel, queue and player go.
 function uiSchemHtml(b) {
-    return `<div class="ui-schem" data-nav="${b.nav}" data-player="${b.player}" data-queue="${b.queue}" data-panels="${b.panels}" data-library="${b.library}" style="--sr:${Math.round(b.radius / 3)}px"><i class="s-nav"></i><i class="s-main"><b></b><b></b><b></b><b></b><b></b><b></b></i><i class="s-queue"></i><i class="s-player"></i></div>`;
+    return `<div class="ui-schem" data-nav="${b.nav}" data-player="${b.player}" data-queue="${b.queue}" data-panels="${b.panels}" data-library="${b.library}" data-chrome="${b.chrome}" data-sw="${b.sw}" data-np="${b.np}" data-art="${b.art}" style="--sr:${Math.round(b.radius / 3)}px;gap:${b.chrome === "inset" ? Math.max(2, Math.round(b.gap / 2.5)) : 3}px"><i class="s-nav"></i><i class="s-main"><b></b><b></b><b></b><b></b><b></b><b></b></i><i class="s-queue"></i><i class="s-player"></i></div>`;
 }
 function renderUiBaseGrid() {
     const grid = $("ui-base-grid"); if (!grid) return;
@@ -6404,25 +6724,32 @@ function renderUiBaseGrid() {
     }).join("");
 }
 function setUiBase(id) { uiState.base = findUiBase(id).id; saveUiState(); applyUiBase(); renderUiBaseGrid(); }
-const uiEd = { overlay: $("ui-base-editor"), title: $("ui-base-editor-title"), name: $("ui-base-name"), knobs: $("ui-base-knobs"), del: $("ui-base-delete") };
+const uiEd = { overlay: $("ui-base-editor"), title: $("ui-base-editor-title"), name: $("ui-base-name"), knobs: $("ui-base-knobs"), del: $("ui-base-delete"), reset: $("ui-base-reset"), dup: $("ui-base-duplicate") };
 let uiEditing = null; // { id: the custom layout being edited (null = a new one), draft }
 function openUiBaseEditor(fromId, editId) {
     if (!uiEd.overlay) return;
     const src = findUiBase(editId || fromId || uiState.base);
     uiEditing = { id: editId || null, draft: { ...src } };
+    // Remember which built-in a layout grew from, so "Reset to built-in" knows where to go back to.
+    if (UI_BUILTIN.includes(src)) uiEditing.draft.from = src.id;
     setText(uiEd.title, editId ? "Edit layout" : "New layout");
     uiEd.name.value = editId ? src.name : `My ${src.name.toLowerCase()}`;
     uiEd.del.hidden = !editId;
+    if (uiEd.dup) uiEd.dup.hidden = !editId;
+    updateUiResetBtn();
     renderUiKnobs();
     uiPreview = uiEditing.draft; applyUiBase();
     document.body.classList.add("ui-editing"); // the settings panel steps aside so the change shows on the app itself
     uiEd.overlay.style.display = "flex";
 }
+function uiResetTarget() { return UI_BUILTIN.find((b) => b.id === (uiEditing?.draft.from || UI_DEFAULT)); }
+function updateUiResetBtn() { if (uiEd.reset) setText(uiEd.reset, `Reset to ${uiResetTarget().name}`); }
 function renderUiKnobs() {
     const d = uiEditing.draft;
     uiEd.knobs.innerHTML = `<div class="ui-base-preview">${uiSchemHtml(d)}</div>`
         + UI_KNOBS.map(([k, label, opts]) => `<div class="settings-choice-row stacked"><span>${label}</span><div class="segmented" data-knob="${k}">${opts.map(([v, t]) => `<button type="button" data-value="${v}" class="${d[k] === v ? "active" : ""}">${t}</button>`).join("")}</div></div>`).join("")
-        + `<div class="settings-choice-row stacked"><span>Corner rounding · <em id="ui-radius-val">${d.radius}px</em></span><input type="range" class="settings-slider" id="ui-radius" min="0" max="24" step="1" value="${d.radius}" style="--p:${(d.radius / 24) * 100}%" aria-label="Corner rounding"></div>`;
+        + `<div class="settings-choice-row stacked"><span>Corner rounding · <em id="ui-radius-val">${d.radius}px</em></span><input type="range" class="settings-slider" id="ui-radius" min="0" max="24" step="1" value="${d.radius}" style="--p:${(d.radius / 24) * 100}%" aria-label="Corner rounding"></div>`
+        + `<div class="settings-choice-row stacked" id="ui-gap-row"${d.chrome === "inset" ? "" : " hidden"}><span>Space between panels · <em id="ui-gap-val">${d.gap}px</em></span><input type="range" class="settings-slider" id="ui-gap" min="0" max="16" step="1" value="${d.gap}" style="--p:${(d.gap / 16) * 100}%" aria-label="Space between panels"></div>`;
 }
 function closeUiBaseEditor() {
     if (!uiEd.overlay) return;
@@ -6433,19 +6760,44 @@ function closeUiBaseEditor() {
 if (uiEd.knobs) {
     uiEd.knobs.addEventListener("click", (e) => {
         const b = e.target.closest("[data-knob] button"); if (!b || !uiEditing) return;
-        uiEditing.draft[b.parentElement.dataset.knob] = b.dataset.value;
+        const knob = b.parentElement.dataset.knob;
+        uiEditing.draft[knob] = b.dataset.value;
         b.parentElement.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
+        if (knob === "chrome") { const row = $("ui-gap-row"); if (row) row.hidden = b.dataset.value !== "inset"; if (b.dataset.value === "inset" && !uiEditing.draft.gap) { uiEditing.draft.gap = 8; renderUiKnobs(); } }
         uiEd.knobs.querySelector(".ui-base-preview").innerHTML = uiSchemHtml(uiEditing.draft);
         applyUiBase();
     });
     uiEd.knobs.addEventListener("input", (e) => {
-        if (e.target.id !== "ui-radius" || !uiEditing) return;
-        const v = Number(e.target.value); uiEditing.draft.radius = v;
-        e.target.style.setProperty("--p", (v / 24) * 100 + "%"); setText($("ui-radius-val"), v + "px");
+        if (!uiEditing) return;
+        const v = Number(e.target.value);
+        if (e.target.id === "ui-radius") { uiEditing.draft.radius = v; e.target.style.setProperty("--p", (v / 24) * 100 + "%"); setText($("ui-radius-val"), v + "px"); }
+        else if (e.target.id === "ui-gap") { uiEditing.draft.gap = v; e.target.style.setProperty("--p", (v / 16) * 100 + "%"); setText($("ui-gap-val"), v + "px"); }
+        else return;
+        const pv = uiEd.knobs.querySelector(".ui-base-preview"); if (pv) pv.innerHTML = uiSchemHtml(uiEditing.draft);
         applyUiBase();
     });
 }
 if ($("ui-base-cancel")) $("ui-base-cancel").addEventListener("click", closeUiBaseEditor);
+// Reset to built-in: every knob goes back to the layout this one started from (the name stays).
+if (uiEd.reset) uiEd.reset.addEventListener("click", () => {
+    if (!uiEditing) return;
+    const t = uiResetTarget();
+    const keep = { id: uiEditing.draft.id, name: uiEditing.draft.name };
+    uiEditing.draft = { ...t, ...keep, from: t.id };
+    uiPreview = uiEditing.draft;
+    renderUiKnobs(); applyUiBase();
+});
+// Duplicate: save a copy of the layout being edited under a new name and keep editing the copy.
+if (uiEd.dup) uiEd.dup.addEventListener("click", () => {
+    if (!uiEditing || !uiEditing.id) return;
+    const id = "ui-" + Date.now().toString(36);
+    const copy = sanitizeUiBase({ ...uiEditing.draft, name: `${(uiEd.name.value.trim() || "My layout").slice(0, 22)} copy` }, id);
+    uiState.custom.push(copy); uiState.base = id; saveUiState();
+    uiEditing = { id, draft: { ...copy } }; uiPreview = uiEditing.draft;
+    uiEd.name.value = copy.name; setText(uiEd.title, "Edit layout");
+    renderUiKnobs(); applyUiBase(); renderUiBaseGrid();
+    showToast(`Made "${copy.name}"`);
+});
 if ($("ui-base-save")) $("ui-base-save").addEventListener("click", () => {
     if (!uiEditing) return;
     const name = uiEd.name.value.trim(); if (!name) { uiEd.name.focus(); return; }
@@ -6459,9 +6811,9 @@ if ($("ui-base-save")) $("ui-base-save").addEventListener("click", () => {
 if ($("ui-base-delete")) $("ui-base-delete").addEventListener("click", async () => {
     if (!uiEditing || !uiEditing.id) return;
     const b = findUiBase(uiEditing.id);
-    if (!await showPrompt({ title: "Delete this layout?", message: `"${b.name}" will be gone. The app goes back to Classic if you were using it.`, confirmText: "Delete", danger: true })) return;
+    if (!await showPrompt({ title: "Delete this layout?", message: `"${b.name}" will be gone. The app goes back to Studio if you were using it.`, confirmText: "Delete", danger: true })) return;
     uiState.custom = uiState.custom.filter((x) => x.id !== b.id);
-    if (uiState.base === b.id) uiState.base = "classic";
+    if (uiState.base === b.id) uiState.base = UI_DEFAULT;
     saveUiState(); closeUiBaseEditor(); renderUiBaseGrid();
 });
 if ($("ui-base-new")) $("ui-base-new").addEventListener("click", () => openUiBaseEditor(uiState.base));
@@ -6706,7 +7058,8 @@ function closeTopOverlay(fromBack) {
     if (isShown($("ui-base-editor"))) { closeUiBaseEditor(); return true; }
     if (colorState) { closeColorPicker(false); return true; }
     if (isShown(cropEls.overlay)) { closeCropper(); return true; }
-    if (document.getElementById("active-context-menu")) { closeContextMenu(); return true; }
+    const cm = document.getElementById("active-context-menu");
+    if (cm) { if (fromBack && cm.classList.contains("sub-open")) sheetBack(cm); else closeContextMenu(); return true; }
     if (isShown(confirmOverlay)) { if (fromBack) (confirmCancelBtn.style.display !== "none" ? confirmCancelBtn : confirmDeleteBtn).click(); return true; }
     const importChoice = $("import-choice-overlay");
     if (isShown(importChoice)) { if (fromBack) $("import-cancel-btn").click(); return true; }
@@ -6748,7 +7101,8 @@ nativeAudio.onBack(() => {
 let lastLayoutMobile = isMobile();
 window.addEventListener("resize", throttle(() => {
     const m = isMobile();
-    if (m !== lastLayoutMobile) { lastLayoutMobile = m; if (!m) closeNowPlaying(); renderQueue(); kickVisualizer(); }
+    if (m !== lastLayoutMobile) { lastLayoutMobile = m; closeNowPlaying(); renderQueue(); kickVisualizer(); }
+    else if (!m && isNowPlayingOpen()) { const bar = $("desktop-player"); if (bar) document.documentElement.style.setProperty("--player-h", bar.offsetHeight + "px"); }
     updateJumpButton();
 }, 150));
 document.addEventListener("visibilitychange", () => {
@@ -6917,7 +7271,7 @@ async function ytUpdate() {
     catch (e) { ytSetStatus("Update failed: " + errorText(e), "error"); }
     finally { ytSetBusy(false); refreshYtStatus(); }
 }
-function ytNotReadyMessage() { return ytBackend.platform === "android" ? "The downloader is still getting ready — try again in a moment." : "Set up the downloader first (the button above)."; }
+function ytNotReadyMessage() { return ytBackend.platform === "android" ? "The downloader is still getting ready. Try again in a moment." : "Set up the downloader first (the button above)."; }
 
 // ── Titles ──
 function normalizeArtist(name) { return (name || "").replace(/\s*-\s*Topic$/i, "").replace(/VEVO$/i, "").trim(); }
@@ -8062,7 +8416,7 @@ function applyAppearance(save = true) {
     if (isQuietOpen()) { stopProgressLoop(); if (!audioPlayer.paused) startProgressLoop(); }
     const quietBtn = $("quiet-open-btn"); if (quietBtn) quietBtn.hidden = appearance.showQuiet === false;
     setWindowBackground(theme.bg || "#0a0a0a");
-    if (vizEnabled() && isPlaybackIntentActive) ensureAudioGraph();
+    if ((vizEnabled() || theme.bgReact) && isPlaybackIntentActive) ensureAudioGraph();
     applyVizTuning();
     kickVisualizer();
     scheduleMiniState();
@@ -8173,6 +8527,65 @@ function renderAppearanceUi() {
     segSet("card-size-choice", appearance.cardSize || "m");
     segSet("rate-fx5-choice", appearance.rateFx5 || RATE_FX_DEFAULTS[5]);
     segSet("rate-fx1-choice", appearance.rateFx1 || RATE_FX_DEFAULTS[1]);
+    check("bg-anim-toggle", appearance.bgAnimations !== false);
+    renderFontGrids(); renderBgAnimGrid();
+}
+// ── Fonts (Settings → Appearance → Fonts): a heading font and a body font, each a tile
+// drawn in its own face. "Theme's font" follows whatever the theme picks.
+function fontTileHtml(key, f, active, label) {
+    const stack = f ? f.stack : "inherit";
+    return `<button type="button" class="font-tile${active ? " active" : ""}${key ? "" : " theme-default"}" data-font="${escapeHtml(key)}" role="radio" aria-checked="${active}" style="font-family:${escapeHtml(stack)}"><b>${key ? "Aa" : "Theme"}</b><span>${escapeHtml(label)}</span></button>`;
+}
+function renderFontGrids() {
+    if (!Themes) return;
+    const fonts = Object.entries(Themes.FONTS).filter(([, f]) => !f.legacy);
+    for (const [id, key] of [["head-font-grid", "headingFont"], ["body-font-grid", "bodyFont"]]) {
+        const grid = $(id); if (!grid) continue;
+        const cur = appearance[key] && Themes.FONTS[appearance[key]] ? appearance[key] : "";
+        const html = fontTileHtml("", null, !cur, "Theme's font") + fonts.map(([k, f]) => fontTileHtml(k, f, cur === k, f.name)).join("");
+        if (grid.innerHTML !== html) grid.innerHTML = html;
+    }
+    const sample = $("font-sample");
+    if (sample) { const b = sample.querySelector("b"); if (b) b.style.fontFamily = "var(--font-head)"; }
+}
+for (const [id, key] of [["head-font-grid", "headingFont"], ["body-font-grid", "bodyFont"]]) {
+    const grid = $(id); if (!grid) continue;
+    grid.addEventListener("click", (e) => { const t = e.target.closest(".font-tile"); if (t) setAppearance(key, t.dataset.font || null); });
+}
+// ── Background (Settings → Appearance → Background): each theme has its own animation;
+// pick one here to use it with every theme. Each tile is a still frame in the theme's colours.
+function renderBgAnimGrid() {
+    const grid = $("bg-anim-grid"); if (!grid || !Themes || !Themes.BG_ANIMS) return;
+    const t = currentTheme(), cur = appearance.bgOverride && Themes.BG_ANIMS[appearance.bgOverride] ? appearance.bgOverride : "";
+    const kinds = [["", "Theme's own"]].concat(Object.entries(Themes.BG_ANIMS).map(([k, a]) => [k, a.name]));
+    const sig = JSON.stringify([t.id, cur, appearance.bgAnimations]);
+    grid.classList.toggle("is-off", appearance.bgAnimations === false);
+    if (grid.__sig === sig) return;
+    grid.__sig = sig;
+    grid.innerHTML = kinds.map(([k, name]) => `<button type="button" class="bg-anim-card${cur === k ? " active" : ""}" data-bg="${k}" role="radio" aria-checked="${cur === k}"><div class="theme-layer" aria-hidden="true"></div><span>${escapeHtml(name)}</span></button>`).join("");
+    grid.querySelectorAll(".bg-anim-card").forEach((card) => {
+        const k = card.dataset.bg;
+        const look = k ? { ...t, bgAnim: k, bgIntensity: Math.max(80, Number(t.bgIntensity) || 0) } : t;
+        Themes.paintLayer(card.querySelector(".theme-layer"), look, { static: true, still: 9 });
+    });
+}
+if ($("bg-anim-grid")) $("bg-anim-grid").addEventListener("click", (e) => { const c = e.target.closest(".bg-anim-card"); if (c) setAppearance("bgOverride", c.dataset.bg || null); });
+if ($("bg-anim-toggle")) $("bg-anim-toggle").addEventListener("change", (e) => setAppearance("bgAnimations", e.target.checked));
+// Reset appearance (look only): theme, accent, layout, fonts, background and motion. Home,
+// star and quiet mode settings stay as they are.
+const LOOK_KEYS = ["theme", "accent", "artColors", "visualizer", "vizExtreme", "compact", "cardSize", "reduceMotion", "animations", "headingFont", "bodyFont", "bgAnimations", "bgOverride"];
+if ($("appearance-reset-btn")) $("appearance-reset-btn").addEventListener("click", async () => {
+    if (!await showPrompt({ title: "Reset appearance?", message: "Go back to the Prism theme, the Studio layout, Poppins and the default background and motion. Your own themes and layouts are kept.", confirmText: "Reset" })) return;
+    const d = Themes ? Themes.DEFAULT_SETTINGS : {};
+    for (const k of LOOK_KEYS) appearance[k] = d[k] ?? null;
+    markThemeLive(); setUiBase(UI_DEFAULT); applyAppearance(); renderAppearanceUi(); showToast("Appearance reset");
+});
+// "Use the system title bar" (desktop app only): saved by main.js, used at the next start.
+if (winApi && $("native-frame-row")) {
+    $("native-frame-row").hidden = false; $("native-frame-hint").hidden = false;
+    const tg = $("native-frame-toggle");
+    winApi.getNativeFrame().then((on) => { tg.checked = !!on; }).catch(() => {});
+    tg.addEventListener("change", () => { winApi.setNativeFrame(tg.checked); showToast("The title bar changes the next time Prism starts"); });
 }
 if ($("theme-grid")) {
     const grid = $("theme-grid");
@@ -8345,7 +8758,8 @@ const themeEditor = $("theme-editor");
 // { theme (working copy), prevTheme, prevAccent, editing, undo[], redo[], lastKey, lastAt, dot (selected), images[] (added this session) }
 let editorState = null;
 function hex6(c) { return Themes.util.rgbToHex(Themes.util.hexToRgb(c || "#000000")); }
-const EDITOR_COPY_KEYS = ["mode", "style", "bg", "surface", "angle", "gradType", "glass", "glassBlur", "panelOpacity", "accent", "accent2", "text", "font", "colors", "dots", "animate", "speed", "image", "blur", "grain", "vignette", "elements"];
+const EDITOR_COPY_KEYS = ["mode", "style", "bg", "surface", "angle", "gradType", "glass", "glassBlur", "panelOpacity", "accent", "accent2", "text", "font", "colors", "dots", "animate", "speed", "image", "blur", "grain", "vignette", "elements",
+    "headFont", "headWeight", "tracking", "textScale", "roundness", "shadow", "outline", "animSpeed", "hoverLift", "pageAnim", "bgAnim", "bgSpeed", "bgIntensity", "bgSource", "bgReact", "alt", "auto"];
 function normaliseEditorTheme(t) {
     t.colors = Array.isArray(t.colors) && t.colors.length ? t.colors.slice(0, Themes.MAX_COLORS) : [t.mode === "light" ? "#e4e8f5" : "#1a1a2e"];
     if (!t.surface) t.surface = t.bg;
@@ -8370,7 +8784,10 @@ function openThemeEditor(baseId, opts = {}) {
     $("te-base").innerHTML = Themes.allThemes().map((x) => `<option value="${escapeHtml(x.id)}">${escapeHtml(x.name)}</option>`).join("");
     $("te-base").value = base.id;
     $("te-name").value = t.name;
-    $("te-font").innerHTML = Object.entries(Themes.FONTS).map(([k, f]) => `<option value="${k}" style="font-family:${escapeHtml(f.stack)}">${escapeHtml(f.name)}</option>`).join("");
+    // Fonts: the bundled ones (older themes may still name a retired font, which stays listed for them).
+    const fontOpts = (cur) => Object.entries(Themes.FONTS).filter(([k, f]) => !f.legacy || k === cur).map(([k, f]) => `<option value="${k}" style="font-family:${escapeHtml(f.stack)}">${escapeHtml(f.name)}</option>`).join("");
+    $("te-font").innerHTML = fontOpts(t.font);
+    $("te-head-font").innerHTML = '<option value="">Same as body</option>' + fontOpts(t.headFont);
     for (const id of ["te-stage", "te-img-stage"]) { const st = $(id); if (st) st.style.aspectRatio = `${Math.max(0.6, innerWidth / Math.max(1, innerHeight)).toFixed(3)}`; }
     themeEditor.hidden = false;
     fillThemeEditor(); previewThemeEditor();
@@ -8408,6 +8825,19 @@ const TE_SLIDERS = {
         ["te-grain", "Grain", 0, 100, 1, (t) => t.grain, (t, v) => { t.grain = v; }, (v) => (v ? pct(v) : "Off"), 0],
         ["te-vignette", "Dark edges", 0, 100, 1, (t) => t.vignette, (t, v) => { t.vignette = v; }, (v) => (v ? pct(v) : "Off"), 0]
     ],
+    shape: [
+        ["te-roundness", "Corner roundness", 0, 200, 5, (t) => t.roundness, (t, v) => { if (v === 100) delete t.roundness; else t.roundness = v; }, pct, 100],
+        ["te-shadow", "Shadow strength", 0, 100, 5, (t) => t.shadow, (t, v) => { if (v === 50) delete t.shadow; else t.shadow = v; }, (v) => (v ? pct(v * 2) : "Off"), 50]
+    ],
+    type: [
+        ["te-head-weight", "Heading weight", 500, 900, 100, (t) => t.headWeight, (t, v) => { if (v === 800) delete t.headWeight; else t.headWeight = v; }, (v) => ({ 500: "Medium", 600: "Semibold", 700: "Bold", 800: "Extra bold", 900: "Black" })[v] || String(v), 800],
+        ["te-tracking", "Letter spacing", -4, 6, 1, (t) => t.tracking, (t, v) => { if (!v) delete t.tracking; else t.tracking = v; }, (v) => (v ? `${v > 0 ? "+" : ""}${v}` : "Normal"), 0],
+        ["te-text-scale", "Text size", 85, 120, 1, (t) => t.textScale, (t, v) => { if (v === 100) delete t.textScale; else t.textScale = v; }, pct, 100]
+    ],
+    bganim: [
+        ["te-bg-speed", "Speed", 0.25, 3, 0.25, (t) => t.bgSpeed, (t, v) => { if (v === 1) delete t.bgSpeed; else t.bgSpeed = v; }, (v) => `${v}x`, 1],
+        ["te-bg-intensity", "Intensity", 0, 100, 1, (t) => t.bgIntensity, (t, v) => { t.bgIntensity = v; }, pct, 40]
+    ],
     panels: [
         ["te-glass-blur", "Glass blur", 0, 40, 1, (t) => t.glassBlur, (t, v) => { t.glassBlur = v; }, (v) => (v ? `${v}px` : "Off"), 20],
         ["te-panel-opacity", "Panel opacity", 0, 100, 1, (t) => t.panelOpacity, (t, v) => { t.panelOpacity = v; }, pct, 50]
@@ -8444,6 +8874,62 @@ function setHtmlIfChanged(el, html) { if (el && el.__html !== html) { el.innerHT
 function renderDotHandles() {
     const st = editorState, box = $("te-handles"); if (!box) return;
     setHtmlIfChanged(box, st.theme.dots.map((d, i) => `<button type="button" class="te-handle${i === st.dot ? " sel" : ""}" data-i="${i}" style="left:${d.x}%;top:${d.y}%;--c:${hex6(d.c)}" aria-label="Colour dot ${i + 1}"></button>`).join(""));
+}
+// The moving background picker: a still frame of each animation in this theme's colours.
+function renderEditorBgGrid(t) {
+    const grid = $("te-bg-grid"); if (!grid || !Themes.BG_ANIMS) return;
+    const cur = t.bgAnim && Themes.BG_ANIMS[t.bgAnim] ? t.bgAnim : "none";
+    const kinds = Object.entries(Themes.BG_ANIMS).map(([k, a]) => [k, a.name]);
+    const key = kinds.map(([k]) => k).join(",");
+    if (grid.dataset.key !== key) {
+        grid.dataset.key = key;
+        grid.innerHTML = kinds.map(([k, name]) => `<button type="button" class="bg-anim-card" data-bg="${k}" role="radio"><div class="theme-layer" aria-hidden="true"></div><span>${escapeHtml(name)}</span></button>`).join("");
+    }
+    const sig = JSON.stringify([t.mode, t.bg, t.colors, t.accent, t.accent2, t.style, t.bgSource]);
+    grid.querySelectorAll(".bg-anim-card").forEach((card) => {
+        const on = card.dataset.bg === cur;
+        card.classList.toggle("active", on); card.setAttribute("aria-checked", on);
+        if (card.__sig === sig) return;
+        card.__sig = sig;
+        const k = card.dataset.bg;
+        Themes.paintLayer(card.querySelector(".theme-layer"), { ...t, bgAnim: k, bgIntensity: Math.max(80, Number(t.bgIntensity) || 0), dots: [], image: null, grain: 0, vignette: 0 }, { static: true, still: 9 });
+    });
+}
+// Contrast check: body text and accent text on the theme's background, against the
+// 4.5 : 1 readability line. Fix moves the colour's brightness just far enough.
+function editorTextColor(t) { return t.text || (t.mode === "light" ? "#15171c" : "#ffffff"); }
+function readableShift(color, on, target = 4.5) {
+    const U = Themes.util; let [h, sat, l] = U.hexToHsl(color);
+    const darkBg = U.contrast("#ffffff", on) > U.contrast("#000000", on), step = darkBg ? 0.02 : -0.02;
+    for (let i = 0; i < 60 && U.contrast(U.hslToHex(h, sat, l), on) < target; i++) l = Math.max(0, Math.min(1, l + step));
+    return U.hslToHex(h, sat, l);
+}
+function renderEditorContrast(t) {
+    const box = $("te-contrast"); if (!box) return;
+    const U = Themes.util, bg = t.surface || t.bg;
+    const rows = [["text", "Text", editorTextColor(t)], ["accent", "Accent text", t.accent]].map(([k, label, c]) => {
+        const r = U.contrast(c, bg), ok = r >= 4.5;
+        return `<div class="te-contrast-row ${ok ? "ok" : "bad"}"><span class="swatch" style="background:${escapeHtml(hex6(bg))};color:${escapeHtml(hex6(c))}">Aa</span><span>${label}${ok ? "" : ": hard to read"}</span><span class="ratio">${r.toFixed(1)} : 1</span>${ok ? "" : `<button type="button" class="utility-btn" data-fix="${k}">Fix</button>`}</div>`;
+    }).join("");
+    setHtmlIfChanged(box, rows);
+}
+// The little app drawing at the top of the editor, painted from the theme's own variables.
+function renderEditorPreview(t) {
+    const el = $("te-preview"); if (!el) return;
+    const v = Themes.buildVars(t, { ...appearance, accent: null, headingFont: null, bodyFont: null });
+    const panel = v["--panel-bg"] || v["--surface-2"] || v["--bg-2"];
+    const set = { "--pv-font": v["--font"], "--pv-head": v["--font-head"], "--pv-hw": v["--head-weight"], "--pv-chrome": v["--chrome-bg"] || v["--app-bg"] || v["--bg"],
+        "--pv-side": v["--sidebar-bg"] || panel, "--pv-main": v["--main-base"] || panel, "--pv-player": v["--player-bg"] || panel,
+        "--pv-t1": v["--text-1"], "--pv-t3": v["--text-3"], "--pv-accent": v["--accent"], "--pv-accent-grad": v["--accent-grad"] || v["--accent"],
+        "--pv-ink": v["--accent-ink"] || v["--accent"], "--pv-track": v["--track"] || "rgba(128,128,128,.3)" };
+    for (const [k, val] of Object.entries(set)) if (val) el.style.setProperty(k, val);
+    el.style.borderRadius = `${Math.round(12 * (Number(t.roundness ?? 100) / 100))}px`;
+}
+// A light / dark pair: the other half is made from this one, with the hues kept.
+function makeThemeAlt(t) {
+    const copy = JSON.parse(JSON.stringify(t));
+    adaptThemeMode(copy, t.mode === "light" ? "dark" : "light");
+    return { mode: copy.mode, bg: copy.bg, surface: copy.surface, colors: copy.colors, accent: copy.accent, accent2: copy.accent2 || null, dots: copy.dots };
 }
 function fillThemeEditor() {
     const st = editorState, t = st.theme, classic = !t.style || t.style === "classic";
@@ -8495,6 +8981,23 @@ function fillThemeEditor() {
     const hard = t.text && Themes.util.contrast(t.text, t.surface || t.bg) < 3;
     $("te-text-hint").hidden = !hard; setText($("te-text-hint"), hard ? "That text colour is hard to read on this background." : "");
     $("te-font").value = t.font || "default";
+    // Typography, shape, motion, moving background, pair, contrast, preview
+    $("te-head-font").value = t.headFont && Themes.FONTS[t.headFont] ? t.headFont : "";
+    const sample = $("te-font-sample");
+    if (sample) { sample.style.fontFamily = Themes.fontStack(t.font || "default"); const b = sample.querySelector("b"); if (b) { b.style.fontFamily = Themes.fontStack(t.headFont || t.font || "default"); b.style.fontWeight = t.headWeight || 800; } sample.style.letterSpacing = (t.tracking || 0) / 100 + "em"; }
+    $("te-outline").checked = !!t.outline;
+    segSet("te-anim-speed", t.animSpeed || "normal");
+    $("te-lift").checked = t.hoverLift !== false;
+    segSet("te-page-anim", t.pageAnim || "rise");
+    $("te-auto").checked = !!(t.auto && t.alt);
+    renderEditorBgGrid(t);
+    const hasAnim = !!t.bgAnim && t.bgAnim !== "none";
+    $("te-bganim-opts").hidden = !hasAnim;
+    setText($("te-bganim-badge"), hasAnim && Themes.BG_ANIMS[t.bgAnim] ? Themes.BG_ANIMS[t.bgAnim].name.toLowerCase() : "");
+    segSet("te-bg-source", t.bgSource || "theme");
+    $("te-bg-react").checked = !!t.bgReact;
+    renderEditorContrast(t);
+    renderEditorPreview(t);
     renderEditorElements(t);
     fillEditorSliders(t);
     $("te-undo-btn").disabled = !st.undo.length; $("te-redo-btn").disabled = !st.redo.length;
@@ -8660,6 +9163,13 @@ function randomizeTheme(t) {
     t.grain = Math.random() < 0.3 ? Math.round(15 + Math.random() * 25) : 0;
     t.vignette = Math.random() < 0.3 ? Math.round(20 + Math.random() * 35) : 0;
     delete t.text;
+    // Always readable: the accent is nudged until its text clears 4.5 : 1 on the background.
+    t.accent = readableShift(t.accent, t.bg);
+    if (t.accent2) t.accent2 = readableShift(t.accent2, t.bg, 3);
+    const anims = ["mesh", "aurora", "waves", "bokeh", "stars", "none"];
+    t.bgAnim = anims[Math.floor(Math.random() * anims.length)];
+    if (t.bgAnim !== "none") t.bgIntensity = Math.round(25 + Math.random() * 35);
+    if (t.alt) t.alt = makeThemeAlt(t);
     randomizeElements(t, h);
     if (editorState) editorState.dot = -1;
 }
@@ -8804,6 +9314,44 @@ if (themeEditor) {
     $("te-text-on").addEventListener("change", (e) => editorUpdate((t) => { if (e.target.checked) t.text = $("te-text").value; else delete t.text; }));
     $("te-text").addEventListener("input", (e) => editorUpdate((t) => { t.text = e.target.value; }, { key: "text" }));
     $("te-font").addEventListener("change", (e) => editorUpdate((t) => { if (e.target.value === "default") delete t.font; else t.font = e.target.value; }));
+    $("te-head-font").addEventListener("change", (e) => editorUpdate((t) => { if (!e.target.value) delete t.headFont; else t.headFont = e.target.value; }));
+    $("te-outline").addEventListener("change", (e) => editorUpdate((t) => { if (e.target.checked) t.outline = true; else delete t.outline; }));
+    seg("te-anim-speed", (v) => editorUpdate((t) => { if (v === "normal") delete t.animSpeed; else t.animSpeed = v; }));
+    $("te-lift").addEventListener("change", (e) => editorUpdate((t) => { if (e.target.checked) delete t.hoverLift; else t.hoverLift = false; }));
+    seg("te-page-anim", (v) => editorUpdate((t) => { if (v === "rise") delete t.pageAnim; else t.pageAnim = v; }));
+    seg("te-bg-source", (v) => editorUpdate((t) => { if (v === "theme") delete t.bgSource; else t.bgSource = v; }));
+    $("te-bg-react").addEventListener("change", (e) => editorUpdate((t) => { if (e.target.checked) t.bgReact = true; else delete t.bgReact; }));
+    $("te-bg-grid").addEventListener("click", (e) => {
+        const c = e.target.closest(".bg-anim-card"); if (!c) return;
+        editorUpdate((t) => { const k = c.dataset.bg; if (k === "none") t.bgAnim = "none"; else { t.bgAnim = k; if (t.bgIntensity == null) t.bgIntensity = 40; if (k !== "artblur" && (!t.style || t.style === "classic")) ensureLayered(t); } });
+    });
+    $("te-auto").addEventListener("change", (e) => editorUpdate((t) => { if (e.target.checked) { t.alt = makeThemeAlt(t); t.auto = true; } else { delete t.alt; delete t.auto; } }));
+    $("te-contrast").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-fix]"); if (!b) return;
+        editorUpdate((t) => {
+            const bg = t.surface || t.bg;
+            if (b.dataset.fix === "text") t.text = readableShift(editorTextColor(t), bg);
+            else { const blend = t.accent2 && t.accent2 !== t.accent; t.accent = readableShift(t.accent, bg); if (blend) t.accent2 = readableShift(t.accent2, bg, 3); }
+        });
+    });
+    // Start from the song that's playing: its cover's colours, as a fresh palette.
+    $("te-from-cover").addEventListener("click", async () => {
+        const art = currentTrack && currentTrack.art;
+        if (!art || art === DEFAULT_ART) { showToast("Play a song with a cover first", { icon: "info" }); return; }
+        const pal = await paletteFromImage(art);
+        if (!pal.length || !editorState) { showToast("Couldn't find colours in that cover", { icon: "info" }); return; }
+        editorUpdate((t) => {
+            const U = Themes.util, light = t.mode === "light", [h0] = U.hexToHsl(pal[0]);
+            if (!t.style || t.style === "classic") { t.style = "glow"; t.glass = true; }
+            t.colors = pal.map((c) => U.hslToHex(U.hexToHsl(c)[0], 0.7, light ? 0.85 : 0.3));
+            t.bg = light ? U.hslToHex(h0, 0.4, 0.965) : U.hslToHex(h0, 0.45, 0.05); t.surface = t.bg;
+            t.accent = readableShift(light ? U.hslToHex(h0, 0.75, 0.42) : U.hslToHex(h0, 0.85, 0.62), t.bg);
+            t.accent2 = pal[1] ? readableShift(light ? U.hslToHex(U.hexToHsl(pal[1])[0], 0.75, 0.42) : U.hslToHex(U.hexToHsl(pal[1])[0], 0.85, 0.62), t.bg, 3) : null;
+            delete t.text;
+            if (t.alt) t.alt = makeThemeAlt(t);
+        });
+        showToast("Colours taken from the song cover");
+    });
     // Sliders (double-click / double-tap puts one back to its default)
     for (const [id, spec] of TE_SLIDER_INDEX) {
         const el = $(id);
@@ -9574,3 +10122,38 @@ async function boot() {
 }
 
 boot();
+
+// ── Empty states: one line and one button that does the obvious next thing.
+if ($("empty-create-btn")) $("empty-create-btn").addEventListener("click", () => { const b = $("create-playlist-btn"); if (b) b.click(); });
+if ($("empty-clear-search")) $("empty-clear-search").addEventListener("click", () => { const b = $("home-search-clear"), i = $("home-search"); if (b) b.click(); else if (i) { i.value = ""; filterHomePlaylists(""); } if (i) i.focus(); });
+
+// ── Dialogs keep the keyboard inside: Tab and Shift+Tab cycle through the top-most open
+// dialog's controls instead of wandering into the app behind it (Escape closes it, above).
+document.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab") return;
+    const open = [...document.querySelectorAll(".modal-overlay, .settings-overlay, .stats-overlay, .context-menu.sheet")].filter((el) => el.offsetParent !== null || getComputedStyle(el).position === "fixed" && el.getClientRects().length);
+    const top = open.sort((a, b) => (Number(getComputedStyle(b).zIndex) || 0) - (Number(getComputedStyle(a).zIndex) || 0))[0];
+    if (!top) return;
+    const items = [...top.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter((el) => !el.disabled && !el.hidden && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden");
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1], cur = document.activeElement;
+    if (!top.contains(cur)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && cur === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && cur === last) { e.preventDefault(); first.focus(); }
+}, true);
+
+// ── Bass for the moving background ("React to the music" in the theme editor): 0..1, read
+// by themes.js each frame. The lowest few frequency bands, quick to rise and slow to fall.
+(() => {
+    let level = 0, buf = null, last = 0;
+    window.PrismBeat = () => {
+        if (!analyser || audioPlayer.paused) { level *= 0.9; return level; }
+        const now = performance.now(); if (now - last < 12) return level; last = now;
+        if (!buf || buf.length !== analyser.frequencyBinCount) buf = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteFrequencyData(buf);
+        let sum = 0; for (let i = 1; i < 7; i++) sum += buf[i];
+        const v = Math.max(0, (sum / 6 / 255 - 0.35) / 0.6);
+        level = v > level ? level + (v - level) * 0.6 : level * 0.9 + v * 0.1;
+        return level;
+    };
+})();
