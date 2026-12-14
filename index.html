@@ -15,11 +15,14 @@
         (function () {
             // Studio is the default; the built-ins here must match UI_BUILTIN in app.v2.js.
             var BUILTIN = {
-                classic: { nav: "side", player: "bar", queue: "side", panels: "flat", headings: "bold", library: "grid", density: "comfy", radius: 10, chrome: "flat", gap: 0, sw: "normal", np: "big", art: "rounded" },
-                studio: { nav: "side", player: "bar", queue: "side", panels: "flat", headings: "bold", library: "grid", density: "comfy", radius: 12, chrome: "inset", gap: 8, sw: "normal", np: "split", art: "rounded" },
-                modern: { nav: "top", player: "float", queue: "drawer", panels: "cards", headings: "mono", library: "grid", density: "compact", radius: 14, chrome: "inset", gap: 10, sw: "normal", np: "split", art: "rounded" },
-                focus: { nav: "rail", player: "island", queue: "drawer", panels: "open", headings: "bold", library: "grid", density: "comfy", radius: 16, chrome: "inset", gap: 10, sw: "normal", np: "minimal", art: "rounded" },
-                half: { nav: "rail", player: "bar", queue: "drawer", panels: "flat", headings: "bold", library: "list", density: "compact", radius: 12, chrome: "inset", gap: 6, sw: "narrow", np: "big", art: "rounded" }
+                classic: { nav: "side", player: "bar", queue: "side", panels: "flat", headings: "bold", library: "grid", density: "comfy", radius: 10, chrome: "flat", gap: 0, sw: "normal", np: "big", art: "rounded", phone: "classic" },
+                studio: { nav: "side", player: "bar", queue: "side", panels: "flat", headings: "bold", library: "grid", density: "comfy", radius: 12, chrome: "inset", gap: 8, sw: "normal", np: "split", art: "rounded", phone: "classic" },
+                modern: { nav: "top", player: "float", queue: "drawer", panels: "cards", headings: "mono", library: "grid", density: "compact", radius: 14, chrome: "inset", gap: 10, sw: "normal", np: "split", art: "rounded", phone: "classic" },
+                focus: { nav: "rail", player: "island", queue: "drawer", panels: "open", headings: "bold", library: "grid", density: "comfy", radius: 16, chrome: "inset", gap: 10, sw: "normal", np: "minimal", art: "rounded", phone: "classic" },
+                half: { nav: "rail", player: "bar", queue: "drawer", panels: "flat", headings: "bold", library: "list", density: "compact", radius: 12, chrome: "inset", gap: 6, sw: "narrow", np: "big", art: "rounded", phone: "classic" },
+                pocket: { nav: "side", player: "float", queue: "drawer", panels: "open", headings: "bold", library: "grid", density: "comfy", radius: 18, chrome: "inset", gap: 12, sw: "wide", np: "big", art: "rounded", phone: "pocket" },
+                stream: { nav: "side", player: "bar", queue: "side", panels: "cards", headings: "bold", library: "shelves", density: "compact", radius: 8, chrome: "inset", gap: 8, sw: "wide", np: "split", art: "rounded", phone: "stream" },
+                vinyl: { nav: "top", player: "island", queue: "drawer", panels: "open", headings: "mono", library: "list", density: "comfy", radius: 20, chrome: "flat", gap: 0, sw: "normal", np: "minimal", art: "circle", phone: "deck" }
             };
             var b = {}, k;
             for (k in BUILTIN.studio) b[k] = BUILTIN.studio[k];
@@ -127,13 +130,16 @@
                         <button id="export-library-btn" class="utility-btn">Export</button>
                         <label class="utility-btn" for="import-library-input">Import</label>
                         <input type="file" id="import-library-input" accept="application/json,.json" multiple hidden>
+                        <button id="perf-quick-btn" class="quiet-open-btn perf-quick-btn" type="button" aria-label="Performance mode" aria-pressed="false" title="Performance mode: just the music">
+                            <svg viewBox="0 0 24 24" width="18" height="18" class="ic" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z"/></svg>
+                        </button>
                         <button id="quiet-open-btn" class="quiet-open-btn" type="button" aria-label="Quiet mode" title="Quiet mode: just the background and the essentials">
                             <svg viewBox="0 0 24 24" width="18" height="18" class="ic" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
                         </button>
                     </div>
                 </div>
                 <button id="stats-card" class="stats-card" type="button" aria-label="Open your most listened songs">
-                    <div class="stats-card-icon"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M5 20v-7M10.5 20V5M16 20v-9M21 20H3"/></svg></div>
+                    <div class="stats-card-icon"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect class="ic-fill" x="4" y="11" width="4.2" height="9" rx="1.6"/><rect class="ic-fill" x="9.9" y="4" width="4.2" height="16" rx="1.6"/><rect class="ic-fill" x="15.8" y="7.5" width="4.2" height="12.5" rx="1.6"/></svg></div>
                     <div class="stats-card-text">
                         <div class="stats-card-title">Most Listened</div>
                         <div class="stats-card-subtitle" id="stats-card-subtitle">Play something to start tracking</div>
@@ -509,460 +515,610 @@
         </div>
     </div>
 
-    <!-- Settings overlay -->
+    <!-- Settings overlay: a list of pages (left on desktop, its own screen on phones) with a
+         search across every setting. See SETTINGS in app.v2.js. -->
     <div id="settings-overlay" class="settings-overlay" style="display:none;">
-        <div class="settings-panel">
-            <div class="settings-header">
-                <h2>Settings</h2>
-                <button id="settings-close-btn" class="settings-close-btn" aria-label="Close">
-                    <svg viewBox="0 0 24 24" width="24" height="24" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-                </button>
-            </div>
-            <div class="settings-tabs" role="tablist">
-                <button type="button" class="settings-tab active" data-tab="playback" role="tab">Playback</button>
-                <button type="button" class="settings-tab" data-tab="audio" role="tab">Audio</button>
-                <button type="button" class="settings-tab" data-tab="appearance" role="tab">Appearance</button>
-                <button type="button" class="settings-tab" data-tab="general" role="tab">General</button>
-            </div>
-            <div class="settings-body">
-              <div class="settings-tab-panel" data-tab="playback">
-                <div class="settings-group">
-                    <label class="settings-label">Playback Speed</label>
-                    <div class="speed-presets">
-                        <button class="speed-preset-btn" data-speed="50">0.5x</button>
-                        <button class="speed-preset-btn" data-speed="75">0.75x</button>
-                        <button class="speed-preset-btn active" data-speed="100">1x</button>
-                        <button class="speed-preset-btn" data-speed="125">1.25x</button>
-                        <button class="speed-preset-btn" data-speed="150">1.5x</button>
-                        <button class="speed-preset-btn" data-speed="200">2x</button>
+        <div class="settings-panel settings-v2" id="settings-panel" data-view="nav">
+            <aside class="settings-nav" id="settings-nav">
+                <div class="settings-nav-head">
+                    <h2>Settings</h2>
+                    <button type="button" id="settings-close-nav" class="settings-close-btn" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                </div>
+                <div class="settings-search">
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+                    <input type="search" id="settings-search" placeholder="Search settings" autocomplete="off" spellcheck="false" aria-label="Search settings">
+                </div>
+                <nav class="settings-nav-list" role="tablist" aria-label="Settings pages">
+                    <div class="settings-nav-group">Listening</div>
+                    <button type="button" class="settings-nav-item" data-page="playback" role="tab" aria-controls="settings-page-playback"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path class="ic-fill" d="M10 8.6v6.8a.6.6 0 0 0 .9.5l5.4-3.4a.6.6 0 0 0 0-1l-5.4-3.4a.6.6 0 0 0-.9.5Z"/></svg><span><b>Playback</b><small>Speed, shuffle, crossfade, sleep timer</small></span></button>
+                    <button type="button" class="settings-nav-item" data-page="sound" role="tab" aria-controls="settings-page-sound"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span><b>Sound</b><small>Presets, leveller, equaliser</small></span></button>
+                    <div class="settings-nav-group">Look</div>
+                    <button type="button" class="settings-nav-item" data-page="layout" role="tab" aria-controls="settings-page-layout"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15M9 14.5h11.5"/></svg><span><b>Layout</b><small>Where everything sits, on desktop and phone</small></span></button>
+                    <button type="button" class="settings-nav-item" data-page="theme" role="tab" aria-controls="settings-page-theme"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.9 1.8-1.8 0-1.3-1.1-1.6-1.1-2.8 0-1 .8-1.7 1.8-1.7h2.1a3.9 3.9 0 0 0 3.9-3.9C20.5 6.8 16.7 3.5 12 3.5Z"/><circle class="ic-fill" cx="7.6" cy="11" r="1.2"/><circle class="ic-fill" cx="10" cy="7.4" r="1.2"/><circle class="ic-fill" cx="14.4" cy="7.4" r="1.2"/></svg><span><b>Theme</b><small>Colours, accent, app icon</small></span></button>
+                    <button type="button" class="settings-nav-item" data-page="fonts" role="tab" aria-controls="settings-page-fonts"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 18.5 9 5.5h1l5 13M6 14h7"/><path d="M15.5 10.5a2.6 2.6 0 0 1 5 1V18.5M20.5 14.2c-3-.4-5 .4-5 2.3 0 1.3 1 2 2.2 2 1.6 0 2.8-1.1 2.8-2.8"/></svg><span><b>Fonts & text</b><small>A font for each part, text size</small></span></button>
+                    <button type="button" class="settings-nav-item" data-page="background" role="tab" aria-controls="settings-page-background"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M3 15.5c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 3 3"/><path d="M3 9c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 3 3"/></svg><span><b>Background</b><small>Moving backgrounds and their colours</small></span></button>
+                    <button type="button" class="settings-nav-item" data-page="motion" role="tab" aria-controls="settings-page-motion"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 3.5c.6 4.2 2.4 6.2 6.5 7-4.1.8-5.9 2.8-6.5 7-.6-4.2-2.4-6.2-6.5-7 4.1-.8 5.9-2.8 6.5-7Z"/><path d="M19 15.5c.25 1.6.9 2.3 2.5 2.6-1.6.3-2.25 1-2.5 2.6-.25-1.6-.9-2.3-2.5-2.6 1.6-.3 2.25-1 2.5-2.6Z"/></svg><span><b>Motion & visualizer</b><small>Animations, visualizer, rating effects</small></span></button>
+                    <div class="settings-nav-group">App</div>
+                    <button type="button" class="settings-nav-item" data-page="home" role="tab" aria-controls="settings-page-home"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 10.4 12 4l8 6.4V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-8.6Z"/></svg><span><b>Home & lists</b><small>What Home shows, cards, rows, stars</small></span></button>
+                    <button type="button" class="settings-nav-item" data-page="performance" role="tab" aria-controls="settings-page-performance"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z"/></svg><span><b>Performance</b><small>Battery saver: turn off the heavy parts</small></span></button>
+                    <button type="button" class="settings-nav-item" data-page="quiet" role="tab" aria-controls="settings-page-quiet"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg><span><b>Quiet mode</b><small>What the quiet screen keeps</small></span></button>
+                    <button type="button" class="settings-nav-item" data-page="library" role="tab" aria-controls="settings-page-library"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 6h11M4 11h11M4 16h6"/><path d="M18 16.5V9h3"/><circle cx="16.5" cy="17" r="2"/></svg><span><b>Library & stats</b><small>Clean-up tools, how plays count</small></span></button>
+                    <button type="button" class="settings-nav-item" data-page="general" role="tab" aria-controls="settings-page-general"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg><span><b>General</b><small>Updates, startup, problems, reset</small></span></button>
+                </nav>
+            </aside>
+            <div class="settings-main">
+                <div class="settings-header">
+                    <button type="button" id="settings-back" class="settings-back" aria-label="All settings"><svg viewBox="0 0 24 24" width="22" height="22" class="ic" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+                    <h2 id="settings-page-title">Settings</h2>
+                    <button id="settings-close-btn" class="settings-close-btn" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                </div>
+                <div class="settings-body" id="settings-body">
+                <section class="settings-page" id="settings-page-playback" data-page="playback" role="tabpanel" hidden>
+                    <h3 class="settings-page-head"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path class="ic-fill" d="M10 8.6v6.8a.6.6 0 0 0 .9.5l5.4-3.4a.6.6 0 0 0 0-1l-5.4-3.4a.6.6 0 0 0-.9.5Z"/></svg><span>Playback</span></h3>
+                    <div class="settings-group">
+                        <label class="settings-label">Playback Speed</label>
+                        <div class="speed-presets">
+                            <button class="speed-preset-btn" data-speed="50">0.5x</button>
+                            <button class="speed-preset-btn" data-speed="75">0.75x</button>
+                            <button class="speed-preset-btn active" data-speed="100">1x</button>
+                            <button class="speed-preset-btn" data-speed="125">1.25x</button>
+                            <button class="speed-preset-btn" data-speed="150">1.5x</button>
+                            <button class="speed-preset-btn" data-speed="200">2x</button>
+                        </div>
+                        <div class="settings-slider-row">
+                            <button type="button" class="speed-nudge-btn" id="speed-minus" aria-label="1% slower">&minus;</button>
+                            <input type="range" id="speed-slider" min="50" max="200" step="1" value="100" class="settings-slider" aria-label="Playback speed">
+                            <button type="button" class="speed-nudge-btn" id="speed-plus" aria-label="1% faster">+</button>
+                            <div class="speed-value-wrap">
+                                <input type="number" id="speed-input" class="speed-value-input" min="0.5" max="2" step="0.01" value="1.00" inputmode="decimal" aria-label="Exact speed">
+                                <span>&times;</span>
+                            </div>
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="preserve-pitch-toggle">Keep original pitch</label>
+                            <input type="checkbox" id="preserve-pitch-toggle" class="settings-switch">
+                        </div>
+                        <span class="settings-hint" id="pitch-hint"></span>
                     </div>
-                    <div class="settings-slider-row">
-                        <button type="button" class="speed-nudge-btn" id="speed-minus" aria-label="1% slower">&minus;</button>
-                        <input type="range" id="speed-slider" min="50" max="200" step="1" value="100" class="settings-slider" aria-label="Playback speed">
-                        <button type="button" class="speed-nudge-btn" id="speed-plus" aria-label="1% faster">+</button>
-                        <div class="speed-value-wrap">
-                            <input type="number" id="speed-input" class="speed-value-input" min="0.5" max="2" step="0.01" value="1.00" inputmode="decimal" aria-label="Exact speed">
-                            <span>&times;</span>
+                    <div class="settings-group">
+                        <label class="settings-label">Shuffle &amp; Up Next</label>
+                        <div class="settings-toggle-row settings-toggle-row-first">
+                            <label for="smart-shuffle-toggle">Smart shuffle</label>
+                            <input type="checkbox" id="smart-shuffle-toggle" class="settings-switch" checked>
+                        </div>
+                        <span class="settings-hint">Plays songs you haven't heard lately first and spreads out songs by the same artist.</span>
+                        <div class="settings-choice-row">
+                            <span>Songs shown in "Next up"</span>
+                            <div class="stepper">
+                                <button type="button" class="speed-nudge-btn" id="nextup-minus" aria-label="Show fewer">&minus;</button>
+                                <input type="number" id="pref-nextup" class="speed-value-input stepper-input" min="1" max="500" step="1" inputmode="numeric" placeholder="All" aria-label="Songs shown in Next up">
+                                <button type="button" class="speed-nudge-btn" id="nextup-plus" aria-label="Show more">+</button>
+                            </div>
+                        </div>
+                        <div class="segmented nextup-choice" id="nextup-choice">
+                            <button type="button" data-value="5">5</button>
+                            <button type="button" data-value="10">10</button>
+                            <button type="button" data-value="25">25</button>
+                            <button type="button" data-value="50">50</button>
+                            <button type="button" data-value="0">All</button>
                         </div>
                     </div>
-                    <div class="settings-toggle-row">
-                        <label for="preserve-pitch-toggle">Keep original pitch</label>
-                        <input type="checkbox" id="preserve-pitch-toggle" class="settings-switch">
+                    <div class="settings-group">
+                        <label class="settings-label">Crossfade</label>
+                        <div class="settings-slider-row">
+                            <input type="range" id="crossfade-slider" min="0" max="12" step="1" value="0" class="settings-slider">
+                            <span id="crossfade-display" class="settings-value">Off</span>
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="crossfade-overlap-toggle">Start next song during fade</label>
+                            <input type="checkbox" id="crossfade-overlap-toggle" class="settings-switch">
+                        </div>
+                        <span class="settings-hint" id="crossfade-hint">Fade out the end of each track; the next song then starts normally.</span>
                     </div>
-                    <span class="settings-hint" id="pitch-hint"></span>
-                </div>
-                <div class="settings-group">
-                    <label class="settings-label">Shuffle &amp; Up Next</label>
-                    <div class="settings-toggle-row settings-toggle-row-first">
-                        <label for="smart-shuffle-toggle">Smart shuffle</label>
-                        <input type="checkbox" id="smart-shuffle-toggle" class="settings-switch" checked>
-                    </div>
-                    <span class="settings-hint">Plays songs you haven't heard lately first and spreads out songs by the same artist.</span>
-                    <div class="settings-choice-row">
-                        <span>Songs shown in "Next up"</span>
-                        <div class="stepper">
-                            <button type="button" class="speed-nudge-btn" id="nextup-minus" aria-label="Show fewer">&minus;</button>
-                            <input type="number" id="pref-nextup" class="speed-value-input stepper-input" min="1" max="500" step="1" inputmode="numeric" placeholder="All" aria-label="Songs shown in Next up">
-                            <button type="button" class="speed-nudge-btn" id="nextup-plus" aria-label="Show more">+</button>
+                    <div class="settings-group">
+                        <label class="settings-label">Sleep Timer</label>
+                        <div class="sleep-timer-row">
+                            <select id="sleep-timer-select" class="settings-select">
+                                <option value="0">Off</option>
+                                <option value="-1">End of current song</option>
+                                <option value="15">15 minutes</option>
+                                <option value="30">30 minutes</option>
+                                <option value="45">45 minutes</option>
+                                <option value="60">1 hour</option>
+                                <option value="90">1.5 hours</option>
+                            </select>
+                            <span id="sleep-timer-remaining" class="timer-countdown" style="display:none;"></span>
                         </div>
                     </div>
-                    <div class="segmented nextup-choice" id="nextup-choice">
-                        <button type="button" data-value="5">5</button>
-                        <button type="button" data-value="10">10</button>
-                        <button type="button" data-value="25">25</button>
-                        <button type="button" data-value="50">50</button>
-                        <button type="button" data-value="0">All</button>
+                    <div class="settings-group">
+                        <label class="settings-label">Player</label>
+                        <div class="settings-toggle-row settings-toggle-row-first">
+                            <label for="pref-smooth-pause">Smooth play &amp; pause</label>
+                            <input type="checkbox" id="pref-smooth-pause" class="settings-switch">
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="pref-upnext">Up-next reminder</label>
+                            <input type="checkbox" id="pref-upnext" class="settings-switch">
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="pref-remaining">Show remaining time</label>
+                            <input type="checkbox" id="pref-remaining" class="settings-switch">
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="pref-skip">Skip 10 seconds buttons</label>
+                            <input type="checkbox" id="pref-skip" class="settings-switch">
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="pref-jump">"Now playing" jump button in playlists</label>
+                            <input type="checkbox" id="pref-jump" class="settings-switch">
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="pref-scroll-end">Jump to bottom / top button in long playlists</label>
+                            <input type="checkbox" id="pref-scroll-end" class="settings-switch">
+                        </div>
+                        <span class="settings-hint">Tip: tap the song's total time in the player to switch to a countdown.</span>
                     </div>
-                </div>
-                <div class="settings-group">
-                    <label class="settings-label">Sleep Timer</label>
-                    <div class="sleep-timer-row">
-                        <select id="sleep-timer-select" class="settings-select">
-                            <option value="0">Off</option>
-                            <option value="-1">End of current song</option>
-                            <option value="15">15 minutes</option>
-                            <option value="30">30 minutes</option>
-                            <option value="45">45 minutes</option>
-                            <option value="60">1 hour</option>
-                            <option value="90">1.5 hours</option>
-                        </select>
-                        <span id="sleep-timer-remaining" class="timer-countdown" style="display:none;"></span>
+                </section>
+                <section class="settings-page" id="settings-page-sound" data-page="sound" role="tabpanel" hidden>
+                    <h3 class="settings-page-head"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Sound</span></h3>
+                    <div class="settings-group">
+                        <div class="fx-header">
+                            <label class="settings-label">Sound Presets</label>
+                            <button type="button" id="preset-save-btn" class="utility-btn">Save current</button>
+                        </div>
+                        <div class="preset-chips" id="preset-chips"></div>
+                        <span class="settings-hint">A preset sets speed, pitch and effects in one tap. Right-click or long-press one of your own to delete it.</span>
                     </div>
-                </div>
-                <div class="settings-group">
-                    <label class="settings-label">Crossfade</label>
-                    <div class="settings-slider-row">
-                        <input type="range" id="crossfade-slider" min="0" max="12" step="1" value="0" class="settings-slider">
-                        <span id="crossfade-display" class="settings-value">Off</span>
+                    <div class="settings-group">
+                        <label class="settings-label">Volume Leveller</label>
+                        <div class="settings-toggle-row settings-toggle-row-first">
+                            <label for="leveller-toggle">Make all songs the same volume</label>
+                            <input type="checkbox" id="leveller-toggle" class="settings-switch">
+                        </div>
+                        <span class="settings-hint" id="leveller-hint"></span>
                     </div>
-                    <div class="settings-toggle-row">
-                        <label for="crossfade-overlap-toggle">Start next song during fade</label>
-                        <input type="checkbox" id="crossfade-overlap-toggle" class="settings-switch">
+                    <div class="settings-group">
+                        <div class="fx-header">
+                            <label class="settings-label">Equaliser &amp; Effects</label>
+                            <button type="button" id="fx-reset-btn" class="utility-btn" disabled>Reset to defaults</button>
+                        </div>
+                        <div class="fx-row"><span class="fx-name">Bass</span><input type="range" id="fx-bass" class="settings-slider" min="-12" max="12" step="1" value="0" aria-label="Bass"><span class="settings-value fx-value" id="fx-bass-value">0 dB</span></div>
+                        <div class="fx-row"><span class="fx-name">Mid</span><input type="range" id="fx-mid" class="settings-slider" min="-12" max="12" step="1" value="0" aria-label="Mid"><span class="settings-value fx-value" id="fx-mid-value">0 dB</span></div>
+                        <div class="fx-row"><span class="fx-name">Treble</span><input type="range" id="fx-treble" class="settings-slider" min="-12" max="12" step="1" value="0" aria-label="Treble"><span class="settings-value fx-value" id="fx-treble-value">0 dB</span></div>
+                        <div class="fx-row"><span class="fx-name">Reverb</span><input type="range" id="fx-reverb" class="settings-slider" min="0" max="100" step="1" value="0" aria-label="Reverb"><span class="settings-value fx-value" id="fx-reverb-value">Off</span></div>
+                        <div class="fx-row"><span class="fx-name">Balance</span><input type="range" id="fx-pan" class="settings-slider" min="-100" max="100" step="1" value="0" aria-label="Balance"><span class="settings-value fx-value" id="fx-pan-value">Centre</span></div>
+                        <span class="settings-hint">Double-tap a slider to put it back to the middle. These apply to everything you play.</span>
                     </div>
-                    <span class="settings-hint" id="crossfade-hint">Fade out the end of each track; the next song then starts normally.</span>
-                </div>
-              </div>
-              <div class="settings-tab-panel" data-tab="audio" style="display:none;">
-                <div class="settings-group">
-                    <div class="fx-header">
-                        <label class="settings-label">Sound Presets</label>
-                        <button type="button" id="preset-save-btn" class="utility-btn">Save current</button>
+                    <div class="settings-group" id="songfx-group">
+                        <div class="fx-header">
+                            <label class="settings-label">One song at a time</label>
+                            <button type="button" id="songfx-open-current" class="utility-btn" disabled>Song playing now&hellip;</button>
+                        </div>
+                        <span class="settings-hint">Give a single song its own speed, bass, treble, reverb and balance from its &#8943; menu &rarr; Sound for this song. It only changes that song, the file stays as it is, and it's gone when Prism closes unless you tick "Remember".</span>
+                        <span class="settings-hint" id="songfx-saved-note" hidden></span>
                     </div>
-                    <div class="preset-chips" id="preset-chips"></div>
-                    <span class="settings-hint">A preset sets speed, pitch and effects in one tap. Right-click or long-press one of your own to delete it.</span>
-                </div>
-                <div class="settings-group">
-                    <label class="settings-label">Volume Leveller</label>
-                    <div class="settings-toggle-row settings-toggle-row-first">
-                        <label for="leveller-toggle">Make all songs the same volume</label>
-                        <input type="checkbox" id="leveller-toggle" class="settings-switch">
+                </section>
+                <section class="settings-page" id="settings-page-layout" data-page="layout" role="tabpanel" hidden>
+                    <h3 class="settings-page-head"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15M9 14.5h11.5"/></svg><span>Layout</span></h3>
+                    <div class="settings-group" id="ui-base-group">
+                        <div class="fx-header">
+                            <span class="settings-hint fx-lead">Built-in layouts and the ones you made.</span>
+                            <span class="theme-head-btns"><button type="button" id="ui-base-new" class="utility-btn">New layout</button></span>
+                        </div>
+                        <span class="settings-hint">The shape of the whole app: where the navigation, player and queue sit, how panels and headings are drawn, and on a phone its own layout (Pocket, Stream and Vinyl look like different apps). Themes still pick the colours.</span>
+                        <div class="ui-base-grid" id="ui-base-grid"></div>
                     </div>
-                    <span class="settings-hint" id="leveller-hint"></span>
-                </div>
-                <div class="settings-group">
-                    <div class="fx-header">
-                        <label class="settings-label">Equaliser &amp; Effects</label>
-                        <button type="button" id="fx-reset-btn" class="utility-btn" disabled>Reset to defaults</button>
-                    </div>
-                    <div class="fx-row"><span class="fx-name">Bass</span><input type="range" id="fx-bass" class="settings-slider" min="-12" max="12" step="1" value="0" aria-label="Bass"><span class="settings-value fx-value" id="fx-bass-value">0 dB</span></div>
-                    <div class="fx-row"><span class="fx-name">Mid</span><input type="range" id="fx-mid" class="settings-slider" min="-12" max="12" step="1" value="0" aria-label="Mid"><span class="settings-value fx-value" id="fx-mid-value">0 dB</span></div>
-                    <div class="fx-row"><span class="fx-name">Treble</span><input type="range" id="fx-treble" class="settings-slider" min="-12" max="12" step="1" value="0" aria-label="Treble"><span class="settings-value fx-value" id="fx-treble-value">0 dB</span></div>
-                    <div class="fx-row"><span class="fx-name">Reverb</span><input type="range" id="fx-reverb" class="settings-slider" min="0" max="100" step="1" value="0" aria-label="Reverb"><span class="settings-value fx-value" id="fx-reverb-value">Off</span></div>
-                    <div class="fx-row"><span class="fx-name">Balance</span><input type="range" id="fx-pan" class="settings-slider" min="-100" max="100" step="1" value="0" aria-label="Balance"><span class="settings-value fx-value" id="fx-pan-value">Centre</span></div>
-                    <span class="settings-hint">Double-tap a slider to put it back to the middle. These apply to everything you play.</span>
-                </div>
-              </div>
-              <div class="settings-tab-panel" data-tab="appearance" style="display:none;">
-                <h3 class="settings-group-title">Layout</h3>
-                <div class="settings-group" id="ui-base-group">
-                    <div class="fx-header">
-                        <span class="settings-hint fx-lead">Built-in layouts and the ones you made.</span>
-                        <span class="theme-head-btns"><button type="button" id="ui-base-new" class="utility-btn">New layout</button></span>
-                    </div>
-                    <span class="settings-hint">The shape of the app: where the navigation, player and queue sit, and how panels and headings are drawn. Themes still pick the colours.</span>
-                    <div class="ui-base-grid" id="ui-base-grid"></div>
-                </div>
-                <h3 class="settings-group-title">Theme</h3>
-                <div class="settings-group">
-                    <div class="fx-header">
-                        <span class="settings-hint fx-lead">Colours, fonts, shapes and background.</span>
-                        <span class="theme-head-btns"><button type="button" id="theme-paste-btn" class="utility-btn" title="Add a theme someone shared as a code">Paste code</button><button type="button" id="theme-new-btn" class="utility-btn">+ New theme</button></span>
-                    </div>
-                    <div class="theme-grid" id="theme-grid"></div>
-                </div>
-                <div class="settings-group">
-                    <label class="settings-label">Accent Colour</label>
-                    <div class="accent-swatches" id="accent-swatches"></div>
-                </div>
-                <h3 class="settings-group-title">Fonts</h3>
-                <div class="settings-group" id="font-group">
-                    <label class="settings-label">Heading font</label>
-                    <span class="settings-hint">Page titles, section headings and the song on the player.</span>
-                    <div class="tile-grid" id="head-font-grid" role="radiogroup" aria-label="Heading font"></div>
-                    <label class="settings-label settings-label-gap">Body font</label>
-                    <span class="settings-hint">Everything else: song rows, menus and settings.</span>
-                    <div class="tile-grid" id="body-font-grid" role="radiogroup" aria-label="Body font"></div>
-                    <div class="font-sample" id="font-sample" aria-hidden="true"><b>Late Night Drive</b><span>The Midnight Club · 14 songs · 52 min</span></div>
-                </div>
-                <h3 class="settings-group-title">Background</h3>
-                <div class="settings-group" id="bg-group">
-                    <div class="settings-toggle-row settings-toggle-row-first">
-                        <label for="bg-anim-toggle">Animated background</label>
-                        <input type="checkbox" id="bg-anim-toggle" class="settings-switch">
-                    </div>
-                    <span class="settings-hint">A slow moving backdrop behind the panels. It pauses when Prism is hidden or minimised, and on low battery.</span>
-                    <div class="tile-grid" id="bg-anim-grid" role="radiogroup" aria-label="Background animation"></div>
-                </div>
-                <h3 class="settings-group-title">Motion</h3>
-                <div class="settings-group">
-                    <div class="settings-toggle-row settings-toggle-row-first">
-                        <label for="reduce-motion-toggle">Reduce motion</label>
-                        <input type="checkbox" id="reduce-motion-toggle" class="settings-switch">
-                    </div>
-                    <div class="settings-toggle-row">
-                        <label for="animations-toggle">Extra animations</label>
-                        <input type="checkbox" id="animations-toggle" class="settings-switch">
-                    </div>
-                    <span class="settings-hint">Buttons, cards, rows, menus and pop-ups all move a little. Reduce motion turns every animation off, the background included. Your system's own "reduce motion" setting does the same.</span>
-                </div>
-                <h3 class="settings-group-title">Icon</h3>
-                <div class="settings-group" id="app-icon-group">
-                    <span class="settings-hint">The colours of the Prism icon on your home screen, taskbar and tray. Your launcher can take a moment to show it.</span>
-                    <div class="app-icon-grid" id="app-icon-grid"></div>
-                </div>
-                <h3 class="settings-group-title">Display</h3>
-                <div class="settings-group">
-                    <div class="settings-toggle-row settings-toggle-row-first">
-                        <label for="art-colors-toggle">Colours from album art</label>
-                        <input type="checkbox" id="art-colors-toggle" class="settings-switch">
-                    </div>
-                    <span class="settings-hint">Tints the playlist header and the player with the cover's colours.</span>
-                    <div class="settings-choice-row">
-                        <span>Visualizer</span>
-                        <div class="segmented" id="visualizer-choice">
-                            <button type="button" data-value="off">Off</button>
-                            <button type="button" data-value="bars">Bars</button>
-                            <button type="button" data-value="wave">Wave</button>
+                    <div class="settings-group" id="dock-group">
+                        <label class="settings-label">Floating player &amp; dock spacing</label>
+                        <span class="settings-hint">For layouts with a floating player, island or floating phone bar. The space keeps lists, buttons and the "selected songs" bar clear of it.</span>
+                        <div class="settings-choice-row stacked">
+                            <span>Distance from the bottom &middot; <em id="dock-lift-val">12px</em></span>
+                            <input type="range" id="dock-lift" class="settings-slider" min="0" max="48" step="2" value="12" aria-label="Distance from the bottom of the window">
+                        </div>
+                        <div class="settings-choice-row stacked">
+                            <span>Space above it &middot; <em id="dock-gap-val">12px</em></span>
+                            <input type="range" id="dock-gap" class="settings-slider" min="4" max="48" step="2" value="12" aria-label="Space between the dock and what sits above it">
+                        </div>
+                        <div class="settings-choice-row stacked">
+                            <span>Gap between the phone bar and mini player &middot; <em id="dock-stack-val">8px</em></span>
+                            <input type="range" id="dock-stack" class="settings-slider" min="0" max="24" step="1" value="8" aria-label="Gap between the phone bar and the mini player">
                         </div>
                     </div>
-                    <div class="settings-toggle-row" id="viz-extreme-row">
-                        <label for="viz-extreme-toggle">Extreme visualizer</label>
-                        <input type="checkbox" id="viz-extreme-toggle" class="settings-switch">
+                </section>
+                <section class="settings-page" id="settings-page-theme" data-page="theme" role="tabpanel" hidden>
+                    <h3 class="settings-page-head"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.9 1.8-1.8 0-1.3-1.1-1.6-1.1-2.8 0-1 .8-1.7 1.8-1.7h2.1a3.9 3.9 0 0 0 3.9-3.9C20.5 6.8 16.7 3.5 12 3.5Z"/><circle class="ic-fill" cx="7.6" cy="11" r="1.2"/><circle class="ic-fill" cx="10" cy="7.4" r="1.2"/><circle class="ic-fill" cx="14.4" cy="7.4" r="1.2"/></svg><span>Theme</span></h3>
+                    <div class="settings-group">
+                        <div class="fx-header">
+                            <span class="settings-hint fx-lead">Colours, fonts, shapes and background.</span>
+                            <span class="theme-head-btns"><button type="button" id="theme-paste-btn" class="utility-btn" title="Add a theme someone shared as a code">Paste code</button><button type="button" id="theme-new-btn" class="utility-btn">+ New theme</button></span>
+                        </div>
+                        <div class="theme-grid" id="theme-grid"></div>
                     </div>
-                    <span class="settings-hint" id="viz-extreme-hint">Bigger: the same bars, scaled up, with their movement exaggerated, and a taller visualizer on the full-screen player.</span>
-                    <div class="settings-choice-row">
-                        <span>Playlist cards</span>
-                        <div class="segmented" id="card-size-choice">
-                            <button type="button" data-value="s">Small</button>
-                            <button type="button" data-value="m">Medium</button>
-                            <button type="button" data-value="l">Large</button>
+                    <div class="settings-group">
+                        <label class="settings-label">Accent Colour</label>
+                        <div class="accent-swatches" id="accent-swatches"></div>
+                    </div>
+                    <div class="settings-group">
+                        <label class="settings-label">Album art</label>
+                        <div class="settings-toggle-row settings-toggle-row-first">
+                            <label for="art-colors-toggle">Colours from album art</label>
+                            <input type="checkbox" id="art-colors-toggle" class="settings-switch">
+                        </div>
+                        <span class="settings-hint">Tints the playlist header and the player with the cover's colours.</span>
+                    </div>
+                    <div class="settings-group" id="app-icon-group">
+                        <span class="settings-hint">The colours of the Prism icon on your home screen, taskbar and tray. Your launcher can take a moment to show it.</span>
+                        <div class="app-icon-grid" id="app-icon-grid"></div>
+                    </div>
+                </section>
+                <section class="settings-page" id="settings-page-fonts" data-page="fonts" role="tabpanel" hidden>
+                    <h3 class="settings-page-head"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 18.5 9 5.5h1l5 13M6 14h7"/><path d="M15.5 10.5a2.6 2.6 0 0 1 5 1V18.5M20.5 14.2c-3-.4-5 .4-5 2.3 0 1.3 1 2 2.2 2 1.6 0 2.8-1.1 2.8-2.8"/></svg><span>Fonts & text</span></h3>
+                    <div class="settings-group" id="font-group">
+                        <label class="settings-label">Pairings</label>
+                        <span class="settings-hint">One tap sets the font for every part of the app. Change any one part below.</span>
+                        <div class="font-pairs" id="font-pairs" role="radiogroup" aria-label="Font pairings"></div>
+                    </div>
+                    <div class="settings-group" id="font-roles-group">
+                        <label class="settings-label">Each part</label>
+                        <div class="font-preview" id="font-preview" aria-hidden="true">
+                            <div class="fp-head">Late Night Drive</div>
+                            <div class="fp-meta">The Midnight Club &middot; 14 songs &middot; 52 min</div>
+                            <div class="fp-labels"><span>#</span><span>Title</span><span>Artist</span><span class="fp-sp"></span><span>Plays</span><span>Length</span></div>
+                            <div class="fp-row"><i></i><div><b>Neon Streets</b><small>The Midnight Club</small></div><em>3:42</em></div>
+                            <div class="fp-body">Menus, settings and buttons use the last one.</div>
+                        </div>
+                        <div class="font-roles" id="font-roles"></div>
+                    </div>
+                    <div class="settings-group">
+                        <label class="settings-label">Text size</label>
+                        <div class="settings-slider-row">
+                            <input type="range" id="text-size-slider" min="85" max="125" step="5" value="100" class="settings-slider" aria-label="Text size">
+                            <span id="text-size-value" class="settings-value">Theme</span>
+                        </div>
+                        <span class="settings-hint">Song lists, pages and the queue. Double-tap the slider to go back to the theme's own size.</span>
+                    </div>
+                </section>
+                <section class="settings-page" id="settings-page-background" data-page="background" role="tabpanel" hidden>
+                    <h3 class="settings-page-head"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M3 15.5c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 3 3"/><path d="M3 9c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 3 3"/></svg><span>Background</span></h3>
+                    <div class="settings-group" id="bg-group">
+                        <div class="settings-toggle-row settings-toggle-row-first">
+                            <label for="bg-anim-toggle">Animated background</label>
+                            <input type="checkbox" id="bg-anim-toggle" class="settings-switch">
+                        </div>
+                        <span class="settings-hint">A slow moving backdrop behind the panels. Pick one for every theme, or let each theme use its own. It stops while Prism is hidden or minimised.</span>
+                        <div class="tile-grid" id="bg-anim-grid" role="radiogroup" aria-label="Background animation"></div>
+                    </div>
+                    <div class="settings-group" id="bg-tune-group" hidden>
+                        <div class="fx-header">
+                            <label class="settings-label" id="bg-tune-title">Animation settings</label>
+                            <button type="button" id="bg-tune-reset" class="utility-btn" disabled>Reset</button>
+                        </div>
+                        <span class="settings-hint" id="bg-tune-hint">These belong to this animation, whichever theme you use.</span>
+                        <div class="settings-choice-row stacked">
+                            <span>Colours</span>
+                            <div class="segmented" id="bg-tune-source">
+                                <button type="button" data-value="theme">Theme</button>
+                                <button type="button" data-value="art">Song cover</button>
+                                <button type="button" data-value="both">Both</button>
+                                <button type="button" data-value="custom">My colours</button>
+                            </div>
+                        </div>
+                        <div class="bg-tune-colors" id="bg-tune-colors" hidden></div>
+                        <div class="settings-choice-row stacked">
+                            <span>Speed &middot; <em id="bg-tune-speed-val">1&times;</em></span>
+                            <input type="range" id="bg-tune-speed" class="settings-slider" min="25" max="300" step="5" value="100" aria-label="Animation speed">
+                        </div>
+                        <div class="settings-choice-row stacked">
+                            <span>Strength &middot; <em id="bg-tune-intensity-val">50%</em></span>
+                            <input type="range" id="bg-tune-intensity" class="settings-slider" min="0" max="100" step="5" value="50" aria-label="Animation strength">
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="bg-tune-react">React to the music</label>
+                            <input type="checkbox" id="bg-tune-react" class="settings-switch">
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="bg-tune-always">Always moving</label>
+                            <input type="checkbox" id="bg-tune-always" class="settings-switch">
+                        </div>
+                        <span class="settings-hint">Always moving keeps it going behind pop-ups, on a low battery, in Quiet mode and with Reduce motion on. It still stops while Prism is hidden or minimised.</span>
+                    </div>
+                    <div class="settings-group">
+                        <label class="settings-label">When something covers it</label>
+                        <div class="settings-toggle-row settings-toggle-row-first">
+                            <label for="bg-pause-popups">Pause behind Settings and pop-ups</label>
+                            <input type="checkbox" id="bg-pause-popups" class="settings-switch">
+                        </div>
+                        <span class="settings-hint">Off: the background keeps moving behind them, so you can see your changes. On saves a little battery.</span>
+                    </div>
+                </section>
+                <section class="settings-page" id="settings-page-motion" data-page="motion" role="tabpanel" hidden>
+                    <h3 class="settings-page-head"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 3.5c.6 4.2 2.4 6.2 6.5 7-4.1.8-5.9 2.8-6.5 7-.6-4.2-2.4-6.2-6.5-7 4.1-.8 5.9-2.8 6.5-7Z"/><path d="M19 15.5c.25 1.6.9 2.3 2.5 2.6-1.6.3-2.25 1-2.5 2.6-.25-1.6-.9-2.3-2.5-2.6 1.6-.3 2.25-1 2.5-2.6Z"/></svg><span>Motion & visualizer</span></h3>
+                    <div class="settings-group">
+                        <div class="settings-toggle-row settings-toggle-row-first">
+                            <label for="reduce-motion-toggle">Reduce motion</label>
+                            <input type="checkbox" id="reduce-motion-toggle" class="settings-switch">
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="animations-toggle">Extra animations</label>
+                            <input type="checkbox" id="animations-toggle" class="settings-switch">
+                        </div>
+                        <span class="settings-hint">Buttons, cards, rows, menus and pop-ups all move a little. Reduce motion turns every animation off, the background included. Your system's own "reduce motion" setting does the same.</span>
+                    </div>
+                    <div class="settings-group">
+                        <label class="settings-label">Visualizer</label>
+                        <div class="settings-choice-row settings-toggle-row-first">
+                            <span>Style</span>
+                            <div class="segmented" id="visualizer-choice">
+                                <button type="button" data-value="off">Off</button>
+                                <button type="button" data-value="bars">Bars</button>
+                                <button type="button" data-value="wave">Wave</button>
+                                <button type="button" data-value="line">Line</button>
+                            </div>
+                        </div>
+                        <div class="settings-toggle-row" id="viz-extreme-row">
+                            <label for="viz-extreme-toggle">Extreme visualizer</label>
+                            <input type="checkbox" id="viz-extreme-toggle" class="settings-switch">
+                        </div>
+                        <span class="settings-hint" id="viz-extreme-hint">Bigger: the same bars, scaled up, with their movement exaggerated, and a taller visualizer on the full-screen player.</span>
+                    </div>
+                    <div class="settings-group">
+                        <label class="settings-label">Rating effects</label>
+                        <div class="settings-choice-row stacked settings-toggle-row-first">
+                            <span>When you give 5 stars</span>
+                            <div class="segmented" id="rate-fx5-choice">
+                                <button type="button" data-value="off">Nothing</button>
+                                <button type="button" data-value="sparkle">Sparkles</button>
+                                <button type="button" data-value="confetti">Confetti</button>
+                                <button type="button" data-value="glow">Golden glow</button>
+                                <button type="button" data-value="hearts">Hearts</button>
+                            </div>
+                        </div>
+                        <div class="settings-choice-row stacked">
+                            <span>When you give 1 star</span>
+                            <div class="segmented" id="rate-fx1-choice">
+                                <button type="button" data-value="off">Nothing</button>
+                                <button type="button" data-value="rain">Rain cloud</button>
+                                <button type="button" data-value="shake">Shake</button>
+                                <button type="button" data-value="crumble">Crumble</button>
+                                <button type="button" data-value="sink">Sink</button>
+                            </div>
+                        </div>
+                        <span class="settings-hint">Tap an effect to see it. Effects are skipped with Reduce motion on.</span>
+                    </div>
+                </section>
+                <section class="settings-page" id="settings-page-home" data-page="home" role="tabpanel" hidden>
+                    <h3 class="settings-page-head"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 10.4 12 4l8 6.4V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-8.6Z"/></svg><span>Home & lists</span></h3>
+                    <div class="settings-group">
+                        <label class="settings-label">Home Screen</label>
+                        <div class="settings-toggle-row settings-toggle-row-first">
+                            <label for="show-stats-toggle">Most Listened card</label>
+                            <input type="checkbox" id="show-stats-toggle" class="settings-switch">
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="show-mini-chart-toggle">Last-7-days chart on the card</label>
+                            <input type="checkbox" id="show-mini-chart-toggle" class="settings-switch">
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="show-recent-toggle">Recently played</label>
+                            <input type="checkbox" id="show-recent-toggle" class="settings-switch">
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="show-rated-toggle">Top rated</label>
+                            <input type="checkbox" id="show-rated-toggle" class="settings-switch">
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="show-added-toggle">Recently added</label>
+                            <input type="checkbox" id="show-added-toggle" class="settings-switch">
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="show-sotd-toggle">Song of the day</label>
+                            <input type="checkbox" id="show-sotd-toggle" class="settings-switch">
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="show-dj-toggle">DJ button</label>
+                            <input type="checkbox" id="show-dj-toggle" class="settings-switch">
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="show-quiet-toggle">Quiet mode button</label>
+                            <input type="checkbox" id="show-quiet-toggle" class="settings-switch">
                         </div>
                     </div>
-                    <div class="settings-toggle-row">
-                        <label for="compact-toggle">Compact song rows</label>
-                        <input type="checkbox" id="compact-toggle" class="settings-switch">
+                    <div class="settings-group">
+                        <label class="settings-label">Lists &amp; cards</label>
+                        <div class="settings-choice-row settings-toggle-row-first">
+                            <span>Playlist cards</span>
+                            <div class="segmented" id="card-size-choice">
+                                <button type="button" data-value="s">Small</button>
+                                <button type="button" data-value="m">Medium</button>
+                                <button type="button" data-value="l">Large</button>
+                            </div>
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="compact-toggle">Compact song rows</label>
+                            <input type="checkbox" id="compact-toggle" class="settings-switch">
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="stars-lists-toggle">Stars in song lists</label>
+                            <input type="checkbox" id="stars-lists-toggle" class="settings-switch">
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="stars-player-toggle">Stars on the player</label>
+                            <input type="checkbox" id="stars-player-toggle" class="settings-switch">
+                        </div>
+                        <span class="settings-hint">You can still rate any song from its &#8943; menu, and sort a playlist by rating.</span>
                     </div>
-                    <div class="settings-toggle-row">
-                        <label for="native-picker-toggle">Use the system colour picker</label>
-                        <input type="checkbox" id="native-picker-toggle" class="settings-switch">
-                    </div>
-                    <span class="settings-hint">Off: Prism's own picker, which always opens on the colour you already have.</span>
-                    <div class="settings-toggle-row" id="native-frame-row" hidden>
-                        <label for="native-frame-toggle">Use the system title bar</label>
-                        <input type="checkbox" id="native-frame-toggle" class="settings-switch">
-                    </div>
-                    <span class="settings-hint" id="native-frame-hint" hidden>Off: Prism draws its own title bar in your theme's colours. On suits tiling window managers. Takes effect the next time Prism starts.</span>
-                    <div class="settings-reset-row"><button type="button" id="appearance-reset-btn" class="utility-btn">Reset appearance</button></div>
-                </div>
-                <div class="settings-group">
-                    <label class="settings-label">Star Ratings</label>
-                    <div class="settings-toggle-row settings-toggle-row-first">
-                        <label for="stars-lists-toggle">Stars in song lists</label>
-                        <input type="checkbox" id="stars-lists-toggle" class="settings-switch">
-                    </div>
-                    <div class="settings-toggle-row">
-                        <label for="stars-player-toggle">Stars on the player</label>
-                        <input type="checkbox" id="stars-player-toggle" class="settings-switch">
-                    </div>
-                    <span class="settings-hint">You can still rate any song from its &#8943; menu, and sort a playlist by rating.</span>
-                    <div class="settings-choice-row stacked">
-                        <span>When you give 5 stars</span>
-                        <div class="segmented" id="rate-fx5-choice">
-                            <button type="button" data-value="off">Nothing</button>
-                            <button type="button" data-value="sparkle">Sparkles</button>
-                            <button type="button" data-value="confetti">Confetti</button>
-                            <button type="button" data-value="glow">Golden glow</button>
-                            <button type="button" data-value="hearts">Hearts</button>
+                </section>
+                <section class="settings-page" id="settings-page-performance" data-page="performance" role="tabpanel" hidden>
+                    <h3 class="settings-page-head"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z"/></svg><span>Performance</span></h3>
+                    <div class="settings-group" id="perf-group">
+                        <div class="perf-hero">
+                            <div class="perf-hero-icon"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z"/></svg></div>
+                            <div class="perf-hero-text"><strong>Performance mode</strong><span>Turns off the heavy parts so Prism only plays your music and keeps your stats. Saves battery on phones and laptops.</span></div>
+                            <input type="checkbox" id="perf-toggle" class="settings-switch" aria-label="Performance mode">
                         </div>
                     </div>
-                    <div class="settings-choice-row stacked">
-                        <span>When you give 1 star</span>
-                        <div class="segmented" id="rate-fx1-choice">
-                            <button type="button" data-value="off">Nothing</button>
-                            <button type="button" data-value="rain">Rain cloud</button>
-                            <button type="button" data-value="shake">Shake</button>
-                            <button type="button" data-value="crumble">Crumble</button>
-                            <button type="button" data-value="sink">Sink</button>
+                    <div class="settings-group" id="perf-keep-group">
+                        <label class="settings-label">Keep these on</label>
+                        <span class="settings-hint">Everything you leave off stops working completely while Performance mode is on, not just hidden.</span>
+                        <div class="perf-keep" id="perf-keep"></div>
+                        <span class="settings-hint" id="perf-note"></span>
+                    </div>
+                </section>
+                <section class="settings-page" id="settings-page-quiet" data-page="quiet" role="tabpanel" hidden>
+                    <h3 class="settings-page-head"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg><span>Quiet mode</span></h3>
+                    <div class="settings-group">
+                        <label class="settings-label">Quiet Mode</label>
+                        <div class="settings-toggle-row settings-toggle-row-first">
+                            <label for="quiet-art-toggle">Cover</label>
+                            <input type="checkbox" id="quiet-art-toggle" class="settings-switch">
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="quiet-text-toggle">Song title and artist</label>
+                            <input type="checkbox" id="quiet-text-toggle" class="settings-switch">
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="quiet-progress-toggle">Progress bar and times</label>
+                            <input type="checkbox" id="quiet-progress-toggle" class="settings-switch">
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="quiet-buttons-toggle">Play, back and skip buttons</label>
+                            <input type="checkbox" id="quiet-buttons-toggle" class="settings-switch">
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="quiet-drift-toggle">Drifting dots keep moving</label>
+                            <input type="checkbox" id="quiet-drift-toggle" class="settings-switch">
+                        </div>
+                        <div class="settings-toggle-row">
+                            <label for="quiet-smooth-toggle">Smooth progress bar</label>
+                            <input type="checkbox" id="quiet-smooth-toggle" class="settings-switch">
+                        </div>
+                        <span class="settings-hint">The last two use more battery: quiet mode normally freezes the background and moves the bar a few times a second.</span>
+                    </div>
+                </section>
+                <section class="settings-page" id="settings-page-library" data-page="library" role="tabpanel" hidden>
+                    <h3 class="settings-page-head"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 6h11M4 11h11M4 16h6"/><path d="M18 16.5V9h3"/><circle cx="16.5" cy="17" r="2"/></svg><span>Library & stats</span></h3>
+                    <div class="settings-group">
+                        <label class="settings-label">Library</label>
+                        <div class="library-tools">
+                            <button type="button" id="open-bin-btn" class="library-tool">
+                                <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7"/></svg>
+                                <span><strong>Recently deleted</strong><small>Get back songs and playlists from the last 30 days</small></span>
+                                <em id="bin-count" class="library-tool-count"></em>
+                            </button>
+                            <button type="button" id="open-dup-btn" class="library-tool">
+                                <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+                                <span><strong>Find duplicates</strong><small>Songs added twice, or saved as two files</small></span>
+                            </button>
+                            <button type="button" id="open-storage-btn" class="library-tool">
+                                <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.75"/><path d="M4.5 5.5v13c0 1.5 3.4 2.75 7.5 2.75s7.5-1.25 7.5-2.75v-13"/><path d="M4.5 12c0 1.5 3.4 2.75 7.5 2.75s7.5-1.25 7.5-2.75"/></svg>
+                                <span><strong>Storage</strong><small>What takes up space, the biggest songs, and what can be cleaned up</small></span>
+                            </button>
                         </div>
                     </div>
-                    <span class="settings-hint">Tap an effect to see it. Effects are skipped with Reduce motion on.</span>
-                </div>
-                <div class="settings-group">
-                    <label class="settings-label">Home Screen</label>
-                    <div class="settings-toggle-row settings-toggle-row-first">
-                        <label for="show-stats-toggle">Most Listened card</label>
-                        <input type="checkbox" id="show-stats-toggle" class="settings-switch">
+                    <div class="settings-group">
+                        <label class="settings-label">Stats</label>
+                        <div class="settings-choice-row settings-toggle-row-first">
+                            <label for="pref-listen-after">Count a listen after</label>
+                            <div class="stepper">
+                                <button type="button" class="speed-nudge-btn" data-step="listenAfter" data-delta="-1" aria-label="Fewer seconds">&minus;</button>
+                                <input type="number" id="pref-listen-after" class="speed-value-input stepper-input" min="1" max="600" step="1" inputmode="numeric" aria-label="Seconds before a listen counts">
+                                <button type="button" class="speed-nudge-btn" data-step="listenAfter" data-delta="1" aria-label="More seconds">+</button>
+                                <span class="stepper-unit">sec</span>
+                            </div>
+                        </div>
+                        <div class="settings-choice-row">
+                            <label for="pref-skip-before">Count a skip if I skip before</label>
+                            <div class="stepper">
+                                <button type="button" class="speed-nudge-btn" data-step="skipBefore" data-delta="-1" aria-label="Fewer seconds">&minus;</button>
+                                <input type="number" id="pref-skip-before" class="speed-value-input stepper-input" min="0" max="600" step="1" inputmode="numeric" placeholder="Half" aria-label="Seconds before a skip counts">
+                                <button type="button" class="speed-nudge-btn" data-step="skipBefore" data-delta="1" aria-label="More seconds">+</button>
+                                <span class="stepper-unit">sec</span>
+                            </div>
+                        </div>
+                        <span class="settings-hint" id="pref-count-hint"></span>
+                        <div class="settings-toggle-row">
+                            <label for="pref-milestones">Milestone pop-ups</label>
+                            <input type="checkbox" id="pref-milestones" class="settings-switch">
+                        </div>
+                        <span class="settings-hint">A little message when you unlock a milestone, like 10 hours listened or a 7-day streak.</span>
                     </div>
-                    <div class="settings-toggle-row">
-                        <label for="show-mini-chart-toggle">Last-7-days chart on the card</label>
-                        <input type="checkbox" id="show-mini-chart-toggle" class="settings-switch">
-                    </div>
-                    <div class="settings-toggle-row">
-                        <label for="show-recent-toggle">Recently played</label>
-                        <input type="checkbox" id="show-recent-toggle" class="settings-switch">
-                    </div>
-                    <div class="settings-toggle-row">
-                        <label for="show-rated-toggle">Top rated</label>
-                        <input type="checkbox" id="show-rated-toggle" class="settings-switch">
-                    </div>
-                    <div class="settings-toggle-row">
-                        <label for="show-added-toggle">Recently added</label>
-                        <input type="checkbox" id="show-added-toggle" class="settings-switch">
-                    </div>
-                    <div class="settings-toggle-row">
-                        <label for="show-sotd-toggle">Song of the day</label>
-                        <input type="checkbox" id="show-sotd-toggle" class="settings-switch">
-                    </div>
-                    <div class="settings-toggle-row">
-                        <label for="show-dj-toggle">DJ button</label>
-                        <input type="checkbox" id="show-dj-toggle" class="settings-switch">
-                    </div>
-                    <div class="settings-toggle-row">
-                        <label for="show-quiet-toggle">Quiet mode button</label>
-                        <input type="checkbox" id="show-quiet-toggle" class="settings-switch">
-                    </div>
-                </div>
-                <div class="settings-group">
-                    <label class="settings-label">Quiet Mode</label>
-                    <div class="settings-toggle-row settings-toggle-row-first">
-                        <label for="quiet-art-toggle">Cover</label>
-                        <input type="checkbox" id="quiet-art-toggle" class="settings-switch">
-                    </div>
-                    <div class="settings-toggle-row">
-                        <label for="quiet-text-toggle">Song title and artist</label>
-                        <input type="checkbox" id="quiet-text-toggle" class="settings-switch">
-                    </div>
-                    <div class="settings-toggle-row">
-                        <label for="quiet-progress-toggle">Progress bar and times</label>
-                        <input type="checkbox" id="quiet-progress-toggle" class="settings-switch">
-                    </div>
-                    <div class="settings-toggle-row">
-                        <label for="quiet-buttons-toggle">Play, back and skip buttons</label>
-                        <input type="checkbox" id="quiet-buttons-toggle" class="settings-switch">
-                    </div>
-                    <div class="settings-toggle-row">
-                        <label for="quiet-drift-toggle">Drifting dots keep moving</label>
-                        <input type="checkbox" id="quiet-drift-toggle" class="settings-switch">
-                    </div>
-                    <div class="settings-toggle-row">
-                        <label for="quiet-smooth-toggle">Smooth progress bar</label>
-                        <input type="checkbox" id="quiet-smooth-toggle" class="settings-switch">
-                    </div>
-                    <span class="settings-hint">The last two use more battery: quiet mode normally freezes the background and moves the bar a few times a second.</span>
-                </div>
-              </div>
-              <div class="settings-tab-panel" data-tab="general" style="display:none;">
-                <div class="settings-group" id="update-group" hidden>
-                    <label class="settings-label">App updates</label>
-                    <div class="update-row">
-                        <span class="about-brand"><svg viewBox="0 0 24 24" class="prism-logo about-logo" aria-hidden="true"><rect x="2" y="9" width="3" height="6" rx="1.5"/><rect x="6.25" y="6.75" width="3" height="10.5" rx="1.5"/><rect x="10.5" y="5" width="3" height="14" rx="1.5"/><rect x="14.75" y="7.5" width="3" height="9" rx="1.5"/><rect x="19" y="9.5" width="3" height="5" rx="1.5"/></svg><span id="update-version">Prism</span></span>
-                        <div class="update-actions">
-                            <button type="button" id="update-check-btn" class="utility-btn">Check for updates</button>
-                            <button type="button" id="update-install-btn" class="utility-btn accent-outline" hidden>Update now</button>
+                </section>
+                <section class="settings-page" id="settings-page-general" data-page="general" role="tabpanel" hidden>
+                    <h3 class="settings-page-head"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg><span>General</span></h3>
+                    <div class="settings-group" id="update-group" hidden>
+                        <label class="settings-label">App updates</label>
+                        <div class="update-row">
+                            <span class="about-brand"><svg viewBox="0 0 24 24" class="prism-logo about-logo" aria-hidden="true"><rect x="2" y="9" width="3" height="6" rx="1.5"/><rect x="6.25" y="6.75" width="3" height="10.5" rx="1.5"/><rect x="10.5" y="5" width="3" height="14" rx="1.5"/><rect x="14.75" y="7.5" width="3" height="9" rx="1.5"/><rect x="19" y="9.5" width="3" height="5" rx="1.5"/></svg><span id="update-version">Prism</span></span>
+                            <div class="update-actions">
+                                <button type="button" id="update-check-btn" class="utility-btn">Check for updates</button>
+                                <button type="button" id="update-install-btn" class="utility-btn accent-outline" hidden>Update now</button>
+                            </div>
+                        </div>
+                        <span id="update-status" class="settings-hint"></span>
+                        <div id="update-list" class="update-list"></div>
+                        <div class="settings-toggle-row">
+                            <label for="update-auto">Check when Prism starts</label>
+                            <input type="checkbox" id="update-auto" class="settings-switch" checked>
                         </div>
                     </div>
-                    <span id="update-status" class="settings-hint"></span>
-                    <div id="update-list" class="update-list"></div>
-                    <div class="settings-toggle-row">
-                        <label for="update-auto">Check when Prism starts</label>
-                        <input type="checkbox" id="update-auto" class="settings-switch" checked>
+                    <div class="settings-group">
+                        <label class="settings-label" for="pref-name">Your Name</label>
+                        <input type="text" id="pref-name" class="settings-text" maxlength="40" autocomplete="off" placeholder="Shown in the greeting (optional)">
                     </div>
-                </div>
-                <div class="settings-group">
-                    <label class="settings-label" for="pref-name">Your Name</label>
-                    <input type="text" id="pref-name" class="settings-text" maxlength="40" autocomplete="off" placeholder="Shown in the greeting (optional)">
-                </div>
-                <div class="settings-group">
-                    <label class="settings-label">Startup</label>
-                    <div class="settings-toggle-row settings-toggle-row-first">
-                        <label for="pref-open-home">Open on Home</label>
-                        <input type="checkbox" id="pref-open-home" class="settings-switch">
+                    <div class="settings-group">
+                        <label class="settings-label">Startup</label>
+                        <div class="settings-toggle-row settings-toggle-row-first">
+                            <label for="pref-open-home">Open on Home</label>
+                            <input type="checkbox" id="pref-open-home" class="settings-switch">
+                        </div>
+                        <span class="settings-hint">Off: reopen the playlist you were last looking at.</span>
                     </div>
-                    <span class="settings-hint">Off: reopen the playlist you were last looking at.</span>
-                </div>
-                <div class="settings-group">
-                    <label class="settings-label">Player</label>
-                    <div class="settings-toggle-row settings-toggle-row-first">
-                        <label for="pref-smooth-pause">Smooth play &amp; pause</label>
-                        <input type="checkbox" id="pref-smooth-pause" class="settings-switch">
+                    <div class="settings-group">
+                        <label class="settings-label">Phone</label>
+                        <div class="settings-toggle-row settings-toggle-row-first">
+                            <label for="pref-vibration">Vibration</label>
+                            <input type="checkbox" id="pref-vibration" class="settings-switch">
+                        </div>
+                        <span class="settings-hint">Little taps when you like, queue or drag songs.</span>
                     </div>
-                    <div class="settings-toggle-row">
-                        <label for="pref-upnext">Up-next reminder</label>
-                        <input type="checkbox" id="pref-upnext" class="settings-switch">
+                    <div class="settings-group">
+                        <label class="settings-label">Look &amp; feel</label>
+                        <div class="settings-toggle-row settings-toggle-row-first">
+                            <label for="native-picker-toggle">Use the system colour picker</label>
+                            <input type="checkbox" id="native-picker-toggle" class="settings-switch">
+                        </div>
+                        <span class="settings-hint">Off: Prism's own picker, which always opens on the colour you already have.</span>
+                        <div class="settings-toggle-row" id="native-frame-row" hidden>
+                            <label for="native-frame-toggle">Use the system title bar</label>
+                            <input type="checkbox" id="native-frame-toggle" class="settings-switch">
+                        </div>
+                        <span class="settings-hint" id="native-frame-hint" hidden>Off: Prism draws its own title bar in your theme's colours. On suits tiling window managers. Takes effect the next time Prism starts.</span>
+                        <div class="settings-reset-row"><button type="button" id="appearance-reset-btn" class="utility-btn">Reset appearance</button></div>
                     </div>
-                    <div class="settings-toggle-row">
-                        <label for="pref-remaining">Show remaining time</label>
-                        <input type="checkbox" id="pref-remaining" class="settings-switch">
-                    </div>
-                    <div class="settings-toggle-row">
-                        <label for="pref-skip">Skip 10 seconds buttons</label>
-                        <input type="checkbox" id="pref-skip" class="settings-switch">
-                    </div>
-                    <div class="settings-toggle-row">
-                        <label for="pref-jump">"Now playing" jump button in playlists</label>
-                        <input type="checkbox" id="pref-jump" class="settings-switch">
-                    </div>
-                    <div class="settings-toggle-row">
-                        <label for="pref-scroll-end">Jump to bottom / top button in long playlists</label>
-                        <input type="checkbox" id="pref-scroll-end" class="settings-switch">
-                    </div>
-                    <span class="settings-hint">Tip: tap the song's total time in the player to switch to a countdown.</span>
-                </div>
-                <div class="settings-group">
-                    <label class="settings-label">Library</label>
-                    <div class="library-tools">
-                        <button type="button" id="open-bin-btn" class="library-tool">
-                            <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7"/></svg>
-                            <span><strong>Recently deleted</strong><small>Get back songs and playlists from the last 30 days</small></span>
-                            <em id="bin-count" class="library-tool-count"></em>
-                        </button>
-                        <button type="button" id="open-dup-btn" class="library-tool">
-                            <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
-                            <span><strong>Find duplicates</strong><small>Songs added twice, or saved as two files</small></span>
-                        </button>
-                        <button type="button" id="open-storage-btn" class="library-tool">
-                            <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.75"/><path d="M4.5 5.5v13c0 1.5 3.4 2.75 7.5 2.75s7.5-1.25 7.5-2.75v-13"/><path d="M4.5 12c0 1.5 3.4 2.75 7.5 2.75s7.5-1.25 7.5-2.75"/></svg>
-                            <span><strong>Storage</strong><small>What takes up space, the biggest songs, and what can be cleaned up</small></span>
-                        </button>
-                    </div>
-                </div>
-                <div class="settings-group">
-                    <label class="settings-label">Stats</label>
-                    <div class="settings-choice-row settings-toggle-row-first">
-                        <label for="pref-listen-after">Count a listen after</label>
-                        <div class="stepper">
-                            <button type="button" class="speed-nudge-btn" data-step="listenAfter" data-delta="-1" aria-label="Fewer seconds">&minus;</button>
-                            <input type="number" id="pref-listen-after" class="speed-value-input stepper-input" min="1" max="600" step="1" inputmode="numeric" aria-label="Seconds before a listen counts">
-                            <button type="button" class="speed-nudge-btn" data-step="listenAfter" data-delta="1" aria-label="More seconds">+</button>
-                            <span class="stepper-unit">sec</span>
+                    <div class="settings-group">
+                        <label class="settings-label">Problems</label>
+                        <span class="settings-hint">If Prism crashes or restarts, it's noted here with what it was doing, so the cause is easier to find.</span>
+                        <div id="problem-log" class="problem-log"></div>
+                        <div class="problem-actions">
+                            <button type="button" id="problem-copy-btn" class="utility-btn">Copy</button>
+                            <button type="button" id="problem-clear-btn" class="utility-btn">Clear</button>
                         </div>
                     </div>
-                    <div class="settings-choice-row">
-                        <label for="pref-skip-before">Count a skip if I skip before</label>
-                        <div class="stepper">
-                            <button type="button" class="speed-nudge-btn" data-step="skipBefore" data-delta="-1" aria-label="Fewer seconds">&minus;</button>
-                            <input type="number" id="pref-skip-before" class="speed-value-input stepper-input" min="0" max="600" step="1" inputmode="numeric" placeholder="Half" aria-label="Seconds before a skip counts">
-                            <button type="button" class="speed-nudge-btn" data-step="skipBefore" data-delta="1" aria-label="More seconds">+</button>
-                            <span class="stepper-unit">sec</span>
+                    <div class="settings-group">
+                        <label class="settings-label">Reset</label>
+                        <div class="library-tools reset-tools">
+                            <button type="button" class="library-tool" data-reset="stats"><span><strong>Clear listening stats</strong><small>Plays, history, skips, the listening clock and milestones</small></span></button>
+                            <button type="button" class="library-tool" data-reset="ratings"><span><strong>Clear ratings</strong><small>Every song's stars</small></span></button>
+                            <button type="button" class="library-tool" data-reset="appearance"><span><strong>Reset appearance</strong><small>Back to the Prism theme and default display options</small></span></button>
+                            <button type="button" class="library-tool" data-reset="themes"><span><strong>Delete all my themes</strong><small>Themes you made or pasted in, and their pictures</small></span></button>
+                            <button type="button" class="library-tool" data-reset="settings"><span><strong>Reset all settings</strong><small>Playback, sound, appearance and General back to the start</small></span></button>
+                            <button type="button" class="library-tool danger" data-reset="library"><span><strong>Reset library</strong><small>Deletes every playlist, song and stat. Settings and themes stay</small></span></button>
                         </div>
+                        <span class="settings-hint">Each one asks first, and you have to tap its button 15 times. The DJ and the equaliser still have their own "Reset to defaults" buttons for the knobs.</span>
                     </div>
-                    <span class="settings-hint" id="pref-count-hint"></span>
-                    <div class="settings-toggle-row">
-                        <label for="pref-milestones">Milestone pop-ups</label>
-                        <input type="checkbox" id="pref-milestones" class="settings-switch">
-                    </div>
-                    <span class="settings-hint">A little message when you unlock a milestone, like 10 hours listened or a 7-day streak.</span>
+                </section>
+                <div class="settings-no-results" id="settings-no-results" hidden>Nothing matches. Try another word.</div>
                 </div>
-                <div class="settings-group">
-                    <label class="settings-label">Problems</label>
-                    <span class="settings-hint">If Prism crashes or restarts, it's noted here with what it was doing, so the cause is easier to find.</span>
-                    <div id="problem-log" class="problem-log"></div>
-                    <div class="problem-actions">
-                        <button type="button" id="problem-copy-btn" class="utility-btn">Copy</button>
-                        <button type="button" id="problem-clear-btn" class="utility-btn">Clear</button>
-                    </div>
-                </div>
-                <div class="settings-group">
-                    <label class="settings-label">Reset</label>
-                    <div class="library-tools reset-tools">
-                        <button type="button" class="library-tool" data-reset="stats"><span><strong>Clear listening stats</strong><small>Plays, history, skips, the listening clock and milestones</small></span></button>
-                        <button type="button" class="library-tool" data-reset="ratings"><span><strong>Clear ratings</strong><small>Every song's stars</small></span></button>
-                        <button type="button" class="library-tool" data-reset="appearance"><span><strong>Reset appearance</strong><small>Back to the Prism theme and default display options</small></span></button>
-                        <button type="button" class="library-tool" data-reset="themes"><span><strong>Delete all my themes</strong><small>Themes you made or pasted in, and their pictures</small></span></button>
-                        <button type="button" class="library-tool" data-reset="settings"><span><strong>Reset all settings</strong><small>Playback, sound, appearance and General back to the start</small></span></button>
-                        <button type="button" class="library-tool danger" data-reset="library"><span><strong>Reset library</strong><small>Deletes every playlist, song and stat. Settings and themes stay</small></span></button>
-                    </div>
-                    <span class="settings-hint">Each one asks first, and you have to tap its button 15 times. The DJ and the equaliser still have their own "Reset to defaults" buttons for the knobs.</span>
-                </div>
-                <div class="settings-group">
-                    <label class="settings-label">Phone</label>
-                    <div class="settings-toggle-row settings-toggle-row-first">
-                        <label for="pref-vibration">Vibration</label>
-                        <input type="checkbox" id="pref-vibration" class="settings-switch">
-                    </div>
-                    <span class="settings-hint">Little taps when you like, queue or drag songs.</span>
-                </div>
-              </div>
             </div>
         </div>
     </div>
@@ -1269,6 +1425,48 @@
         </div>
     </div>
     <!-- One song: file, plays, playlists (song menu → Song info) -->
+    <div id="songfx-overlay" class="settings-overlay" style="display:none;">
+        <div class="settings-panel songfx-panel" role="dialog" aria-modal="true" aria-labelledby="songfx-heading">
+            <div class="settings-header">
+                <h2 id="songfx-heading">Sound for this song</h2>
+                <span class="settings-header-spacer"></span>
+                <button id="songfx-close-btn" class="settings-close-btn" aria-label="Close">
+                    <svg viewBox="0 0 24 24" width="24" height="24" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+            </div>
+            <div class="songfx-body">
+                <div class="songfx-song">
+                    <img id="songfx-art" alt="">
+                    <div><strong id="songfx-title">Song</strong><span id="songfx-artist">Artist</span></div>
+                    <span class="songfx-badge" id="songfx-badge" hidden>Own sound</span>
+                </div>
+                <p class="settings-hint songfx-lead">Only this song plays like this. The file itself never changes, and it goes back to normal when Prism closes, unless you keep it.</p>
+                <div class="songfx-rows">
+                    <div class="fx-row" data-key="speed"><span class="fx-name">Speed</span><input type="range" id="songfx-speed" class="settings-slider" min="50" max="200" step="5" value="100" aria-label="Speed"><span class="settings-value fx-value" id="songfx-speed-value">1&times;</span></div>
+                    <div class="fx-row" data-key="bass"><span class="fx-name">Bass</span><input type="range" id="songfx-bass" class="settings-slider" min="-12" max="12" step="1" value="0" aria-label="Bass"><span class="settings-value fx-value" id="songfx-bass-value">0 dB</span></div>
+                    <div class="fx-row" data-key="mid"><span class="fx-name">Mid</span><input type="range" id="songfx-mid" class="settings-slider" min="-12" max="12" step="1" value="0" aria-label="Mid"><span class="settings-value fx-value" id="songfx-mid-value">0 dB</span></div>
+                    <div class="fx-row" data-key="treble"><span class="fx-name">Treble</span><input type="range" id="songfx-treble" class="settings-slider" min="-12" max="12" step="1" value="0" aria-label="Treble"><span class="settings-value fx-value" id="songfx-treble-value">0 dB</span></div>
+                    <div class="fx-row" data-key="reverb"><span class="fx-name">Reverb</span><input type="range" id="songfx-reverb" class="settings-slider" min="0" max="100" step="1" value="0" aria-label="Reverb"><span class="settings-value fx-value" id="songfx-reverb-value">Off</span></div>
+                    <div class="fx-row" data-key="pan"><span class="fx-name">Balance</span><input type="range" id="songfx-pan" class="settings-slider" min="-100" max="100" step="5" value="0" aria-label="Balance"><span class="settings-value fx-value" id="songfx-pan-value">Centre</span></div>
+                </div>
+                <div class="songfx-presets" id="songfx-presets" role="group" aria-label="Quick looks">
+                    <button type="button" class="chip" data-preset="slowed">Slowed</button>
+                    <button type="button" class="chip" data-preset="nightcore">Sped up</button>
+                    <button type="button" class="chip" data-preset="bass">More bass</button>
+                    <button type="button" class="chip" data-preset="vocal">Clear vocals</button>
+                    <button type="button" class="chip" data-preset="room">Big room</button>
+                </div>
+                <div class="settings-toggle-row songfx-keep">
+                    <label for="songfx-remember">Remember for this song<small>Keeps it after Prism closes. Off: just for now.</small></label>
+                    <input type="checkbox" id="songfx-remember" class="settings-switch">
+                </div>
+                <div class="songfx-actions">
+                    <button type="button" id="songfx-reset-btn" class="utility-btn">Back to normal</button>
+                    <button type="button" id="songfx-done-btn" class="accent-btn">Done</button>
+                </div>
+            </div>
+        </div>
+    </div>
     <div id="info-overlay" class="settings-overlay" style="display:none;">
         <div class="settings-panel stats-panel info-panel">
             <div class="settings-header">

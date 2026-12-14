@@ -18,6 +18,11 @@ function onPlayer(event, handler) {
     for (const el of [playerA, playerB]) el.addEventListener(event, (e) => { if (e.currentTarget === audioPlayer) handler(e); });
 }
 let currentTrack = null;
+// Sound for one song (song menu → Sound for this song): overrides by song, for this session
+// only, or saved when "Remember for this song" is on. See SOUND FOR ONE SONG.
+const SONG_FX_KEY = "spootify-song-fx";
+const songFxSession = new Map();
+let songFxSaved = (() => { try { const v = JSON.parse(localStorage.getItem(SONG_FX_KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch { return {}; } })();
 let currentTrackSource = null;
 let contextTrack = null;
 let contextSource = null;
@@ -108,7 +113,7 @@ const ICONS = {
     moon: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>',
     disc: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/></svg>',
     sparkle: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 3.5c.6 4.2 2.4 6.2 6.5 7-4.1.8-5.9 2.8-6.5 7-.6-4.2-2.4-6.2-6.5-7 4.1-.8 5.9-2.8 6.5-7Z"/><path d="M19 15.5c.25 1.6.9 2.3 2.5 2.6-1.6.3-2.25 1-2.5 2.6-.25-1.6-.9-2.3-2.5-2.6 1.6-.3 2.25-1 2.5-2.6Z"/></svg>',
-    chart: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M5 20v-7M10.5 20V5M16 20v-9M21 20H3"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect class="ic-fill" x="4" y="11" width="4.2" height="9" rx="1.6"/><rect class="ic-fill" x="9.9" y="4" width="4.2" height="16" rx="1.6"/><rect class="ic-fill" x="15.8" y="7.5" width="4.2" height="12.5" rx="1.6"/></svg>',
     sort: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 7h10M4 12h7M4 17h4M18 6v12m0 0-3-3m3 3 3-3"/></svg>',
     reroll: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.5"/><path d="M20 4v4.5h-4.5"/></svg>',
     trash: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7"/></svg>',
@@ -263,6 +268,7 @@ function throttle(fn, ms) {
         else if (!timer) timer = setTimeout(() => { timer = null; last = Date.now(); fn(...args); }, wait);
     };
 }
+function debounce(fn, ms) { let t = null; return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); }; }
 // Song ids are millisecond timestamps; this keeps them unique even when many songs are
 // added in the same millisecond (bulk add, copies), which used to give duplicate ids.
 function newSongId() { lastSongId = Math.max(Date.now(), lastSongId + 1); return lastSongId; }
@@ -862,7 +868,7 @@ const RATE_FX = {
 };
 // n: the rating just given; origin: the star that was pressed. choice: preview this effect.
 function playRatingEffect(n, origin, choice) {
-    if (appearance.reduceMotion || (n !== 5 && n !== 1) || typeof Element.prototype.animate !== "function") return;
+    if (appearance.reduceMotion || perfOff("motion") || (n !== 5 && n !== 1) || typeof Element.prototype.animate !== "function") return;
     const kind = choice || appearance["rateFx" + n] || RATE_FX_DEFAULTS[n];
     const run = RATE_FX[kind]; if (!run || !origin) return;
     const r = origin.getBoundingClientRect();
@@ -1843,7 +1849,7 @@ function renderMiniChart() {
     const today = startOfDay(new Date()), days = [];
     for (let i = 6; i >= 0; i--) days.push(daySeconds(addDays(today, -i)));
     const max = Math.max(...days);
-    el.hidden = appearance.miniChart === false || max < 1;
+    el.hidden = appearance.miniChart === false || perfOff("home") || max < 1;
     statsCard.classList.toggle("with-chart", !el.hidden);
     if (el.hidden) return;
     el.innerHTML = days.map((s, i) => `<i class="${i === 6 ? "today" : ""}" style="height:${Math.max(10, Math.round((s / max) * 100))}%"></i>`).join("");
@@ -2985,6 +2991,7 @@ function attachSwipe(container, rowSelector, optsFor) {
 }
 
 const ICON_INFO = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle class="ic-fill" cx="12" cy="7.8" r="1.1"/></svg>';
+const ICON_SONG_FX = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>';
 const ICON_SELECT = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>';
 const ICON_PLAYLISTS = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 6h11M4 11h11M4 16h6"/><path d="M18 16.5V9h3"/><circle cx="16.5" cy="17" r="2"/></svg>';
 const ICON_CROP = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6 2.5V16a2 2 0 0 0 2 2h13.5M2.5 6H16a2 2 0 0 1 2 2v13.5"/></svg>';
@@ -4003,12 +4010,13 @@ function activateTrack(song, source, fromQueue) {
 // loudness-leveller gain (see AUDIO ENGINE).
 function loadTrackInto(el, song) {
     el.src = song.fileSrc;
-    el.playbackRate = playbackSpeed / 100;
+    el.playbackRate = speedFor(song) / 100;
     applyPitchModeTo(el);
     applyLevellerGain(el, song, 0);
     prepareLeveller(song);
 }
 function afterTrackChange() {
+    applySongSound();
     showTrackInfo(currentTrack, currentTrackSource);
     updatePlayPauseIcon(); updateMediaSessionMetadata(); renderQueue();
     saveNowPlaying(true);
@@ -5687,6 +5695,7 @@ function openSongMenu(song, playlistName, x, y, opts = {}) {
         + (home ? menuItem("edit", ICONS.pencil, "Edit details") : "")
         + (home && (song.artId || song.thumbId) ? menuItem("cover", ICON_CROP, "Edit cover…") : "")
         + menuItem("artist", ICONS.user, "Go to artist")
+        + menuItem("sound", ICON_SONG_FX, songFxOf(song) ? "Sound for this song (on)" : "Sound for this song…")
         + (song.mediaId ? menuItem("trim", ICONS.scissors, "Trim audio…") : "")
         + (inQueue ? menuItem("unqueue", SWIPE_ICON_REMOVE, "Remove from queue", " danger")
             : home && !isVirtualSource(playlistName) ? menuItem("remove", SWIPE_ICON_REMOVE, "Remove from playlist", " danger") : "");
@@ -5713,6 +5722,7 @@ function openSongMenu(song, playlistName, x, y, opts = {}) {
         else if (action === "cover") editSongCover(song);
         else if (action === "artist") openArtistPage(song.artist);
         else if (action === "trim") openTrimmer(song.id);
+        else if (action === "sound") openSongFx(song);
         else if (action === "unqueue") removeFromQueue(opts.queueIndex);
         else if (action === "remove") removeSongFromPlaylist(home, song.id);
         else if (pl) copySongToPlaylist(song, pl);
@@ -5942,7 +5952,7 @@ function scheduleShelves() {
 function renderShelves() {
     const recentSec = $("shelf-recent"), addedSec = $("shelf-added"), ratedSec = $("shelf-rated");
     if (!recentSec || !addedSec) return;
-    const show = !homeQuery;
+    const show = !homeQuery && !perfOff("home");
     let recent = [];
     if (show && appearance.showRecent !== false) {
         recent = Object.entries(listenStats).filter(([, e]) => e.lastPlayed > 0)
@@ -6020,7 +6030,7 @@ function pickSongOfTheDay(reroll = false) {
 let sotdPick = null;
 function renderSongOfDay(reroll = false) {
     if (!sotdCard) return;
-    const show = appearance.showSongOfDay !== false && !homeQuery;
+    const show = appearance.showSongOfDay !== false && !homeQuery && !perfOff("home");
     sotdPick = show ? pickSongOfTheDay(reroll) : null;
     sotdCard.hidden = !sotdPick;
     if (!sotdPick) return;
@@ -6151,37 +6161,115 @@ if (mobileBottomNav) mobileBottomNav.addEventListener("click", (e) => {
     else if (tab === "settings") openSettings();
 });
 
-// ── SETTINGS ──
-const settingsOverlay = $("settings-overlay");
-let settingsTab = (() => { try { return localStorage.getItem("spootify-settings-tab") || "playback"; } catch { return "playback"; } })();
-function selectSettingsTab(name) {
-    if (!document.querySelector(`.settings-tab[data-tab="${name}"]`)) name = "playback";
-    settingsTab = name;
-    document.querySelectorAll(".settings-tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === name));
-    document.querySelectorAll(".settings-tab-panel").forEach((p) => { p.style.display = p.dataset.tab === name ? "" : "none"; });
+// ── SETTINGS ── a list of pages (left on desktop, its own screen on a phone, like a phone's
+// own settings app) and a search across every setting. Older callers still name the four
+// tabs there used to be ("playback", "audio", "appearance", "general").
+const settingsOverlay = $("settings-overlay"), settingsPanel = $("settings-panel");
+const SETTINGS_ALIASES = { audio: "sound", appearance: "theme" };
+const SETTINGS_LOOK_PAGES = ["layout", "theme", "fonts", "background", "motion", "home", "quiet", "general"];
+let settingsPage = (() => { try { const v = localStorage.getItem("spootify-settings-tab") || "playback"; return SETTINGS_ALIASES[v] || v; } catch { return "playback"; } })();
+function settingsPageEl(name) { return document.querySelector(`.settings-page[data-page="${name}"]`); }
+function selectSettingsPage(name, opts = {}) {
+    name = SETTINGS_ALIASES[name] || name;
+    if (!settingsPageEl(name)) name = "playback";
+    settingsPage = name;
+    endSettingsSearch();
+    document.querySelectorAll(".settings-nav-item").forEach((b) => { const on = b.dataset.page === name; b.classList.toggle("active", on); b.setAttribute("aria-selected", String(on)); });
+    document.querySelectorAll(".settings-page").forEach((p) => { p.hidden = p.dataset.page !== name; });
+    const label = document.querySelector(`.settings-nav-item[data-page="${name}"] b`);
+    setText($("settings-page-title"), label ? label.textContent : "Settings");
+    if (settingsPanel && opts.show !== false) settingsPanel.dataset.view = "page";
+    const body = $("settings-body"); if (body) body.scrollTop = 0;
     try { localStorage.setItem("spootify-settings-tab", name); } catch {}
-    if (name === "appearance") renderAppearanceUi();
-    if (name === "audio") renderPresetChips();
-    if (name === "general" || name === "playback") syncPrefsUi();
+    renderSettingsPage(name);
 }
-function openSettings(tab) {
+// Kept for anything that still calls it by its old name.
+function selectSettingsTab(name) { selectSettingsPage(name); }
+function renderSettingsPage(name) {
+    if (SETTINGS_LOOK_PAGES.includes(name)) renderAppearanceUi();
+    if (name === "sound") renderPresetChips();
+    if (name === "general" || name === "playback" || name === "library") syncPrefsUi();
+    if (name === "performance") renderPerfUi();
+    if (name === "layout") renderDockUi();
+}
+function openSettings(page) {
     if (!settingsOverlay) return;
-    selectSettingsTab(tab || settingsTab);
+    // A phone opens on the list of pages unless it was asked for one; desktop shows both.
+    const phone = isMobile();
+    selectSettingsPage(page || settingsPage, { show: !phone || !!page });
+    if (phone && !page && settingsPanel) settingsPanel.dataset.view = "nav";
+    const search = $("settings-search"); if (search) search.value = "";
     settingsOverlay.style.display = "flex";
 }
-function closeSettings() { if (settingsOverlay) settingsOverlay.style.display = "none"; }
+function closeSettings() { if (settingsOverlay) settingsOverlay.style.display = "none"; endSettingsSearch(); }
+// Phone: Back goes from a page to the list; from the list it closes.
+function settingsBack() {
+    if (settingsPanel && settingsPanel.classList.contains("searching")) { const i = $("settings-search"); if (i) i.value = ""; endSettingsSearch(); selectSettingsPage(settingsPage, { show: false }); settingsPanel.dataset.view = "nav"; return true; }
+    if (settingsPanel && isMobile() && settingsPanel.dataset.view === "page") { settingsPanel.dataset.view = "nav"; return true; }
+    return false;
+}
+// ── Search: every group whose words match stays, the rest fold away; the pages they're on
+// show their name above them.
+function runSettingsSearch(text) {
+    const q = String(text || "").trim().toLowerCase();
+    if (!settingsPanel) return;
+    if (!q) { endSettingsSearch(); selectSettingsPage(settingsPage, { show: !isMobile() }); if (isMobile()) settingsPanel.dataset.view = "nav"; return; }
+    if (!settingsPanel.classList.contains("searching")) { renderAppearanceUi(); syncPrefsUi(); renderPresetChips(); renderPerfUi(); renderDockUi(); }
+    settingsPanel.classList.add("searching");
+    settingsPanel.dataset.view = "page";
+    setText($("settings-page-title"), "Search");
+    const words = q.split(/\s+/);
+    let any = false;
+    document.querySelectorAll(".settings-page").forEach((p) => {
+        const title = (p.querySelector(".settings-page-head")?.textContent || "").toLowerCase();
+        let hits = 0;
+        p.querySelectorAll(":scope > .settings-group").forEach((g) => {
+            const txt = (title + " " + g.textContent).replace(/\s+/g, " ").toLowerCase();
+            const hit = words.every((w) => txt.includes(w));
+            g.classList.toggle("search-miss", !hit);
+            if (hit) hits++;
+        });
+        p.hidden = !hits; if (hits) any = true;
+    });
+    document.querySelectorAll(".settings-nav-item").forEach((b) => b.classList.remove("active"));
+    const none = $("settings-no-results"); if (none) none.hidden = any;
+}
+function endSettingsSearch() {
+    if (!settingsPanel || !settingsPanel.classList.contains("searching")) return;
+    settingsPanel.classList.remove("searching");
+    document.querySelectorAll(".settings-group.search-miss").forEach((g) => g.classList.remove("search-miss"));
+    const none = $("settings-no-results"); if (none) none.hidden = true;
+}
 const settingsBtn = $("settings-btn"), settingsCloseBtn = $("settings-close-btn");
 if (settingsBtn) settingsBtn.addEventListener("click", () => openSettings());
 if (settingsCloseBtn) settingsCloseBtn.addEventListener("click", closeSettings);
+if ($("settings-close-nav")) $("settings-close-nav").addEventListener("click", closeSettings);
+if ($("settings-back")) $("settings-back").addEventListener("click", () => { if (!settingsBack()) closeSettings(); });
 if (settingsOverlay) settingsOverlay.addEventListener("click", (e) => { if (e.target === settingsOverlay) closeSettings(); });
-document.querySelectorAll(".settings-tab").forEach((tab) => tab.addEventListener("click", () => selectSettingsTab(tab.dataset.tab)));
+document.querySelectorAll(".settings-nav-item").forEach((b) => b.addEventListener("click", () => { const i = $("settings-search"); if (i) i.value = ""; selectSettingsPage(b.dataset.page); }));
+if ($("settings-search")) {
+    const input = $("settings-search");
+    input.addEventListener("input", debounce(() => runSettingsSearch(input.value), 120));
+    input.addEventListener("keydown", (e) => { if (e.key === "Escape" && input.value) { e.preventDefault(); e.stopPropagation(); input.value = ""; runSettingsSearch(""); } });
+}
+// Arrow keys move through the page list on desktop.
+if ($("settings-nav")) $("settings-nav").addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const items = [...document.querySelectorAll(".settings-nav-item")], i = items.indexOf(document.activeElement);
+    if (i < 0) return;
+    e.preventDefault();
+    const next = items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length];
+    next.focus(); next.click();
+});
 
 // Speed is stored as an integer percentage (50–200) so every value is exact.
 const SPEED_MIN = 50, SPEED_MAX = 200;
 function setPlaybackSpeed(speed) {
     const n = Number(speed);
     playbackSpeed = Math.round(Math.max(SPEED_MIN, Math.min(SPEED_MAX, Number.isFinite(n) ? n : 100)));
-    audioPlayer.playbackRate = playbackSpeed / 100; standbyPlayer.playbackRate = playbackSpeed / 100;
+    // A song with its own speed (Sound for this song) keeps it.
+    audioPlayer.playbackRate = speedFor(currentTrack) / 100;
+    standbyPlayer.playbackRate = speedFor(crossfadePending ? crossfadePending.song : null) / 100;
     const slider = $("speed-slider");
     const input = $("speed-input");
     if (slider) { slider.value = playbackSpeed; updateSliderFill(slider); }
@@ -6607,15 +6695,21 @@ const UI_KNOBS = [
     ["headings", "Headings", [["bold", "Bold"], ["mono", "Mono caps"]]],
     ["library", "Home", [["grid", "Grid"], ["list", "List"], ["shelves", "Shelves"]]],
     ["art", "Cover art", [["rounded", "Rounded"], ["square", "Square"], ["circle", "Circle"]]],
-    ["density", "Spacing", [["comfy", "Comfy"], ["compact", "Compact"]]]
+    ["density", "Spacing", [["comfy", "Comfy"], ["compact", "Compact"]]],
+    // How the app is laid out on a phone: tab bar, mini player, Home and playlist pages.
+    ["phone", "Phone style", [["classic", "Classic"], ["pocket", "Pocket"], ["stream", "Stream"], ["deck", "Deck"]]]
 ];
 // Keep these in step with the BUILTIN copy in index.html's head script (it paints the first frame).
 const UI_BUILTIN = [
-    { id: "classic", name: "Classic", nav: "side", player: "bar", queue: "side", panels: "flat", headings: "bold", library: "grid", density: "comfy", radius: 10, chrome: "flat", gap: 0, sw: "normal", np: "big", art: "rounded" },
-    { id: "studio", name: "Studio", nav: "side", player: "bar", queue: "side", panels: "flat", headings: "bold", library: "grid", density: "comfy", radius: 12, chrome: "inset", gap: 8, sw: "normal", np: "split", art: "rounded" },
-    { id: "modern", name: "Modern", nav: "top", player: "float", queue: "drawer", panels: "cards", headings: "mono", library: "grid", density: "compact", radius: 14, chrome: "inset", gap: 10, sw: "normal", np: "split", art: "rounded" },
-    { id: "focus", name: "Focus", nav: "rail", player: "island", queue: "drawer", panels: "open", headings: "bold", library: "grid", density: "comfy", radius: 16, chrome: "inset", gap: 10, sw: "normal", np: "minimal", art: "rounded" },
-    { id: "half", name: "Half", nav: "rail", player: "bar", queue: "drawer", panels: "flat", headings: "bold", library: "list", density: "compact", radius: 12, chrome: "inset", gap: 6, sw: "narrow", np: "big", art: "rounded" }
+    { id: "classic", name: "Classic", nav: "side", player: "bar", queue: "side", panels: "flat", headings: "bold", library: "grid", density: "comfy", radius: 10, chrome: "flat", gap: 0, sw: "normal", np: "big", art: "rounded", phone: "classic" },
+    { id: "studio", name: "Studio", nav: "side", player: "bar", queue: "side", panels: "flat", headings: "bold", library: "grid", density: "comfy", radius: 12, chrome: "inset", gap: 8, sw: "normal", np: "split", art: "rounded", phone: "classic" },
+    { id: "modern", name: "Modern", nav: "top", player: "float", queue: "drawer", panels: "cards", headings: "mono", library: "grid", density: "compact", radius: 14, chrome: "inset", gap: 10, sw: "normal", np: "split", art: "rounded", phone: "classic" },
+    { id: "focus", name: "Focus", nav: "rail", player: "island", queue: "drawer", panels: "open", headings: "bold", library: "grid", density: "comfy", radius: 16, chrome: "inset", gap: 10, sw: "normal", np: "minimal", art: "rounded", phone: "classic" },
+    { id: "half", name: "Half", nav: "rail", player: "bar", queue: "drawer", panels: "flat", headings: "bold", library: "list", density: "compact", radius: 12, chrome: "inset", gap: 6, sw: "narrow", np: "big", art: "rounded", phone: "classic" },
+    // v1.6: whole-app looks, phone included.
+    { id: "pocket", name: "Pocket", nav: "side", player: "float", queue: "drawer", panels: "open", headings: "bold", library: "grid", density: "comfy", radius: 18, chrome: "inset", gap: 12, sw: "wide", np: "big", art: "rounded", phone: "pocket" },
+    { id: "stream", name: "Stream", nav: "side", player: "bar", queue: "side", panels: "cards", headings: "bold", library: "shelves", density: "compact", radius: 8, chrome: "inset", gap: 8, sw: "wide", np: "split", art: "rounded", phone: "stream" },
+    { id: "vinyl", name: "Vinyl", nav: "top", player: "island", queue: "drawer", panels: "open", headings: "mono", library: "list", density: "comfy", radius: 20, chrome: "flat", gap: 0, sw: "normal", np: "minimal", art: "circle", phone: "deck" }
 ];
 const UI_DEFAULT = "studio";
 // Layouts saved before the new knobs existed get Classic's values for them, so they look
@@ -6674,9 +6768,64 @@ function applyUiBase() {
     root.style.setProperty("--ui-rk", String(b.radius / 10));
     root.style.setProperty("--panel-gap", (b.chrome === "inset" ? b.gap : 0) + "px");
     fitLayout();
+    measureDock(); setTimeout(measureDock, 320);
     if (selection) setTimeout(placeSelectBar, 60);
 }
 window.addEventListener("resize", fitLayout);
+// ── Dock: the bars fixed to the bottom of the window (the desktop player, the phone's tab bar
+// and mini player). --dock-top is how far the top of the highest one sits from the bottom of
+// the window, so everything that floats above them (the "selected" bar, the jump and import
+// buttons, toasts, the end of a list) keeps a clear gap instead of resting on top of them.
+// The gap, the lift of a floating dock and the space between the phone's two bars are set in
+// Settings → Layout.
+const DOCK_DEFAULTS = { dockLift: 12, dockGap: 12, dockStack: 8 };
+const DOCK_LIMITS = { dockLift: [0, 48], dockGap: [4, 48], dockStack: [0, 24] };
+function dockVal(key) {
+    const v = appearance[key], n = Number(v), [lo, hi] = DOCK_LIMITS[key];
+    return v == null || !Number.isFinite(n) ? DOCK_DEFAULTS[key] : Math.max(lo, Math.min(hi, Math.round(n)));
+}
+function applyDockVars() {
+    const s = document.documentElement.style;
+    s.setProperty("--dock-lift", dockVal("dockLift") + "px");
+    s.setProperty("--dock-gap", dockVal("dockGap") + "px");
+    s.setProperty("--dock-stack", dockVal("dockStack") + "px");
+    measureDock(); setTimeout(measureDock, 320);
+}
+let dockFrame = 0, dockTop = -1;
+function measureDock() {
+    if (dockFrame) return;
+    dockFrame = requestAnimationFrame(() => {
+        dockFrame = 0;
+        const h = window.innerHeight; let top = h;
+        const bars = isMobile() ? [mobileBottomNav, $("mobile-mini-player")] : [$("desktop-player")];
+        for (const el of bars) {
+            if (!el) continue;
+            const r = el.getBoundingClientRect();
+            if (r.height > 0 && r.width > 0 && r.top < top) top = r.top;
+        }
+        const d = Math.max(0, Math.round(h - top));
+        if (d !== dockTop) { dockTop = d; document.documentElement.style.setProperty("--dock-top", d + "px"); }
+    });
+}
+window.addEventListener("resize", measureDock);
+if ("ResizeObserver" in window) {
+    const ro = new ResizeObserver(() => measureDock());
+    for (const id of ["desktop-player", "mobile-bottom-nav", "mobile-mini-player"]) { const el = $(id); if (el) ro.observe(el); }
+}
+function renderDockUi() {
+    for (const [id, key] of [["dock-lift", "dockLift"], ["dock-gap", "dockGap"], ["dock-stack", "dockStack"]]) {
+        const sl = $(id); if (!sl) continue;
+        if (document.activeElement !== sl) sl.value = dockVal(key);
+        updateSliderFill(sl); setText($(id + "-val"), dockVal(key) + "px");
+    }
+}
+for (const [id, key] of [["dock-lift", "dockLift"], ["dock-gap", "dockGap"], ["dock-stack", "dockStack"]]) {
+    const sl = $(id); if (!sl) continue;
+    sl.addEventListener("input", () => { appearance[key] = Number(sl.value); applyDockVars(); renderDockUi(); });
+    sl.addEventListener("change", () => { if (Themes) Themes.saveSettings(appearance); });
+    // Double-click puts it back to the default.
+    sl.addEventListener("dblclick", () => { appearance[key] = null; applyDockVars(); renderDockUi(); if (Themes) Themes.saveSettings(appearance); });
+}
 // The middle panel's own width (not the window's), so the grids and headers fit whatever
 // room the sidebar and queue leave: main[data-w] = xs / s / m / l / xl.
 if (mainContent && "ResizeObserver" in window) new ResizeObserver(([e]) => {
@@ -6714,7 +6863,7 @@ document.addEventListener("pointerdown", (e) => {
 // ── The Layout section and its editor
 // A tiny drawing of each layout: where the nav, main panel, queue and player go.
 function uiSchemHtml(b) {
-    return `<div class="ui-schem" data-nav="${b.nav}" data-player="${b.player}" data-queue="${b.queue}" data-panels="${b.panels}" data-library="${b.library}" data-chrome="${b.chrome}" data-sw="${b.sw}" data-np="${b.np}" data-art="${b.art}" style="--sr:${Math.round(b.radius / 3)}px;gap:${b.chrome === "inset" ? Math.max(2, Math.round(b.gap / 2.5)) : 3}px"><i class="s-nav"></i><i class="s-main"><b></b><b></b><b></b><b></b><b></b><b></b></i><i class="s-queue"></i><i class="s-player"></i></div>`;
+    return `<div class="ui-schem-phone" data-phone="${b.phone || "classic"}" aria-hidden="true"><i class="p-head"></i><i class="p-body"><b></b><b></b><b></b><b></b></i><i class="p-mini"></i><i class="p-nav"></i></div><div class="ui-schem" data-nav="${b.nav}" data-player="${b.player}" data-queue="${b.queue}" data-panels="${b.panels}" data-library="${b.library}" data-chrome="${b.chrome}" data-sw="${b.sw}" data-np="${b.np}" data-art="${b.art}" style="--sr:${Math.round(b.radius / 3)}px;gap:${b.chrome === "inset" ? Math.max(2, Math.round(b.gap / 2.5)) : 3}px"><i class="s-nav"></i><i class="s-main"><b></b><b></b><b></b><b></b><b></b><b></b></i><i class="s-queue"></i><i class="s-player"></i></div>`;
 }
 function renderUiBaseGrid() {
     const grid = $("ui-base-grid"); if (!grid) return;
@@ -7038,10 +7187,13 @@ if (addFromEls.overlay) {
 // html[data-overlay="1"] while a pop-up covers the app. The drifting theme dots stop
 // drawing then (nobody can see them under the scrim), which keeps opening and closing
 // pop-ups smooth. Watched rather than set by each open/close function, so none is missed.
-const OVERLAY_IDS = ["crop-overlay", "settings-overlay", "stats-overlay", "artist-overlay", "trim-overlay", "bin-overlay", "dup-overlay", "wrapped-overlay", "dj-overlay", "modal-overlay", "yt-overlay", "confirm-overlay", "import-choice-overlay", "pick-playlist-overlay", "addfrom-overlay", "export-overlay", "sync-overlay", "info-overlay", "storage-overlay"];
+const OVERLAY_IDS = ["crop-overlay", "settings-overlay", "stats-overlay", "artist-overlay", "trim-overlay", "bin-overlay", "dup-overlay", "wrapped-overlay", "dj-overlay", "modal-overlay", "yt-overlay", "confirm-overlay", "import-choice-overlay", "pick-playlist-overlay", "addfrom-overlay", "export-overlay", "sync-overlay", "info-overlay", "storage-overlay", "songfx-overlay"];
 function syncOverlayFlag() {
     const open = OVERLAY_IDS.some((id) => isShown($(id))) ? "1" : "0";
-    if (document.documentElement.dataset.overlay !== open) document.documentElement.dataset.overlay = open;
+    if (document.documentElement.dataset.overlay === open) return;
+    document.documentElement.dataset.overlay = open;
+    // A background paused behind the pop-up starts again once it closes.
+    if (open === "0" && Themes && Themes.resumeDrift) Themes.resumeDrift();
 }
 (() => {
     const watch = new MutationObserver(syncOverlayFlag);
@@ -7080,7 +7232,8 @@ function closeTopOverlay(fromBack) {
     if (isShown(storageOverlay)) { closeStorage(); return true; }
     if (isShown(artistOverlay)) { closeArtistPage(); return true; }
     if (isShown(statsOverlay)) { closeStats(); return true; }
-    if (isShown(settingsOverlay)) { closeSettings(); return true; }
+    if (isShown($("songfx-overlay"))) { closeSongFx(); return true; }
+    if (isShown(settingsOverlay)) { if (!(fromBack && settingsBack())) closeSettings(); return true; }
     if (isNowPlayingOpen()) { closeNowPlaying(); return true; }
     if (isSelecting()) { endSelection(); return true; }
     return false;
@@ -8208,7 +8361,7 @@ const elementGains = new Map(); // <audio> → GainNode
 const ANDROID_AUDIO_BUFFER_S = 0.15, REVERB_TAIL_MS = 3000;
 
 function fxIsDefault() { return Object.keys(FX_DEFAULTS).every((k) => fxSettings[k] === FX_DEFAULTS[k]); }
-function fxNeeded() { return levellerEnabled || !fxIsDefault() || vizEnabled(); }
+function fxNeeded() { return levellerEnabled || !fxIsDefault() || vizEnabled() || songFxNeedsGraph(); }
 
 // Synthetic room: exponentially decaying noise, low-passed so the tail is soft rather than hissy.
 function makeReverbImpulse(ctx, seconds = 2.4, decay = 3.2) {
@@ -8236,7 +8389,7 @@ function ensureAudioGraph() {
         const limiter = ctx.createDynamicsCompressor();
         limiter.threshold.value = -3; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = 0.002; limiter.release.value = 0.2;
         // The analyser passes audio through untouched; the visualizer reads from it.
-        const tap = ctx.createAnalyser(); tap.fftSize = 512; tap.smoothingTimeConstant = 0.8; tap.minDecibels = -88; tap.maxDecibels = -18;
+        const tap = ctx.createAnalyser(); tap.fftSize = 2048; tap.smoothingTimeConstant = 0.5; tap.minDecibels = -90; tap.maxDecibels = -20;
         const input = ctx.createGain();
         input.connect(bass); bass.connect(mid); mid.connect(treble);
         let tail = treble; if (pan) { treble.connect(pan); tail = pan; }
@@ -8269,9 +8422,10 @@ function syncReverb(on) {
 function applyFxSettings() {
     if (!fxNodes || !audioCtx) return;
     const t = audioCtx.currentTime, set = (param, v, tc = 0.02) => param.setTargetAtTime(v, t, tc);
-    set(fxNodes.bass.gain, fxSettings.bass); set(fxNodes.mid.gain, fxSettings.mid); set(fxNodes.treble.gain, fxSettings.treble);
-    if (fxNodes.pan) set(fxNodes.pan.pan, fxSettings.pan / 100);
-    const w = fxSettings.reverb / 100;
+    const fx = activeFx(); // the everyday settings, or the playing song's own
+    set(fxNodes.bass.gain, fx.bass); set(fxNodes.mid.gain, fx.mid); set(fxNodes.treble.gain, fx.treble);
+    if (fxNodes.pan) set(fxNodes.pan.pan, fx.pan / 100);
+    const w = fx.reverb / 100;
     syncReverb(w > 0);
     set(fxNodes.wet.gain, w * 0.9, 0.05); set(fxNodes.dry.gain, 1 - w * 0.35, 0.05);
 }
@@ -8294,6 +8448,117 @@ function setFx(key, value, save = true) {
     if (save) localStorage.setItem(FX_KEY, JSON.stringify(fxSettings));
     schedulePresetRefresh();
 }
+// ── SOUND FOR ONE SONG ── speed, bass, mid, treble, reverb and balance for one song only.
+// They take the place of the everyday settings while that song plays, and only the ones
+// that were changed: the rest follow Settings → Sound as usual. Kept in memory, so they're
+// gone when Prism closes, unless "Remember for this song" saves them (here, never in the
+// file). Keyed like the stats, so a song keeps them in every playlist.
+const SONG_FX_KEYS = ["speed", "bass", "mid", "treble", "reverb", "pan"];
+const SONG_FX_RANGES = { speed: [SPEED_MIN, SPEED_MAX], ...FX_RANGES };
+function songFxKey(song) { return song ? statsKeyFor(song) : null; }
+function songFxOf(song) {
+    const k = songFxKey(song); if (!k) return null;
+    const o = songFxSession.get(k) || songFxSaved[k];
+    return o && SONG_FX_KEYS.some((key) => Number.isFinite(o[key])) ? o : null;
+}
+function speedFor(song) { const o = songFxOf(song); return o && Number.isFinite(o.speed) ? o.speed : playbackSpeed; }
+function activeFx() {
+    const o = songFxOf(currentTrack); if (!o) return fxSettings;
+    const out = { ...fxSettings };
+    for (const k of Object.keys(FX_DEFAULTS)) if (Number.isFinite(o[k])) out[k] = o[k];
+    return out;
+}
+function songFxNeedsGraph() { const o = songFxOf(currentTrack); return !!o && Object.keys(FX_DEFAULTS).some((k) => Number.isFinite(o[k])); }
+function saveSongFx() { try { localStorage.setItem(SONG_FX_KEY, JSON.stringify(songFxSaved)); } catch {} }
+// The playing song's speed and sound, whenever the song changes or its settings do.
+function applySongSound() {
+    if (currentTrack) {
+        const rate = speedFor(currentTrack) / 100;
+        if (Math.abs(audioPlayer.playbackRate - rate) > 0.001) { audioPlayer.playbackRate = rate; lastMediaSessionPositionUpdate = 0; updateMediaSessionPosition(); syncNativePosition(true); }
+    }
+    if (fxNeeded()) ensureAudioGraph();
+    applyFxSettings();
+    const btn = $("songfx-open-current"); if (btn) btn.disabled = !currentTrack;
+}
+let songFxSong = null, songFxRemember = false;
+function songFxBase(key) { return key === "speed" ? playbackSpeed : fxSettings[key]; }
+function songFxLabel(key, v) { return key === "speed" ? (v / 100).toFixed(2).replace(/0$/, "") + "×" : fxDisplayValue(key, v); }
+function renderSongFx() {
+    const song = songFxSong; if (!song) return;
+    const o = songFxOf(song) || {};
+    for (const key of SONG_FX_KEYS) {
+        const sl = $("songfx-" + key), val = $("songfx-" + key + "-value"); if (!sl) continue;
+        const own = Number.isFinite(o[key]), v = own ? o[key] : songFxBase(key);
+        if (document.activeElement !== sl) sl.value = v;
+        if (Number(sl.min) < 0) updateBipolarFill(sl); else updateSliderFill(sl);
+        setText(val, songFxLabel(key, Number(sl.value)));
+        const row = sl.closest(".fx-row"); if (row) row.classList.toggle("changed", own);
+    }
+    const art = $("songfx-art"); if (art) art.src = song.art || DEFAULT_ART;
+    setText($("songfx-title"), song.title || "Unknown");
+    setText($("songfx-artist"), song.artist || "Unknown Artist");
+    const badge = $("songfx-badge"); if (badge) badge.hidden = !songFxOf(song);
+    const rem = $("songfx-remember"); if (rem) rem.checked = songFxRemember;
+    const reset = $("songfx-reset-btn"); if (reset) reset.disabled = !songFxOf(song);
+}
+function openSongFx(song) {
+    const ov = $("songfx-overlay"); if (!ov || !song) return;
+    songFxSong = song;
+    const k = songFxKey(song);
+    songFxRemember = !!(k && songFxSaved[k]);
+    renderSongFx();
+    ov.style.display = "flex";
+}
+function closeSongFx() { const ov = $("songfx-overlay"); if (ov) ov.style.display = "none"; songFxSong = null; renderSongFxNote(); }
+// A value the same as the everyday setting isn't kept as the song's own.
+function setSongFx(song, patch, opts = {}) {
+    const k = songFxKey(song); if (!k) return;
+    const cur = opts.replace ? {} : { ...(songFxOf(song) || {}) };
+    Object.assign(cur, patch);
+    for (const key of Object.keys(cur)) {
+        if (!SONG_FX_KEYS.includes(key) || !Number.isFinite(cur[key])) { delete cur[key]; continue; }
+        const [lo, hi] = SONG_FX_RANGES[key];
+        cur[key] = Math.round(Math.max(lo, Math.min(hi, cur[key])));
+        if (cur[key] === songFxBase(key)) delete cur[key];
+    }
+    const any = Object.keys(cur).length > 0;
+    songFxSession.delete(k);
+    if (songFxRemember) { if (any) songFxSaved[k] = cur; else delete songFxSaved[k]; saveSongFx(); }
+    else { if (songFxSaved[k]) { delete songFxSaved[k]; saveSongFx(); } if (any) songFxSession.set(k, cur); }
+    if (currentTrack && songFxKey(currentTrack) === k) applySongSound();
+    if (!opts.quiet) renderSongFx();
+}
+function renderSongFxNote() {
+    const note = $("songfx-saved-note"); if (!note) return;
+    const n = Object.keys(songFxSaved).length;
+    note.hidden = !n;
+    if (n) note.textContent = `${n} ${n === 1 ? "song has" : "songs have"} remembered sound settings.`;
+}
+const SONG_FX_PRESETS = {
+    slowed: { speed: 80, reverb: 30, bass: 3 },
+    nightcore: { speed: 125, treble: 2 },
+    bass: { bass: 6 },
+    vocal: { bass: -2, mid: 3, treble: 2 },
+    room: { reverb: 45 }
+};
+(() => {
+    for (const key of SONG_FX_KEYS) {
+        const sl = $("songfx-" + key); if (!sl) continue;
+        sl.addEventListener("input", () => { if (!songFxSong) return; setSongFx(songFxSong, { [key]: Number(sl.value) }, { quiet: true }); renderSongFx(); });
+        // Double-click: back to the everyday setting.
+        sl.addEventListener("dblclick", () => { if (!songFxSong) return; const o = { ...(songFxOf(songFxSong) || {}) }; delete o[key]; setSongFx(songFxSong, o, { replace: true }); });
+    }
+    const presets = $("songfx-presets");
+    if (presets) presets.addEventListener("click", (e) => { const b = e.target.closest("[data-preset]"); if (b && songFxSong && SONG_FX_PRESETS[b.dataset.preset]) setSongFx(songFxSong, SONG_FX_PRESETS[b.dataset.preset]); });
+    const rem = $("songfx-remember");
+    if (rem) rem.addEventListener("change", () => { if (!songFxSong) return; songFxRemember = rem.checked; setSongFx(songFxSong, {}); });
+    const reset = $("songfx-reset-btn");
+    if (reset) reset.addEventListener("click", () => { if (songFxSong) { setSongFx(songFxSong, {}, { replace: true }); showToast("This song sounds like everything else again"); } });
+    for (const id of ["songfx-close-btn", "songfx-done-btn"]) { const b = $(id); if (b) b.addEventListener("click", closeSongFx); }
+    const ov = $("songfx-overlay"); if (ov) ov.addEventListener("click", (e) => { if (e.target === ov) closeSongFx(); });
+    const cur = $("songfx-open-current"); if (cur) cur.addEventListener("click", () => { if (currentTrack) openSongFx(currentTrack); });
+    renderSongFxNote();
+})();
 function resetFx() {
     for (const k of Object.keys(FX_DEFAULTS)) setFx(k, FX_DEFAULTS[k], false);
     localStorage.setItem(FX_KEY, JSON.stringify(fxSettings));
@@ -8407,6 +8672,7 @@ function applyAppearance(save = true) {
     root.dataset.starsLists = appearance.starsInLists === false ? "0" : "1";
     root.dataset.starsPlayer = appearance.starsOnPlayer === false ? "0" : "1";
     root.dataset.vizExtreme = appearance.vizExtreme ? "1" : "0";
+    applyDockVars();
     if (save && Themes) Themes.saveSettings(appearance);
     vizColors = null;
     applyViewTint(); applyTrackTint();
@@ -8416,7 +8682,7 @@ function applyAppearance(save = true) {
     if (isQuietOpen()) { stopProgressLoop(); if (!audioPlayer.paused) startProgressLoop(); }
     const quietBtn = $("quiet-open-btn"); if (quietBtn) quietBtn.hidden = appearance.showQuiet === false;
     setWindowBackground(theme.bg || "#0a0a0a");
-    if ((vizEnabled() || theme.bgReact) && isPlaybackIntentActive) ensureAudioGraph();
+    if ((vizEnabled() || bgReacts()) && isPlaybackIntentActive) ensureAudioGraph();
     applyVizTuning();
     kickVisualizer();
     scheduleMiniState();
@@ -8530,50 +8796,262 @@ function renderAppearanceUi() {
     check("bg-anim-toggle", appearance.bgAnimations !== false);
     renderFontGrids(); renderBgAnimGrid();
 }
-// ── Fonts (Settings → Appearance → Fonts): a heading font and a body font, each a tile
-// drawn in its own face. "Theme's font" follows whatever the theme picks.
-function fontTileHtml(key, f, active, label) {
-    const stack = f ? f.stack : "inherit";
-    return `<button type="button" class="font-tile${active ? " active" : ""}${key ? "" : " theme-default"}" data-font="${escapeHtml(key)}" role="radio" aria-checked="${active}" style="font-family:${escapeHtml(stack)}"><b>${key ? "Aa" : "Theme"}</b><span>${escapeHtml(label)}</span></button>`;
+// ── Fonts (Settings → Fonts & text): a pairing sets every part of the app at once; then each
+// part (headings, song titles, artists & details, labels & buttons, everything else) can take
+// its own font. null = follow: titles and details follow the body font, labels use mono.
+const FONT_ROLE_KEYS = ["headingFont", "titleFont", "metaFont", "labelFont", "bodyFont"];
+const FONT_PAIRS = [
+    { id: "theme", name: "Theme's own", f: [null, null, null, null, null] },
+    { id: "clean", name: "Clean", f: ["inter", "inter", "inter", "inter", "inter"] },
+    { id: "editorial", name: "Editorial", f: ["fraunces", "fraunces", "dmsans", "plexmono", "dmsans"] },
+    { id: "magazine", name: "Magazine", f: ["playfair", "dmsans", "dmsans", "dmsans", "dmsans"] },
+    { id: "book", name: "Book", f: ["baskerville", "lora", "lora", "lora", "lora"] },
+    { id: "friendly", name: "Friendly", f: ["nunito", "nunito", "nunito", "nunito", "nunito"] },
+    { id: "soft", name: "Soft", f: ["quicksand", "quicksand", "quicksand", "quicksand", "quicksand"] },
+    { id: "poster", name: "Poster", f: ["unbounded", "manrope", "manrope", "manrope", "manrope"] },
+    { id: "grotesk", name: "Grotesk", f: ["bricolage", "bricolage", "grotesk", "spacemono", "grotesk"] },
+    { id: "gallery", name: "Gallery", f: ["syne", "outfit", "outfit", "outfit", "outfit"] },
+    { id: "arena", name: "Arena", f: ["bebas", "barlow", "barlow", "barlow", "lexend"] },
+    { id: "terminal", name: "Terminal", f: ["spacemono", "mono", "mono", "mono", "mono"] }
+];
+const FONT_ROLE_HINTS = { headingFont: "Page titles and section headings", titleFont: "Song and playlist names, everywhere", metaFont: "Artists, song counts, dates and lengths", labelFont: "Sort buttons, small headings, times", bodyFont: "Menus, settings and buttons" };
+let fontRoleOpen = null;
+function fontKey(role) { const v = appearance[role]; return v && Themes.FONTS[v] ? v : null; }
+function fontStackFor(key) { return key ? Themes.fontStack(key) : null; }
+// What a role shows when it follows something else.
+function fontFollowLabel(role) {
+    if (role === "labelFont") return "JetBrains Mono";
+    if (role === "titleFont" || role === "metaFont") return "Same as body";
+    return "Theme's font";
 }
-function renderFontGrids() {
-    if (!Themes) return;
+function fontRoleVar(role) { return { headingFont: "--font-head", titleFont: "--font-title", metaFont: "--font-meta", labelFont: "--font-label", bodyFont: "--font" }[role]; }
+function renderFontPairs() {
+    const box = $("font-pairs"); if (!box || !Themes) return;
+    const cur = FONT_ROLE_KEYS.map(fontKey);
+    const html = FONT_PAIRS.map((p) => {
+        const on = p.f.every((k, i) => (k || null) === cur[i]);
+        const head = p.f[0] ? Themes.fontStack(p.f[0]) : "var(--font-head)", body = p.f[4] ? Themes.fontStack(p.f[4]) : "var(--font)";
+        const caps = p.f[0] && Themes.FONTS[p.f[0]].caps ? " caps" : "";
+        return `<button type="button" class="font-pair${on ? " active" : ""}" data-pair="${p.id}" role="radio" aria-checked="${on}"><b class="${caps}" style="font-family:${escapeHtml(head)}">Aa</b><span style="font-family:${escapeHtml(body)}">${escapeHtml(p.name)}</span></button>`;
+    }).join("");
+    if (box.__html !== html) { box.innerHTML = html; box.__html = html; }
+}
+function renderFontRoles() {
+    const box = $("font-roles"); if (!box || !Themes) return;
     const fonts = Object.entries(Themes.FONTS).filter(([, f]) => !f.legacy);
-    for (const [id, key] of [["head-font-grid", "headingFont"], ["body-font-grid", "bodyFont"]]) {
-        const grid = $(id); if (!grid) continue;
-        const cur = appearance[key] && Themes.FONTS[appearance[key]] ? appearance[key] : "";
-        const html = fontTileHtml("", null, !cur, "Theme's font") + fonts.map(([k, f]) => fontTileHtml(k, f, cur === k, f.name)).join("");
-        if (grid.innerHTML !== html) grid.innerHTML = html;
-    }
-    const sample = $("font-sample");
-    if (sample) { const b = sample.querySelector("b"); if (b) b.style.fontFamily = "var(--font-head)"; }
+    const html = Themes.FONT_ROLES.map(([role, label]) => {
+        const k = fontKey(role), name = k ? Themes.FONTS[k].name : fontFollowLabel(role), open = fontRoleOpen === role;
+        const sample = role === "headingFont" ? "Late Night Drive" : role === "titleFont" ? "Neon Streets" : role === "metaFont" ? "The Midnight Club · 3:42" : role === "labelFont" ? "TITLE · PLAYS" : "Settings and menus";
+        let pick = "";
+        if (open) {
+            pick = `<div class="font-pick" role="radiogroup" aria-label="${escapeHtml(label)} font"><button type="button" class="font-chip follow${k ? "" : " active"}" data-font="">${escapeHtml(fontFollowLabel(role))}</button>`
+                + Themes.FONT_CATS.map(([cat, catName]) => {
+                    const list = fonts.filter(([, f]) => (f.cat || "sans") === cat);
+                    if (!list.length) return "";
+                    return `<div class="font-cat">${escapeHtml(catName)}</div>` + list.map(([fk, f]) => `<button type="button" class="font-chip${fk === k ? " active" : ""}${f.caps ? " caps" : ""}" data-font="${fk}" style="font-family:${escapeHtml(f.stack)}">${escapeHtml(f.name)}</button>`).join("");
+                }).join("") + "</div>";
+        }
+        return `<div class="font-role${open ? " open" : ""}" data-role="${role}"><button type="button" class="font-role-head" aria-expanded="${open}"><span class="fr-text"><b>${escapeHtml(label)}</b><small>${escapeHtml(FONT_ROLE_HINTS[role])}</small></span><span class="fr-sample" style="font-family:var(${fontRoleVar(role)})">${escapeHtml(sample)}</span><span class="fr-cur">${escapeHtml(name)}${ICONS.chevronDown}</span></button>${pick}</div>`;
+    }).join("");
+    if (box.__html !== html) { box.innerHTML = html; box.__html = html; }
 }
-for (const [id, key] of [["head-font-grid", "headingFont"], ["body-font-grid", "bodyFont"]]) {
-    const grid = $(id); if (!grid) continue;
-    grid.addEventListener("click", (e) => { const t = e.target.closest(".font-tile"); if (t) setAppearance(key, t.dataset.font || null); });
+function renderTextSize() {
+    const sl = $("text-size-slider"), val = $("text-size-value"); if (!sl) return;
+    const v = appearance.textSize, theme = Number(currentTheme().textScale) || 100;
+    sl.value = v != null ? v : theme; updateSliderFill(sl);
+    setText(val, v != null ? v + "%" : `Theme (${theme}%)`);
+}
+function renderFontGrids() { renderFontPairs(); renderFontRoles(); renderTextSize(); }
+if ($("font-pairs")) $("font-pairs").addEventListener("click", (e) => {
+    const b = e.target.closest(".font-pair"); if (!b) return;
+    const p = FONT_PAIRS.find((x) => x.id === b.dataset.pair); if (!p) return;
+    FONT_ROLE_KEYS.forEach((k, i) => { appearance[k] = p.f[i]; });
+    applyAppearance(); renderFontGrids();
+});
+if ($("font-roles")) $("font-roles").addEventListener("click", (e) => {
+    const row = e.target.closest(".font-role"); if (!row) return;
+    const chip = e.target.closest(".font-chip");
+    if (chip) { appearance[row.dataset.role] = chip.dataset.font || null; applyAppearance(); renderFontGrids(); return; }
+    if (e.target.closest(".font-role-head")) { fontRoleOpen = fontRoleOpen === row.dataset.role ? null : row.dataset.role; renderFontRoles(); }
+});
+if ($("text-size-slider")) {
+    const sl = $("text-size-slider");
+    sl.addEventListener("input", () => { appearance.textSize = Number(sl.value); applyAppearance(false); renderTextSize(); });
+    sl.addEventListener("change", () => { if (Themes) Themes.saveSettings(appearance); });
+    sl.addEventListener("dblclick", () => { appearance.textSize = null; applyAppearance(); renderTextSize(); });
 }
 // ── Background (Settings → Appearance → Background): each theme has its own animation;
 // pick one here to use it with every theme. Each tile is a still frame in the theme's colours.
 function renderBgAnimGrid() {
+    renderBgTune();
     const grid = $("bg-anim-grid"); if (!grid || !Themes || !Themes.BG_ANIMS) return;
     const t = currentTheme(), cur = appearance.bgOverride && Themes.BG_ANIMS[appearance.bgOverride] ? appearance.bgOverride : "";
     const kinds = [["", "Theme's own"]].concat(Object.entries(Themes.BG_ANIMS).map(([k, a]) => [k, a.name]));
-    const sig = JSON.stringify([t.id, cur, appearance.bgAnimations]);
+    const sig = JSON.stringify([t.id, cur, appearance.bgAnimations, appearance.bgTune || null, appearance.accent]);
     grid.classList.toggle("is-off", appearance.bgAnimations === false);
     if (grid.__sig === sig) return;
     grid.__sig = sig;
     grid.innerHTML = kinds.map(([k, name]) => `<button type="button" class="bg-anim-card${cur === k ? " active" : ""}" data-bg="${k}" role="radio" aria-checked="${cur === k}"><div class="theme-layer" aria-hidden="true"></div><span>${escapeHtml(name)}</span></button>`).join("");
+    // Each tile shows the animation as it would look: in its own colours and strength if
+    // they were set, otherwise in the theme's colours (never the cover's).
     grid.querySelectorAll(".bg-anim-card").forEach((card) => {
         const k = card.dataset.bg;
         const look = k ? { ...t, bgAnim: k, bgIntensity: Math.max(80, Number(t.bgIntensity) || 0) } : t;
-        Themes.paintLayer(card.querySelector(".theme-layer"), look, { static: true, still: 9 });
+        const tune = k ? bgTuneOf(k) : t.bgAnim ? bgTuneOf(t.bgAnim) : null;
+        Themes.paintLayer(card.querySelector(".theme-layer"), look, { static: true, still: 9, tune: tune ? { ...tune, intensity: Math.max(70, tune.intensity != null ? tune.intensity : 0) } : null, picked: !!k });
     });
+}
+// Whether the background follows the music (it reads the visualizer's analyser).
+function bgReacts() {
+    const k = bgTuneKind();
+    if (!k || !Themes || !Themes.animLook || appearance.bgAnimations === false || (Themes.perfOff && Themes.perfOff(appearance, "bg"))) return false;
+    return !!Themes.animLook(currentTheme(), k).react;
 }
 if ($("bg-anim-grid")) $("bg-anim-grid").addEventListener("click", (e) => { const c = e.target.closest(".bg-anim-card"); if (c) setAppearance("bgOverride", c.dataset.bg || null); });
 if ($("bg-anim-toggle")) $("bg-anim-toggle").addEventListener("change", (e) => setAppearance("bgAnimations", e.target.checked));
+if ($("bg-pause-popups")) $("bg-pause-popups").addEventListener("change", (e) => { appearance.bgPausePopups = e.target.checked; if (Themes) { Themes.saveSettings(appearance); Themes.resumeDrift(); } });
+// ── The animation's own settings: colours, speed, strength, the music, always moving. They
+// belong to the animation (appearance.bgTune[kind]) whichever theme is in use, and the
+// background reads them every frame, so a change shows straight away.
+function bgTuneKind() {
+    if (!Themes || !Themes.BG_ANIMS) return null;
+    const over = appearance.bgOverride && Themes.BG_ANIMS[appearance.bgOverride] ? appearance.bgOverride : null;
+    const k = over || currentTheme().bgAnim;
+    return k && k !== "none" && Themes.BG_ANIMS[k] ? k : null;
+}
+function bgTuneOf(kind) { const all = appearance.bgTune && typeof appearance.bgTune === "object" ? appearance.bgTune : null; return (all && kind && all[kind]) || null; }
+function setBgTune(kind, patch, save = true) {
+    if (!kind) return;
+    const all = appearance.bgTune && typeof appearance.bgTune === "object" ? { ...appearance.bgTune } : {};
+    const next = patch === null ? {} : { ...(all[kind] || {}), ...patch };
+    for (const k in next) if (next[k] == null) delete next[k];
+    if (Object.keys(next).length) all[kind] = next; else delete all[kind];
+    appearance.bgTune = Object.keys(all).length ? all : null;
+    if (Themes) { Themes.paintLayers(); Themes.resumeDrift(); if (save) Themes.saveSettings(appearance); }
+    renderBgTune();
+    const grid = $("bg-anim-grid"); if (grid && save) { grid.__sig = null; renderBgAnimGrid(); }
+}
+function bgTuneSeedColors() {
+    const t = currentTheme(), a = /^#[0-9a-f]{6}$/i.test(appearance.accent || "") ? appearance.accent : (t.accent || "#8b5cf6");
+    const b = t.accent2 && t.accent2 !== a ? t.accent2 : (t.mode === "light" ? "#1b1d26" : "#ffffff");
+    return [a.toLowerCase(), b.toLowerCase()];
+}
+function renderBgTune() {
+    const group = $("bg-tune-group"); if (!group || !Themes || !Themes.animLook) return;
+    const kind = bgTuneKind(), perfOff = Themes.perfOff && Themes.perfOff(appearance, "bg");
+    group.hidden = !kind || appearance.bgAnimations === false || perfOff;
+    const pause = $("bg-pause-popups"); if (pause) pause.checked = !!appearance.bgPausePopups;
+    if (group.hidden) return;
+    const look = Themes.animLook(currentTheme(), kind), tune = bgTuneOf(kind);
+    setText($("bg-tune-title"), `${Themes.BG_ANIMS[kind].name} settings`);
+    const own = !(appearance.bgOverride && Themes.BG_ANIMS[appearance.bgOverride]);
+    setText($("bg-tune-hint"), own ? `Your theme uses ${Themes.BG_ANIMS[kind].name}. These settings stay with this animation, whichever theme you use.` : "These settings stay with this animation, whichever theme you use.");
+    const reset = $("bg-tune-reset"); if (reset) reset.disabled = !tune;
+    segSet("bg-tune-source", look.source);
+    const box = $("bg-tune-colors");
+    if (box) {
+        box.hidden = look.source !== "custom";
+        const cols = look.colors.length ? look.colors : bgTuneSeedColors();
+        const sig = kind + "|" + cols.length;
+        if (box.__sig !== sig) {
+            box.__sig = sig;
+            box.innerHTML = cols.map((c, i) => `<span class="bg-tune-swatch"><input type="color" value="${escapeHtml(c)}" data-i="${i}" aria-label="Colour ${i + 1}"><button type="button" class="bg-tune-del" data-del="${i}" aria-label="Remove colour ${i + 1}"${cols.length < 2 ? " disabled" : ""}>${ICONS.close}</button></span>`).join("")
+                + (cols.length < 4 ? `<button type="button" class="bg-tune-add" aria-label="Add a colour">${ICONS.plus}</button>` : "");
+        } else box.querySelectorAll('input[type="color"]').forEach((inp, i) => { if (cols[i] && inp.value !== cols[i]) inp.value = cols[i]; });
+    }
+    const sp = $("bg-tune-speed"), it = $("bg-tune-intensity");
+    const spV = Math.round(look.speed * 100), itV = Math.round(look.intensity * 100);
+    if (sp) { if (document.activeElement !== sp) sp.value = spV; updateSliderFill(sp); }
+    if (it) { if (document.activeElement !== it) it.value = itV; updateSliderFill(it); }
+    setText($("bg-tune-speed-val"), (spV / 100).toFixed(2).replace(/0$/, "").replace(/\.0$/, "") + "×");
+    setText($("bg-tune-intensity-val"), itV + "%");
+    const react = $("bg-tune-react"); if (react) react.checked = look.react;
+    const always = $("bg-tune-always"); if (always) always.checked = look.always;
+}
+if ($("bg-tune-source")) $("bg-tune-source").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-value]"), kind = bgTuneKind(); if (!b || !kind) return;
+    const patch = { source: b.dataset.value };
+    if (b.dataset.value === "custom" && !(bgTuneOf(kind) || {}).colors) patch.colors = bgTuneSeedColors();
+    setBgTune(kind, patch);
+});
+if ($("bg-tune-colors")) {
+    const box = $("bg-tune-colors");
+    const colorsNow = () => { const k = bgTuneKind(), c = (bgTuneOf(k) || {}).colors; return Array.isArray(c) && c.length ? c.slice() : bgTuneSeedColors(); };
+    box.addEventListener("input", (e) => {
+        const inp = e.target.closest('input[type="color"]'); if (!inp) return;
+        const c = colorsNow(); c[Number(inp.dataset.i)] = inp.value.toLowerCase();
+        setBgTune(bgTuneKind(), { colors: c }, false);
+    });
+    box.addEventListener("change", (e) => { if (e.target.closest('input[type="color"]') && Themes) { Themes.saveSettings(appearance); const g = $("bg-anim-grid"); if (g) { g.__sig = null; renderBgAnimGrid(); } } });
+    box.addEventListener("click", (e) => {
+        const del = e.target.closest(".bg-tune-del"), add = e.target.closest(".bg-tune-add");
+        if (del) { const c = colorsNow(); if (c.length > 1) { c.splice(Number(del.dataset.del), 1); setBgTune(bgTuneKind(), { colors: c }); } }
+        else if (add) {
+            const c = colorsNow(); if (c.length >= 4) return;
+            const t = currentTheme(), pool = [t.accent, t.accent2, ...(t.colors || []), "#ffffff", "#60a5fa", "#f472b6", "#facc15"].filter((x) => /^#[0-9a-f]{6}$/i.test(x || "") && !c.includes(x.toLowerCase()));
+            c.push((pool[0] || "#ffffff").toLowerCase()); setBgTune(bgTuneKind(), { colors: c });
+        }
+    });
+}
+for (const [id, key] of [["bg-tune-speed", "speed"], ["bg-tune-intensity", "intensity"]]) {
+    const sl = $(id); if (!sl) continue;
+    sl.addEventListener("input", () => setBgTune(bgTuneKind(), { [key]: Number(sl.value) }, false));
+    sl.addEventListener("change", () => { if (Themes) Themes.saveSettings(appearance); const g = $("bg-anim-grid"); if (g) { g.__sig = null; renderBgAnimGrid(); } });
+}
+for (const [id, key] of [["bg-tune-react", "react"], ["bg-tune-always", "always"]]) {
+    const el = $(id); if (!el) continue;
+    el.addEventListener("change", () => {
+        setBgTune(bgTuneKind(), { [key]: el.checked });
+        if (key === "react" && el.checked && isPlaybackIntentActive) ensureAudioGraph();
+    });
+}
+if ($("bg-tune-reset")) $("bg-tune-reset").addEventListener("click", () => setBgTune(bgTuneKind(), null));
+// ── PERFORMANCE MODE (Settings → Performance, or the bolt on Home) ── turns the heavy parts
+// off for real: the moving background and its drifting dots stop drawing, the visualizer
+// stops reading the audio, covers aren't read for colours, glass blur and animations go,
+// and Home skips its shelves, song of the day and chart. What's ticked in "Keep these on"
+// carries on. Playback, sound settings, stats and sync are never touched.
+const PERF_FEATURES = [
+    ["bg", "Moving background", "The animated backdrop and drifting dots"],
+    ["viz", "Visualizer", "The bars or wave that follow the music"],
+    ["art", "Colours from covers", "Tints taken from the album art"],
+    ["motion", "Animations", "Page, button and rating animations"],
+    ["blur", "Glass blur", "See-through panels and menus"],
+    ["home", "Home extras", "Shelves, song of the day and the week chart"]
+];
+function perfOff(key) { return !!appearance.perf && !(Array.isArray(appearance.perfKeep) && appearance.perfKeep.includes(key)); }
+function renderPerfUi() {
+    const on = !!appearance.perf, keep = Array.isArray(appearance.perfKeep) ? appearance.perfKeep : [];
+    const tg = $("perf-toggle"); if (tg) tg.checked = on;
+    const btn = $("perf-quick-btn"); if (btn) { btn.classList.toggle("active", on); btn.setAttribute("aria-pressed", String(on)); btn.title = on ? "Performance mode is on" : "Performance mode: just the music"; }
+    const box = $("perf-keep");
+    if (box) {
+        const html = PERF_FEATURES.map(([k, label, hint], i) => `<div class="settings-toggle-row${i ? "" : " settings-toggle-row-first"}"><label for="perf-keep-${k}"><span class="perf-name">${escapeHtml(label)}</span><small>${escapeHtml(hint)}</small></label><input type="checkbox" id="perf-keep-${k}" class="settings-switch" data-keep="${k}"${keep.includes(k) ? " checked" : ""}></div>`).join("");
+        if (box.__html !== html) { box.innerHTML = html; box.__html = html; }
+    }
+    const group = $("perf-keep-group"); if (group) group.classList.toggle("is-idle", !on);
+    const off = PERF_FEATURES.filter(([k]) => !keep.includes(k)).length;
+    setText($("perf-note"), on ? (off ? `${off} of ${PERF_FEATURES.length} turned off. Playback, sound, stats and sync carry on as normal.` : "Everything is kept, so Performance mode changes nothing right now.") : "Choose now; it takes effect when Performance mode is on.");
+}
+function setPerf(on, quiet) {
+    appearance.perf = !!on;
+    applyAppearance(); renderAppearanceUi(); renderPerfUi(); renderSongOfDay(); scheduleShelves();
+    if (!on && (vizEnabled() || bgReacts()) && isPlaybackIntentActive) ensureAudioGraph();
+    if (!quiet) showToast(on ? "Performance mode on" : "Performance mode off");
+}
+if ($("perf-toggle")) $("perf-toggle").addEventListener("change", (e) => setPerf(e.target.checked, true));
+if ($("perf-keep")) $("perf-keep").addEventListener("change", (e) => {
+    const k = e.target.dataset && e.target.dataset.keep; if (!k) return;
+    const keep = new Set(Array.isArray(appearance.perfKeep) ? appearance.perfKeep : []);
+    if (e.target.checked) keep.add(k); else keep.delete(k);
+    appearance.perfKeep = keep.size ? [...keep] : null;
+    if (appearance.perf) setPerf(true, true); else { if (Themes) Themes.saveSettings(appearance); renderPerfUi(); }
+});
+if ($("perf-quick-btn")) $("perf-quick-btn").addEventListener("click", () => setPerf(!appearance.perf));
+renderPerfUi();
 // Reset appearance (look only): theme, accent, layout, fonts, background and motion. Home,
 // star and quiet mode settings stay as they are.
-const LOOK_KEYS = ["theme", "accent", "artColors", "visualizer", "vizExtreme", "compact", "cardSize", "reduceMotion", "animations", "headingFont", "bodyFont", "bgAnimations", "bgOverride"];
+const LOOK_KEYS = ["theme", "accent", "artColors", "visualizer", "vizExtreme", "compact", "cardSize", "reduceMotion", "animations", "headingFont", "bodyFont", "titleFont", "metaFont", "labelFont", "textSize", "bgAnimations", "bgOverride", "bgTune", "bgPausePopups"];
 if ($("appearance-reset-btn")) $("appearance-reset-btn").addEventListener("click", async () => {
     if (!await showPrompt({ title: "Reset appearance?", message: "Go back to the Prism theme, the Studio layout, Poppins and the default background and motion. Your own themes and layouts are kept.", confirmText: "Reset" })) return;
     const d = Themes ? Themes.DEFAULT_SETTINGS : {};
@@ -8785,7 +9263,15 @@ function openThemeEditor(baseId, opts = {}) {
     $("te-base").value = base.id;
     $("te-name").value = t.name;
     // Fonts: the bundled ones (older themes may still name a retired font, which stays listed for them).
-    const fontOpts = (cur) => Object.entries(Themes.FONTS).filter(([k, f]) => !f.legacy || k === cur).map(([k, f]) => `<option value="${k}" style="font-family:${escapeHtml(f.stack)}">${escapeHtml(f.name)}</option>`).join("");
+    // Grouped like Settings → Fonts & text (Clean, Rounded, Display, Serif, Condensed, Mono).
+    const fontOpts = (cur) => {
+        const list = Object.entries(Themes.FONTS).filter(([k, f]) => !f.legacy || k === cur);
+        const opt = ([k, f]) => `<option value="${k}" style="font-family:${escapeHtml(f.stack)}">${escapeHtml(f.name)}</option>`;
+        const cats = Themes.FONT_CATS || [];
+        if (!cats.length) return list.map(opt).join("");
+        return cats.map(([cat, name]) => { const g = list.filter(([, f]) => (f.cat || "sans") === cat); return g.length ? `<optgroup label="${escapeHtml(name)}">${g.map(opt).join("")}</optgroup>` : ""; }).join("")
+            + list.filter(([, f]) => !cats.some(([c]) => c === (f.cat || "sans"))).map(opt).join("");
+    };
     $("te-font").innerHTML = fontOpts(t.font);
     $("te-head-font").innerHTML = '<option value="">Same as body</option>' + fontOpts(t.headFont);
     for (const id of ["te-stage", "te-img-stage"]) { const st = $(id); if (st) st.style.aspectRatio = `${Math.max(0.6, innerWidth / Math.max(1, innerHeight)).toFixed(3)}`; }
@@ -9576,7 +10062,7 @@ let viewTintToken = 0, trackTintToken = 0;
 function applyViewTint() {
     if (!mainContent || !Themes) return;
     const token = ++viewTintToken;
-    const url = appearance.artColors && playlistView && playlistView.style.display !== "none" ? viewCoverUrl() : null;
+    const url = appearance.artColors && !perfOff("art") && playlistView && playlistView.style.display !== "none" ? viewCoverUrl() : null;
     if (!url) { mainContent.style.removeProperty("--view-tint"); return; }
     getArtColor(url).then((rgb) => {
         if (token !== viewTintToken) return;
@@ -9590,7 +10076,7 @@ function applyTrackTint() {
     if (!Themes) return;
     Themes.setArtUrl(currentTrack && currentTrack.art && currentTrack.art !== DEFAULT_ART ? currentTrack.art : null);
     const token = ++trackTintToken;
-    const url = appearance.artColors && currentTrack ? currentTrack.art : null;
+    const url = appearance.artColors && !perfOff("art") && currentTrack ? currentTrack.art : null;
     const clear = () => { nowPlayingScreen?.style.removeProperty("--np-tint"); mobileMiniPlayer?.style.removeProperty("--mini-tint"); };
     if (!url || url === DEFAULT_ART) { clear(); return; }
     getArtColor(url).then((rgb) => {
@@ -9608,7 +10094,7 @@ function applyTrackTint() {
 // player bar, and under the cover in the full-screen player. It only draws while
 // music plays and the canvas is on screen.
 let vizFrame = null, vizColors = null, vizData = null;
-function vizEnabled() { return !!appearance.visualizer && appearance.visualizer !== "off"; }
+function vizEnabled() { return !!appearance.visualizer && appearance.visualizer !== "off" && !perfOff("viz"); }
 function vizTargets() {
     if (document.visibilityState !== "visible" || isQuietOpen()) return [];
     const el = isMobile() ? (isNowPlayingOpen() ? $("np-visualizer") : null) : $("bar-visualizer");
@@ -9622,14 +10108,16 @@ function clearVisualizers() {
 // and what's steady stays steady), a little snappier, and taller on the full-screen player.
 function applyVizTuning() {
     if (!analyser) return;
-    analyser.smoothingTimeConstant = appearance.vizExtreme ? 0.68 : 0.8;
+    // The visualizer smooths over time itself (quick to rise, slower to fall), so the
+    // analyser only takes the edge off.
+    analyser.smoothingTimeConstant = appearance.vizExtreme ? 0.35 : 0.5;
 }
 function kickVisualizer() {
     if (vizFrame) return;
     if (!vizEnabled() || !analyser || !isAudiblyPlaying() || !vizTargets().length) { clearVisualizers(); return; }
     vizFrame = requestAnimationFrame(drawVisualizer);
 }
-function drawVisualizer() {
+function drawVisualizer(now) {
     vizFrame = null;
     const targets = vizTargets();
     if (!vizEnabled() || !analyser || !isAudiblyPlaying() || !targets.length) { clearVisualizers(); return; }
@@ -9639,40 +10127,87 @@ function drawVisualizer() {
         const cs = getComputedStyle(document.documentElement);
         vizColors = [cs.getPropertyValue("--accent").trim() || "#1DB954", cs.getPropertyValue("--accent-2").trim() || "#1DB954"];
     }
-    for (const c of targets) drawVizCanvas(c);
+    const t = typeof now === "number" ? now : performance.now();
+    for (const c of targets) drawVizCanvas(c, t);
     vizFrame = requestAnimationFrame(drawVisualizer);
 }
-// Log-spaced bands so bass, mids and highs each get a fair share of the width.
-// avg (extreme only): each band's recent level, kept per canvas.
-function vizBands(count, avg) {
-    const bins = vizData.length, lo = 1, hi = Math.floor(bins * 0.72), out = new Array(count);
+// Canvas sizes come from a ResizeObserver, so drawing never has to ask the page for its
+// layout in the middle of a frame (that forced a layout every frame and made it stutter).
+const vizSizeObs = "ResizeObserver" in window ? new ResizeObserver((entries) => {
+    for (const e of entries) { const b = e.contentRect; e.target.__vw = b.width; e.target.__vh = b.height; e.target.__grad = null; }
+}) : null;
+function vizSize(canvas) {
+    if (!canvas.__vobs) { canvas.__vobs = true; canvas.__vw = canvas.clientWidth; canvas.__vh = canvas.clientHeight; if (vizSizeObs) vizSizeObs.observe(canvas); }
+    if (!vizSizeObs) { canvas.__vw = canvas.clientWidth; canvas.__vh = canvas.clientHeight; }
+    return [canvas.__vw || 0, canvas.__vh || 0];
+}
+// Bands spaced by pitch from 40 Hz to 16 kHz, so bass, mids and highs each get a fair share
+// of the width. A narrow band (the bass is only a few analyser bins wide) reads between two
+// bins instead of repeating one, which is what made the left side move in steps. Highs are
+// lifted a little, since music has less energy up there.
+const VIZ_LO = 40, VIZ_HI = 16000;
+function vizBandMap(count) {
+    const key = count + ":" + vizData.length + ":" + (audioCtx ? audioCtx.sampleRate : 44100);
+    if (vizBandMap.key === key) return vizBandMap.map;
+    const rate = audioCtx ? audioCtx.sampleRate : 44100, perBin = rate / 2 / vizData.length, hi = Math.min(VIZ_HI, rate / 2 * 0.92);
+    const map = [];
     for (let i = 0; i < count; i++) {
-        const a = Math.floor(lo * Math.pow(hi / lo, i / count)), b = Math.max(a + 1, Math.floor(lo * Math.pow(hi / lo, (i + 1) / count)));
-        let v = 0;
-        for (let j = a; j < b && j < bins; j++) if (vizData[j] > v) v = vizData[j];
-        const n = Math.pow(v / 255, 1.4);
-        if (avg) { avg[i] += (n - avg[i]) * 0.06; out[i] = clamp(n * 1.15 + (n - avg[i]) * 1.5, 0, 1); }
-        else out[i] = n;
+        const fa = VIZ_LO * Math.pow(hi / VIZ_LO, i / count), fb = VIZ_LO * Math.pow(hi / VIZ_LO, (i + 1) / count);
+        map.push([fa / perBin, fb / perBin, 1 + 0.45 * Math.pow(i / Math.max(1, count - 1), 1.3)]);
+    }
+    vizBandMap.key = key; vizBandMap.map = map;
+    return map;
+}
+function vizBinAt(x) {
+    const i = Math.floor(x), f = x - i, a = vizData[i] || 0, b = vizData[i + 1] || 0;
+    return a + (b - a) * f;
+}
+// levels: each band's smoothed height, kept per canvas; avg (extreme only): where each band
+// has been sitting lately. dt: milliseconds since the last frame.
+function vizBands(count, levels, avg, dt, extreme) {
+    const map = vizBandMap(count), out = new Array(count);
+    const up = 1 - Math.exp(-dt / (extreme ? 28 : 40)), down = 1 - Math.exp(-dt / (extreme ? 120 : 190));
+    for (let i = 0; i < count; i++) {
+        const [a, b, tilt] = map[i];
+        let v;
+        if (b - a < 1.5) v = vizBinAt((a + b) / 2);
+        else {
+            let mx = 0, sum = 0, n = 0;
+            for (let j = Math.floor(a); j < Math.ceil(b) && j < vizData.length; j++) { const d = vizData[j]; if (d > mx) mx = d; sum += d; n++; }
+            v = mx * 0.65 + (n ? sum / n : 0) * 0.35;
+        }
+        let target = Math.min(1, Math.pow(v / 255, 1.35) * tilt);
+        if (avg) { avg[i] += (target - avg[i]) * Math.min(1, dt / 260); target = clamp(target * 1.15 + (target - avg[i]) * 1.5, 0, 1); }
+        const cur = levels[i];
+        levels[i] = cur + (target - cur) * (target > cur ? up : down);
+        out[i] = levels[i];
     }
     return out;
 }
-function drawVizCanvas(canvas) {
-    const dpr = Math.min(2, window.devicePixelRatio || 1), w = canvas.clientWidth, h = canvas.clientHeight;
+function drawVizCanvas(canvas, now) {
+    const [w, h] = vizSize(canvas);
     if (!w || !h) return;
-    const cw = Math.round(w * dpr), ch = Math.round(h * dpr);
-    if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
-    const ctx = canvas.getContext("2d");
+    const dpr = Math.min(2, window.devicePixelRatio || 1), cw = Math.round(w * dpr), ch = Math.round(h * dpr);
+    if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; canvas.__grad = null; }
+    const ctx = canvas.__ctx || (canvas.__ctx = canvas.getContext("2d"));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    const bar = canvas.id === "bar-visualizer", extreme = !!appearance.vizExtreme;
-    const count = bar ? clamp(Math.floor(w / 9), 24, 140) : clamp(Math.floor(w / 7), 24, 72);
+    const bar = canvas.id === "bar-visualizer", extreme = !!appearance.vizExtreme, style = appearance.visualizer;
+    const count = style === "bars" ? (bar ? clamp(Math.floor(w / 9), 24, 140) : clamp(Math.floor(w / 7), 24, 72)) : (bar ? clamp(Math.floor(w / 14), 24, 96) : clamp(Math.floor(w / 9), 24, 56));
+    if (!canvas.__lv || canvas.__lv.length !== count) { canvas.__lv = new Float32Array(count); canvas.__avg = null; }
     let avg = null;
     if (extreme) { avg = canvas.__avg; if (!avg || avg.length !== count) avg = canvas.__avg = new Float32Array(count).fill(0.2); }
-    const values = vizBands(count, avg);
-    const grad = ctx.createLinearGradient(0, 0, w, 0);
-    grad.addColorStop(0, vizColors[0]); grad.addColorStop(1, vizColors[1]);
-    ctx.fillStyle = grad;
-    if (appearance.visualizer === "wave") drawVizWave(ctx, values, w, h, !bar, extreme);
+    const dt = clamp(now - (canvas.__t || now - 16), 1, 100); canvas.__t = now;
+    const values = vizBands(count, canvas.__lv, avg, dt, extreme);
+    const gk = vizColors[0] + vizColors[1] + w;
+    if (canvas.__gk !== gk || !canvas.__grad) {
+        const grad = ctx.createLinearGradient(0, 0, w, 0);
+        grad.addColorStop(0, vizColors[0]); grad.addColorStop(1, vizColors[1]);
+        canvas.__grad = grad; canvas.__gk = gk;
+    }
+    ctx.fillStyle = canvas.__grad; ctx.strokeStyle = canvas.__grad;
+    if (style === "wave") drawVizWave(ctx, values, w, h, !bar, extreme);
+    else if (style === "line") drawVizLine(ctx, values, w, h, !bar, extreme);
     else drawVizBars(ctx, values, w, h, !bar, extreme);
 }
 function drawVizBars(ctx, values, w, h, centred, extreme) {
@@ -9687,26 +10222,44 @@ function drawVizBars(ctx, values, w, h, centred, extreme) {
     }
     ctx.fill();
 }
+// A smooth path through the points (Catmull-Rom as cubic curves), no corners at any size.
+function vizCurve(ctx, pts) {
+    for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+        ctx.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]);
+    }
+}
 function drawVizWave(ctx, values, w, h, centred, extreme) {
     const n = values.length, step = w / (n - 1), mid = h / 2, reach = extreme ? 0.95 : 0.72;
     const pts = values.map((v, i) => [i * step, centred ? mid - v * mid * 0.95 : h - v * h * reach]);
-    const curve = (list) => {
-        for (let i = 1; i < list.length - 1; i++) {
-            const xc = (list[i][0] + list[i + 1][0]) / 2, yc = (list[i][1] + list[i + 1][1]) / 2;
-            ctx.quadraticCurveTo(list[i][0], list[i][1], xc, yc);
-        }
-        const last = list[list.length - 1]; ctx.lineTo(last[0], last[1]);
-    };
     ctx.beginPath();
     ctx.moveTo(pts[0][0], pts[0][1]);
-    curve(pts);
+    vizCurve(ctx, pts);
     if (centred) {
         const bottom = pts.map(([x, y]) => [x, h - y]).reverse();
         ctx.lineTo(bottom[0][0], bottom[0][1]);
-        curve(bottom);
+        vizCurve(ctx, bottom);
     } else { ctx.lineTo(w, h); ctx.lineTo(0, h); }
     ctx.closePath();
     ctx.globalAlpha = 0.9; ctx.fill(); ctx.globalAlpha = 1;
+}
+// "Line": one thin glowing line riding the music, with a faint fill under it.
+function drawVizLine(ctx, values, w, h, centred, extreme) {
+    const n = values.length, step = w / (n - 1), reach = centred ? 0.46 : (extreme ? 0.9 : 0.66), base = centred ? h / 2 : h - 2;
+    const pts = values.map((v, i) => [i * step, base - v * h * reach]);
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); vizCurve(ctx, pts);
+    ctx.lineTo(w, centred ? base : h); ctx.lineTo(0, centred ? base : h); ctx.closePath();
+    ctx.globalAlpha = centred ? 0.16 : 0.12; ctx.fill();
+    if (centred) {
+        const low = pts.map(([x, y]) => [x, 2 * base - y]);
+        ctx.beginPath(); ctx.moveTo(low[0][0], low[0][1]); vizCurve(ctx, low); ctx.lineTo(w, base); ctx.lineTo(0, base); ctx.closePath();
+        ctx.globalAlpha = 0.08; ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = extreme ? 3 : 2.2; ctx.lineJoin = "round"; ctx.lineCap = "round";
+    ctx.shadowColor = vizColors[0]; ctx.shadowBlur = extreme ? 14 : 9;
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); vizCurve(ctx, pts); ctx.stroke();
+    ctx.shadowBlur = 0;
 }
 
 // ══════════════════════════════════════════════
@@ -10151,8 +10704,11 @@ document.addEventListener("keydown", (e) => {
         const now = performance.now(); if (now - last < 12) return level; last = now;
         if (!buf || buf.length !== analyser.frequencyBinCount) buf = new Uint8Array(analyser.frequencyBinCount);
         analyser.getByteFrequencyData(buf);
-        let sum = 0; for (let i = 1; i < 7; i++) sum += buf[i];
-        const v = Math.max(0, (sum / 6 / 255 - 0.35) / 0.6);
+        // The bass: about 40 to 160 Hz, whatever the analyser's resolution.
+        const perBin = (audioCtx ? audioCtx.sampleRate : 44100) / 2 / buf.length;
+        const a = Math.max(1, Math.round(40 / perBin)), b = Math.max(a + 1, Math.round(160 / perBin));
+        let sum = 0; for (let i = a; i <= b; i++) sum += buf[i];
+        const v = Math.max(0, (sum / (b - a + 1) / 255 - 0.35) / 0.6);
         level = v > level ? level + (v - level) * 0.6 : level * 0.9 + v * 0.1;
         return level;
     };

@@ -25,7 +25,13 @@
         // system's own title bar instead of Prism's (Linux tiling window managers).
         headingFont: null, bodyFont: null, bgAnimations: true, nativeFrame: false,
         // Settings -> Appearance -> Background: one animation for every theme (null = each theme's own).
-        bgOverride: null
+        bgOverride: null,
+        // v1.6: a font for each part of the app, a text size that wins over the theme's, the moving
+        // background's own colours / speed per animation (bgTune), and Performance mode.
+        titleFont: null, metaFont: null, labelFont: null, textSize: null,
+        bgTune: null, bgPausePopups: false, perf: false, perfKeep: null,
+        // Space around a floating player / phone bar (null = the default).
+        dockLift: null, dockGap: null, dockStack: null
     };
 
     // style: classic = solid app + tinted main panel (the original look);
@@ -65,26 +71,52 @@
     ];
 
     // Bundled with the app (fonts/, all SIL OFL, latin subset; anything outside it falls back to
-    // the system font). "default" is Poppins. The legacy keys are the system-font choices older
+    // the system font). "default" is Poppins. cat groups them in the font pickers (sans, rounded,
+    // display, serif, condensed, mono). w: the only weights a family has (the rest show at the
+    // nearest one, never a smeared fake bold). The legacy keys are the system-font choices older
     // themes may still name: they keep working but aren't offered any more.
     const SYS = "'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', sans-serif";
+    const SERIF = "Georgia, 'Noto Serif', 'Times New Roman', serif";
+    const MONO = "ui-monospace, 'Cascadia Code', Consolas, 'Roboto Mono', monospace";
     const FONTS = {
-        default: { name: "Poppins", stack: `'Poppins', ${SYS}` },
-        inter: { name: "Inter", stack: `'Inter', ${SYS}` },
-        jakarta: { name: "Plus Jakarta Sans", stack: `'Plus Jakarta Sans', ${SYS}` },
-        manrope: { name: "Manrope", stack: `'Manrope', ${SYS}` },
-        outfit: { name: "Outfit", stack: `'Outfit', ${SYS}` },
-        dmsans: { name: "DM Sans", stack: `'DM Sans', ${SYS}` },
-        grotesk: { name: "Space Grotesk", stack: `'Space Grotesk', ${SYS}` },
-        sora: { name: "Sora", stack: `'Sora', ${SYS}` },
-        mono: { name: "JetBrains Mono", stack: "'JetBrains Mono', 'Cascadia Code', Consolas, 'Roboto Mono', monospace" },
-        system: { name: "System", stack: SYS },
+        default: { name: "Poppins", cat: "sans", stack: `'Poppins', ${SYS}` },
+        inter: { name: "Inter", cat: "sans", stack: `'Inter', ${SYS}` },
+        jakarta: { name: "Plus Jakarta Sans", cat: "sans", stack: `'Plus Jakarta Sans', ${SYS}` },
+        manrope: { name: "Manrope", cat: "sans", stack: `'Manrope', ${SYS}` },
+        dmsans: { name: "DM Sans", cat: "sans", stack: `'DM Sans', ${SYS}` },
+        outfit: { name: "Outfit", cat: "sans", stack: `'Outfit', ${SYS}` },
+        sora: { name: "Sora", cat: "sans", stack: `'Sora', ${SYS}` },
+        lexend: { name: "Lexend", cat: "sans", stack: `'Lexend', ${SYS}` },
+        nunito: { name: "Nunito", cat: "rounded", stack: `'Nunito', ${SYS}` },
+        quicksand: { name: "Quicksand", cat: "rounded", stack: `'Quicksand', ${SYS}` },
+        rubik: { name: "Rubik", cat: "rounded", stack: `'Rubik', ${SYS}` },
+        grotesk: { name: "Space Grotesk", cat: "display", stack: `'Space Grotesk', ${SYS}` },
+        bricolage: { name: "Bricolage Grotesque", cat: "display", stack: `'Bricolage Grotesque', ${SYS}` },
+        syne: { name: "Syne", cat: "display", stack: `'Syne', ${SYS}` },
+        unbounded: { name: "Unbounded", cat: "display", stack: `'Unbounded', ${SYS}` },
+        fraunces: { name: "Fraunces", cat: "serif", stack: `'Fraunces', ${SERIF}` },
+        playfair: { name: "Playfair Display", cat: "serif", stack: `'Playfair Display', ${SERIF}` },
+        dmserif: { name: "DM Serif Display", cat: "serif", w: [400], stack: `'DM Serif Display', ${SERIF}` },
+        lora: { name: "Lora", cat: "serif", stack: `'Lora', ${SERIF}` },
+        baskerville: { name: "Libre Baskerville", cat: "serif", stack: `'Libre Baskerville', ${SERIF}` },
+        oswald: { name: "Oswald", cat: "condensed", stack: `'Oswald', 'Arial Narrow', ${SYS}` },
+        barlow: { name: "Barlow Condensed", cat: "condensed", stack: `'Barlow Condensed', 'Arial Narrow', ${SYS}` },
+        bebas: { name: "Bebas Neue", cat: "condensed", w: [400], caps: true, stack: `'Bebas Neue', 'Oswald', 'Arial Narrow', ${SYS}` },
+        mono: { name: "JetBrains Mono", cat: "mono", stack: `'JetBrains Mono', ${MONO}` },
+        spacemono: { name: "Space Mono", cat: "mono", w: [400, 700], stack: `'Space Mono', ${MONO}` },
+        plexmono: { name: "IBM Plex Mono", cat: "mono", stack: `'IBM Plex Mono', ${MONO}` },
+        system: { name: "System", cat: "sans", stack: SYS },
         modern: { name: "Modern", legacy: true, stack: "system-ui, 'Segoe UI Variable Text', Roboto, 'Helvetica Neue', sans-serif" },
-        serif: { name: "Serif", legacy: true, stack: "Georgia, 'Noto Serif', 'Times New Roman', serif" },
+        serif: { name: "Serif", legacy: true, stack: SERIF },
         condensed: { name: "Condensed", legacy: true, stack: "'Bahnschrift SemiCondensed', 'Roboto Condensed', sans-serif-condensed, 'Arial Narrow', sans-serif" },
         wide: { name: "Wide", legacy: true, stack: "Verdana, 'Trebuchet MS', 'DejaVu Sans', sans-serif" },
         playful: { name: "Playful", legacy: true, stack: "'Comic Sans MS', 'Coming Soon', 'Chalkboard SE', casual, cursive" }
     };
+    const FONT_CATS = [["sans", "Clean"], ["rounded", "Rounded"], ["display", "Display"], ["serif", "Serif"], ["condensed", "Condensed"], ["mono", "Mono"]];
+    // The parts of the app that each take their own font (Settings -> Appearance -> Fonts).
+    // null in the settings = follow: song titles and details follow the body font, labels
+    // (sort buttons, small caps headings, times) use JetBrains Mono unless set.
+    const FONT_ROLES = [["headingFont", "Headings"], ["titleFont", "Song titles"], ["metaFont", "Artists & details"], ["labelFont", "Labels & buttons"], ["bodyFont", "Everything else"]];
     const fontStack = (k) => (FONTS[k] || FONTS.default).stack;
     const STYLES = ["classic", "linear", "glow", "aurora", "plain"];
 
@@ -247,13 +279,23 @@
         v["--shadow-rgb"] = dark ? "0, 0, 0" : "40, 44, 70";
         v["--scrim"] = dark ? "rgba(0, 0, 0, 0.8)" : "rgba(24, 28, 42, 0.38)";
         // Typography (Theme editor → Typography; Settings → Appearance → Fonts wins over it).
-        const bodyKey = (settings && FONTS[settings.bodyFont] && settings.bodyFont) || t.font;
-        const headKey = (settings && FONTS[settings.headingFont] && settings.headingFont) || t.headFont || bodyKey;
+        const pick = (k) => (settings && FONTS[settings[k]] && settings[k]) || null;
+        const bodyKey = pick("bodyFont") || t.font;
+        const headKey = pick("headingFont") || t.headFont || bodyKey;
         v["--font"] = fontStack(bodyKey);
         v["--font-head"] = fontStack(headKey);
-        v["--head-weight"] = String(num(t.headWeight, 500, 900, 800));
+        v["--font-title"] = fontStack(pick("titleFont") || t.titleFont || bodyKey);
+        v["--font-meta"] = fontStack(pick("metaFont") || t.metaFont || bodyKey);
+        const labelKey = pick("labelFont") || t.labelFont || "mono";
+        v["--font-label"] = fontStack(labelKey);
+        // Mono labels are set small, wide and in capitals; other fonts read better a little
+        // bigger with less spacing.
+        v["--label-track"] = FONTS[labelKey] && FONTS[labelKey].cat === "mono" ? "0.12em" : "0.08em";
+        v["--label-size"] = FONTS[labelKey] && FONTS[labelKey].cat === "mono" ? "10.5px" : "11px";
+        v["--head-weight"] = String(FONTS[headKey] && FONTS[headKey].w ? Math.min(num(t.headWeight, 500, 900, 800), Math.max(...FONTS[headKey].w)) : num(t.headWeight, 500, 900, 800));
         v["--tracking"] = `${(num(t.tracking, -4, 6, 0) / 100).toFixed(2)}em`;
-        v["--text-scale"] = String(num(t.textScale, 85, 120, 100) / 100);
+        const size = settings && settings.textSize != null ? num(settings.textSize, 85, 125, 100) : num(t.textScale, 85, 120, 100);
+        v["--text-scale"] = String(size / 100);
         // Shape: corners (times the layout's own rounding), shadow strength.
         v["--theme-rk"] = String(num(t.roundness, 0, 200, 100) / 100);
         v["--shadow-k"] = String((num(t.shadow, 0, 100, 50) / 50).toFixed(2));
@@ -286,7 +328,19 @@
         v["--chrome-bg"] = style === "classic" ? (dark ? mix(bg, "#000000", 0.55) : mix(surf, "#000000", 0.07)) : appBg;
         v["--panel-bg"] = style === "classic" ? (dark ? S(0.03) : mix(surf, "#ffffff", 0.7)) : "";
         v["--panel-highlight"] = dark ? "inset 0 1px 0 rgba(255, 255, 255, 0.045)" : "inset 0 1px 0 rgba(255, 255, 255, 0.75)";
-        if (style === "classic") {
+        if (style === "classic" && pickedAnimShows(settings)) {
+            // A classic theme is solid, so a background animation picked in Settings would
+            // sit hidden behind it: the panels let it through instead.
+            const a = (c, x) => rgba(c, x);
+            v["--sidebar-bg"] = a(bg, dark ? 0.62 : 0.7); v["--queue-bg"] = a(v["--bg-2"], dark ? 0.62 : 0.7);
+            v["--player-bg"] = a(v["--surface-2"], dark ? 0.82 : 0.86);
+            v["--main-base"] = a(bg, dark ? 0.5 : 0.62); v["--main-tint"] = colors[0];
+            v["--mobile-main-bg"] = a(bg, dark ? 0.45 : 0.58); v["--nav-bg"] = a(bg, dark ? 0.86 : 0.9); v["--mini-bg"] = v["--line-1"];
+            v["--np-bg"] = bg; v["--np-tint-default"] = colors[0];
+            v["--panel-bg"] = a(dark ? S(0.03) : mix(surf, "#ffffff", 0.7), dark ? 0.55 : 0.66);
+            v["--chrome-bg"] = a(dark ? mix(bg, "#000000", 0.55) : mix(surf, "#000000", 0.07), 0.35);
+            v["--panel-blur"] = "none";
+        } else if (style === "classic") {
             v["--sidebar-bg"] = bg; v["--queue-bg"] = v["--bg-2"];
             v["--player-bg"] = `linear-gradient(to right, ${v["--surface-2"]}, ${v["--line-1"]}, ${v["--surface-2"]})`;
             v["--main-base"] = bg; v["--main-tint"] = colors[0];
@@ -305,7 +359,7 @@
             v["--mini-bg"] = glass ? rgba(S(0.07), panelAlpha(dark ? 0.84 : 0.88, op)) : v["--line-1"];
             v["--np-bg"] = appBg; v["--np-tint-default"] = "rgba(0, 0, 0, 0)";
             const gb = num(t.glassBlur, 0, 40, 20);
-            v["--panel-blur"] = glass && gb > 0 ? `blur(${gb}px) saturate(1.3)` : "none";
+            v["--panel-blur"] = glass && gb > 0 && !perfOff(settings, "blur") ? `blur(${gb}px) saturate(1.3)` : "none";
         }
 
         const override = settings && settings.accent;
@@ -598,7 +652,7 @@
         driftRaf = requestAnimationFrame(driftTick);
         // About 30 frames a second is plenty for something this slow, and nothing is drawn
         // while a pop-up covers the screen.
-        if (now - driftLast < 31 || root.dataset.overlay === "1" || root.dataset.motion === "reduce") return;
+        if (now - driftLast < 31 || (root.dataset.overlay === "1" && liveSettings().bgPausePopups) || root.dataset.motion === "reduce") return;
         driftLast = now;
         const sec = Date.now() / 1000;
         for (const [canvas, st] of drifting) {
@@ -630,18 +684,45 @@
         stars: { name: "Starfield", res: 1000 },
         artblur: { name: "Album art blur", res: 160 }
     };
+    // Performance mode (Settings → Performance) stops whatever it isn't told to keep.
+    function perfOff(s, key) { return !!(s && s.perf && !(Array.isArray(s.perfKeep) && s.perfKeep.includes(key))); }
+    function liveSettings() { return (current && current.settings) || DEFAULT_SETTINGS; }
+    function pickedAnimShows(s) {
+        const k = s && s.bgOverride;
+        return !!(k && k !== "none" && BG_ANIMS[k] && s.bgAnimations !== false && !perfOff(s, "bg"));
+    }
     function animKind(t, opts) {
         if (!t) return null;
-        const live = !(opts && (opts.static || opts.preview));
-        const over = live && current && current.settings && current.settings.bgOverride;
-        const k = over && BG_ANIMS[over] ? over : t.bgAnim;
+        const live = !(opts && (opts.static || opts.preview)), s = liveSettings();
+        const over = live && s.bgOverride && BG_ANIMS[s.bgOverride] ? s.bgOverride : null;
+        const k = over || t.bgAnim;
         if (!k || k === "none" || !BG_ANIMS[k]) return null;
-        if (opts && opts.static) return k;
-        const root = document.documentElement;
-        if (current && current.settings && current.settings.bgAnimations === false && !(opts && opts.preview)) return null;
-        // A classic theme on a flat layout covers the whole background: nothing would show.
-        if (t.style === "classic" && root.dataset.uiChrome !== "inset" && !(opts && opts.preview)) return null;
+        if (!live) return k;
+        if (s.bgAnimations === false || perfOff(s, "bg")) return null;
+        // A classic theme on a flat layout covers the whole background, so its own animation
+        // would never show; one picked in Settings makes the panels let it through (buildVars).
+        if (!over && t.style === "classic" && document.documentElement.dataset.uiChrome !== "inset") return null;
         return k;
+    }
+    // How an animation looks: colours, speed, strength, whether it follows the music and
+    // whether it keeps moving when it would otherwise pause. The theme sets them; Settings →
+    // Background can set them per animation for every theme. One picked in Settings starts
+    // from the theme's own colours, never the cover's, unless the cover is chosen there.
+    function animLook(t, kind, opts) {
+        const live = !(opts && (opts.static || opts.preview)), s = liveSettings();
+        const tune = opts && opts.tune !== undefined ? opts.tune : live && s.bgTune && typeof s.bgTune === "object" ? s.bgTune[kind] || null : null;
+        const picked = opts && opts.picked !== undefined ? !!opts.picked : live && s.bgOverride === kind && t.bgAnim !== kind;
+        const has = (key) => tune && tune[key] != null;
+        const src = has("source") && ["theme", "art", "both", "custom"].includes(tune.source) ? tune.source : picked ? "theme" : (t.bgSource || "theme");
+        const ownI = num(t.bgIntensity, 0, 100, 45);
+        return {
+            source: src,
+            colors: tune && Array.isArray(tune.colors) ? tune.colors.filter(isHex).slice(0, 4) : [],
+            speed: has("speed") ? num(tune.speed, 25, 300, 100) / 100 : picked ? 1 : num(t.bgSpeed, 0.25, 3, 1),
+            intensity: (has("intensity") ? num(tune.intensity, 0, 100, 45) : picked ? Math.max(45, ownI) : ownI) / 100,
+            react: has("react") ? !!tune.react : picked ? false : !!t.bgReact,
+            always: !!(tune && tune.always)
+        };
     }
     // Colours for the animation: the theme's own, the cover's, or both.
     const artPalettes = new Map(); // url -> [hex] (or a pending marker)
@@ -667,20 +748,28 @@
         }).catch(() => artPalettes.set(url, ["#555566"]));
         return null;
     }
-    function animColors(t) {
+    function animColors(t, look) {
         const dark = t.mode !== "light";
         const own = themeColors(t, dark).concat([t.accent, t.accent2].filter(isHex));
-        const src = t.bgSource || "theme";
+        const src = look ? look.source : (t.bgSource || "theme");
+        // Colours chosen by hand are used exactly as they are.
+        if (src === "custom" && look.colors.length) { const c = look.colors; return c.concat(c, c).slice(0, 6); }
         let list = own;
-        if (src !== "theme") {
+        if (src === "art" || src === "both") {
             const art = artPalette(artUrl);
             if (art) list = src === "art" ? art.concat(art) : art.slice(0, 2).concat(own);
         }
         // Brighter and stronger than the panels' colours, so the motion reads behind glass.
         return list.slice(0, 6).map((c) => { const [h, sat, l] = hexToHsl(c); return hslToHex(h, Math.max(0.35, sat), dark ? Math.min(0.62, Math.max(0.3, l + 0.08)) : Math.max(0.62, Math.min(0.85, l))); });
     }
-    function beat(t) {
-        if (!t.bgReact || typeof window.PrismBeat !== "function") return 0;
+    function canvasColors(canvas, t, look) {
+        const art = look.source === "art" || look.source === "both";
+        const key = look.source + "|" + look.colors.join(",") + "|" + (art ? (artUrl || "") + (Array.isArray(artPalettes.get(artUrl)) ? "+" : "-") : "");
+        if (canvas.__colT !== t || canvas.__colKey !== key) { canvas.__colT = t; canvas.__colKey = key; canvas.__cols = animColors(t, look); }
+        return canvas.__cols;
+    }
+    function beat(look) {
+        if (!look.react || typeof window.PrismBeat !== "function") return 0;
         try { return Math.max(0, Math.min(1, Number(window.PrismBeat()) || 0)); } catch { return 0; }
     }
     const animating = new Map(); // canvas -> { el, t }
@@ -691,52 +780,65 @@
             check(); b.addEventListener("levelchange", check); b.addEventListener("chargingchange", check);
         }).catch(() => {});
     }
-    function startAnim(canvas, el, t) {
-        animating.set(canvas, { el, t });
-        canvas.__sig = null;
+    function startAnim(canvas, el, t, opts) {
+        animating.set(canvas, { el, t, opts });
+        canvas.__sig = null; canvas.__drawn = false;
         if (!animRaf) animRaf = requestAnimationFrame(animTick);
     }
     function stopAnim(canvas) { if (canvas) animating.delete(canvas); }
     function resumeAnim() { if (!animRaf && animating.size) animRaf = requestAnimationFrame(animTick); }
-    function animPaused() {
+    // Paused (one still frame) while the window is hidden, and unless the animation is set to
+    // keep moving: behind a pop-up (only if Settings → Background asks for that), with motion
+    // reduced, on a low battery or in quiet mode.
+    function animPaused(always) {
         const root = document.documentElement;
-        return document.hidden || root.dataset.winHidden === "1" || root.dataset.overlay === "1" || root.dataset.motion === "reduce" || batteryLow
+        if (document.hidden || root.dataset.winHidden === "1") return true;
+        if (always) return false;
+        return (root.dataset.overlay === "1" && !!liveSettings().bgPausePopups) || root.dataset.motion === "reduce" || batteryLow
             || (root.dataset.quiet === "1" && root.dataset.qDrift !== "1");
     }
     function animTick(now) {
         animRaf = 0;
         if (!animating.size) return;
-        // Paused: wake again on visibilitychange / resumeAnim(), not every frame.
-        if (animPaused()) { for (const [c, a] of animating) if (!c.__drawn) drawAnimFrame(c, a.el, a.t, 12, true); return; }
-        animRaf = requestAnimationFrame(animTick);
-        const reacting = [...animating.values()].some((a) => a.t.bgReact);
-        if (now - animLast < (reacting ? 15 : 32)) return;
-        animLast = now;
+        const live = [];
+        let react = false;
         for (const [canvas, a] of animating) {
             if (!canvas.isConnected) { animating.delete(canvas); continue; }
+            const look = animLook(a.t, canvas.__kind, a.opts);
+            // Paused: one still frame, then nothing until resumeAnim() / visibilitychange.
+            if (animPaused(look.always)) { if (!canvas.__drawn) drawAnimFrame(canvas, a.el, a.t, 12, true, look); continue; }
+            live.push([canvas, a, look]);
+            if (look.react) react = true;
+        }
+        if (!live.length) return;
+        animRaf = requestAnimationFrame(animTick);
+        if (now - animLast < (react ? 15 : 32)) return;
+        animLast = now;
+        for (const [canvas, a, look] of live) {
             if (a.el.dataset.covered === "1") continue;
-            drawAnimFrame(canvas, a.el, a.t, performance.now() / 1000, false);
+            drawAnimFrame(canvas, a.el, a.t, now / 1000, false, look);
         }
     }
     document.addEventListener("visibilitychange", () => { if (!document.hidden) { resumeAnim(); resumeDrift(); } });
     // One frame of an animation at time sec (seconds). Still frames are only redrawn when
     // something they show changes.
-    function drawAnimFrame(canvas, el, t, sec, still) {
-        const kind = canvas.__kind || t.bgAnim, spec = BG_ANIMS[kind]; if (!spec) return;
+    function drawAnimFrame(canvas, el, t, sec, still, look) {
+        const kind = canvas.__kind || t.bgAnim, spec = BG_ANIMS[kind]; if (!spec || !ANIM_DRAW[kind]) return;
         const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
+        look = look || animLook(t, kind);
         const k = Math.min(1, spec.res / Math.max(W, H)) * (kind === "stars" ? Math.min(2, window.devicePixelRatio || 1) : 1);
         const cw = Math.max(1, Math.round(W * k)), ch = Math.max(1, Math.round(H * k));
-        const colors = animColors(t);
+        const colors = canvasColors(canvas, t, look);
         if (still) {
-            const sig = JSON.stringify([kind, cw, ch, colors, t.bgIntensity, t.mode, kind === "artblur" ? artUrl : 0, sec]);
+            const sig = JSON.stringify([kind, cw, ch, colors, look.intensity, look.source, t.mode, kind === "artblur" ? artUrl : 0, sec]);
             if (canvas.__sig === sig) return;
             canvas.__sig = sig;
         }
         const ctx = fitCanvas(canvas, cw, ch);
         ctx.clearRect(0, 0, cw, ch);
-        const I = num(t.bgIntensity, 0, 100, 40) / 100, sp = num(t.bgSpeed, 0.25, 3, 1), time = sec * sp, b = still ? 0 : beat(t);
+        const I = look.intensity, time = sec * look.speed, b = still ? 0 : beat(look);
         const dark = t.mode !== "light";
-        try { ANIM_DRAW[kind](ctx, cw, ch, time, colors, I, b, dark, t); } catch (e) { console.warn("Background animation failed", e); }
+        try { ANIM_DRAW[kind](ctx, cw, ch, time, colors, I, b, dark, t, look); } catch (e) { console.warn("Background animation failed", e); }
         canvas.__drawn = true;
     }
     const TAU = Math.PI * 2;
@@ -810,14 +912,15 @@
             ctx.globalCompositeOperation = "source-over";
         },
         // Tiny dots in three depths drifting slowly sideways (parallax), twinkling.
-        stars(ctx, W, H, time, colors, I, b, dark) {
+        stars(ctx, W, H, time, colors, I, b, dark, t, look) {
+            const own = !!(look && look.source === "custom" && look.colors.length);
             const n = Math.round(90 + 110 * I), unit = Math.max(1, Math.round(Math.max(W, H) / 900));
             for (let i = 0; i < n; i++) {
                 const depth = 1 + Math.floor(seeded(i, 1) * 3), speed = 0.004 * depth;
                 const x = ((seeded(i, 2) + time * speed) % 1) * W, y = seeded(i, 3) * H;
                 const tw = 0.55 + 0.45 * Math.sin(time * (0.6 + seeded(i, 4) * 1.6) + i);
                 const a = Math.min(1, (0.25 + 0.25 * depth) * tw * (0.5 + I * 0.8) * (1 + 0.6 * b));
-                const c = seeded(i, 5) < 0.18 ? colors[i % colors.length] : (dark ? "#ffffff" : "#1b1d26");
+                const c = own || seeded(i, 5) < 0.18 ? colors[i % colors.length] : (dark ? "#ffffff" : "#1b1d26");
                 ctx.fillStyle = rgba(c, a);
                 const s = unit * (depth === 3 ? 2 : 1);
                 ctx.fillRect(Math.round(x), Math.round(y), s, s);
@@ -894,14 +997,20 @@
         const cw = Math.max(1, Math.round(W * k)), ch = Math.max(1, Math.round(H * k));
         if (cans.base) drawBase(el, cans.base, t, opts, W, H, k, cw, ch);
         if (cans.anim) {
-            cans.anim.__kind = animKind(t, opts); // the theme's own, or the one picked for every theme
-            // Live layers move (unless motion is reduced); theme cards and previews get a still frame.
-            if (!opts.static && document.documentElement.dataset.motion !== "reduce") startAnim(cans.anim, el, t);
-            else { stopAnim(cans.anim); drawAnimFrame(cans.anim, el, t, opts.still != null ? opts.still : 12, true); }
+            const kind = animKind(t, opts); // the theme's own, or the one picked for every theme
+            const c = cans.anim, changed = c.__kind !== kind || c.__tid !== t.id;
+            if (changed && c.__kind && !opts.static) { c.classList.remove("tl-fade"); void c.offsetWidth; c.classList.add("tl-fade"); }
+            c.__kind = kind; c.__tid = t.id;
+            if (changed) { c.__drawn = false; c.__sig = null; }
+            const look = animLook(t, kind, opts);
+            // Live layers move (unless motion is reduced and it isn't set to keep moving); theme
+            // cards and previews get a still frame.
+            if (!opts.static && (document.documentElement.dataset.motion !== "reduce" || look.always)) startAnim(c, el, t, opts);
+            else { stopAnim(c); drawAnimFrame(c, el, t, opts.still != null ? opts.still : 12, true, look); }
         }
         if (cans.dots) {
             const dots = t.dots.slice(0, MAX_DOTS);
-            if (t.animate && !opts.static && document.documentElement.dataset.motion !== "reduce") startDrift(cans.dots, el, t, dots);
+            if (t.animate && !opts.static && document.documentElement.dataset.motion !== "reduce" && !perfOff(liveSettings(), "bg")) startDrift(cans.dots, el, t, dots);
             else {
                 stopDrift(cans.dots);
                 const blur = num(t.blur, 0, 50, 0), sig = JSON.stringify([dots, blur, cw, ch]);
@@ -1001,6 +1110,7 @@
         if (FONTS[raw.font] && raw.font !== "default") t.font = raw.font;
         // 2026-12 fields (Typography, Shape, Motion, Background). Older themes just lack them.
         if (FONTS[raw.headFont]) t.headFont = raw.headFont;
+        for (const k of ["titleFont", "metaFont", "labelFont"]) if (FONTS[raw[k]]) t[k] = raw[k];
         if (raw.headWeight != null) t.headWeight = Math.round(num(raw.headWeight, 500, 900, 800) / 100) * 100;
         if (raw.tracking != null) t.tracking = num(raw.tracking, -4, 6, 0);
         if (raw.textScale != null) t.textScale = num(raw.textScale, 85, 120, 100);
@@ -1141,7 +1251,9 @@
         for (const [k, attr] of [["quietArt", "qArt"], ["quietText", "qText"], ["quietProgress", "qProgress"], ["quietButtons", "qButtons"]]) setData(root, attr, s[k] === false ? "0" : "1");
         setData(root, "qDrift", s.quietDrift ? "1" : "0");
         setData(root, "qSmooth", s.quietSmooth ? "1" : "0");
-        setData(root, "anim", s.animations === false || s.reduceMotion || sysCalm ? "0" : "1");
+        setData(root, "anim", s.animations === false || s.reduceMotion || sysCalm || perfOff(s, "motion") ? "0" : "1");
+        setData(root, "perf", s.perf ? "1" : "0");
+        setData(root, "perfKeep", s.perf && Array.isArray(s.perfKeep) ? s.perfKeep.join(" ") : "");
         setData(root, "outline", theme.outline ? "1" : "0");
         setData(root, "lift", theme.hoverLift === false ? "0" : "1");
         setData(root, "pageAnim", theme.pageAnim || "rise");
@@ -1157,7 +1269,8 @@
         if (artUrl === url) return;
         artUrl = url || null;
         const t = current && current.theme;
-        if (t && ((t.image && t.image.src === "art") || t.bgAnim === "artblur" || (t.bgSource && t.bgSource !== "theme"))) {
+        const s = liveSettings(), tune = s.bgTune && typeof s.bgTune === "object" ? Object.values(s.bgTune) : [];
+        if (t && ((t.image && t.image.src === "art") || t.bgAnim === "artblur" || s.bgOverride === "artblur" || (t.bgSource && t.bgSource !== "theme") || tune.some((x) => x && (x.source === "art" || x.source === "both")))) {
             for (const [c] of animating) c.__sig = null;
             paintLayers();
         }
@@ -1167,7 +1280,7 @@
         BASE_THEMES, DEFAULT_SETTINGS, FONTS, STYLES, MAX_COLORS, MAX_DOTS, MAX_SPOTS, ELEMENTS, elementDefaults,
         loadSettings, saveSettings, loadCustom, saveCustom, allThemes, findTheme, buildVars, apply, sanitizeTheme,
         paintLayer, paintLayers, resumeDrift: () => { resumeDrift(); resumeAnim(); }, hasLayer, dotsFromStyle, setArtUrl, getArtUrl: () => artUrl,
-        BG_ANIMS, fontStack, resolvePair, current: () => current,
+        BG_ANIMS, fontStack, FONT_CATS, FONT_ROLES, resolvePair, current: () => current, perfOff, animLook,
         putImage, getImageUrl, deleteImage, pruneImages, encodeTheme, decodeTheme,
         util: { hexToRgb, rgbToHex, mix, rgba, lum, contrast, readableOn, hexToHsl, hslToHex, isHex }
     };
