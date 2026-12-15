@@ -35,6 +35,9 @@ can't install an older version over a newer one, so going back there means unins
 
 **Listening**
 - Crossfade, playback speed (with or without keeping the pitch), sound presets, a volume leveller and a sleep timer.
+- **Sound for one song:** any song's ⋯ menu → Sound for this song gives it its own speed, bass, mid, treble,
+  reverb and balance (with quick looks like Slowed and Sped up). Only that song changes, the file is never touched,
+  and it goes back to normal when Prism closes unless you tick "Remember for this song".
 - Queue with drag and drop, shuffle, repeat, and an up-next reminder.
 - A DJ mode with two decks.
 - Lock-screen and notification controls on Android, plus Android Auto.
@@ -44,14 +47,22 @@ can't install an older version over a newer one, so going back there means unins
 - Play counts and listening time per song and artist, with a week / month / year / all-time chart.
 - A "when you listen" clock, streaks, milestones, most-skipped songs, song of the day, and a yearly Wrapped.
 
-**Make it yours** (Settings → Appearance)
-- **Layout:** five built-in layouts, each with a little drawing so you can see what you get. Studio (the default)
+**Make it yours** (Settings: pages for Playback, Sound, Layout, Theme, Fonts & text, Background, Motion &
+visualizer, Home & lists, Performance, Quiet mode, Library & stats and General, with a search across all of them.
+On a phone they open as a list, like a phone's own settings app.)
+- **Layout:** eight built-in layouts, each with a little drawing so you can see what you get. Studio (the default)
   floats the sidebar, page, queue and player as rounded panels; Classic is the old edge-to-edge look; Modern puts
   the navigation in a top bar; Focus is an icon rail with a floating player "island"; Half fits a half-width
-  window. Make your own from any of them: navigation, sidebar width, how panels sit and the space between them,
-  the player (bar, floating, island), the queue, the Now playing view (big cover, split with the queue, minimal),
-  Home (grid, list, shelves), cover art shape, headings, spacing and corner rounding. Reset to built-in and
-  Duplicate are in the layout editor.
+  window. Pocket, Stream and Vinyl change the whole app, phone included: Pocket has a big title, a frosted tab bar
+  and a floating mini player card; Stream has compact playlist tiles, a tab bar that fades into the page and an
+  art-coloured mini player; Vinyl drops the tab bar for a floating pill of icons, with round covers and a spinning
+  record in the mini player. Make your own from any of them: navigation, sidebar width, how panels sit and the
+  space between them, the player (bar, floating, island), the queue, the Now playing view (big cover, split with
+  the queue, minimal), Home (grid, list, shelves), cover art shape, headings, spacing, corner rounding and the
+  phone style (Classic, Pocket, Stream, Deck). Reset to built-in and Duplicate are in the layout editor.
+- **Dock spacing:** how far a floating player or phone bar sits from the bottom, the space above it, and the gap
+  between the phone's bar and mini player. The "selected songs" bar, buttons, toasts and the end of every list
+  keep clear of it.
 - **Theme:** 13 built-in themes (Prism, Violet Dusk, Midnight, Graphite, Nord, Ember, Sunset, Forest, Neon, Cloud,
   Peach, Mint, Paper), each with its own moving background, and a theme editor: colours, colour dots, pictures,
   effects, Shape (corner roundness, see-through panels, borders, shadow strength), Typography (heading and body
@@ -60,12 +71,23 @@ can't install an older version over a newer one, so going back there means unins
   theme or the song cover, and an option to pulse with the bass). It can start from the song cover, "Surprise me"
   always picks readable colours, a contrast check flags hard-to-read text with a one-tap fix, and a theme can be a
   light and dark pair that follows your system. Theme codes carry all of it, and older codes still open.
-- **Fonts:** Poppins by default, plus Inter, Plus Jakarta Sans, Manrope, Outfit, DM Sans, Space Grotesk, Sora,
-  JetBrains Mono and your system font, with separate heading and body fonts. Every font ships with the app
-  (`fonts/`), so nothing is fetched from the internet.
-- **Background and motion:** pick one moving background for every theme or let each theme choose, or turn it off.
-  It pauses when Prism is hidden, minimised or on low battery. Reduce motion (or your system's own setting) turns
-  every animation off.
+- **Fonts & text:** 26 fonts in six kinds: clean (Poppins, Inter, Plus Jakarta Sans, Manrope, DM Sans, Outfit,
+  Sora, Lexend), rounded (Nunito, Quicksand, Rubik), display (Space Grotesk, Bricolage Grotesque, Syne, Unbounded),
+  serif (Fraunces, Playfair Display, DM Serif Display, Lora, Libre Baskerville), condensed (Oswald, Barlow
+  Condensed, Bebas Neue) and mono (JetBrains Mono, Space Mono, IBM Plex Mono), plus your system font. Pairings set
+  the whole app in one tap (Editorial, Magazine, Book, Friendly, Poster, Arena, Terminal and more), then each part
+  can have its own font: headings, song titles, artists and details (song counts, dates, lengths), labels and
+  buttons (sort buttons, small headings, times) and everything else, with a live preview and a text size slider.
+  Every font ships with the app (`fonts/`), so nothing is fetched from the internet.
+- **Background:** pick one moving background for every theme or let each theme choose, or turn it off. Each
+  animation has its own settings, kept whichever theme you use: colours (the theme's, the song cover's, both, or
+  up to four of your own), speed, strength, reacting to the music, and "Always moving". It keeps moving behind
+  Settings and pop-ups unless you ask it to pause there, and stops while Prism is hidden or minimised.
+- **Visualizer:** Bars, Wave or Line, drawn from a finer analysis of the music with smooth rises and falls, so it
+  no longer steps or stutters. Reduce motion (or your system's own setting) turns every animation off.
+- **Performance mode** (Settings → Performance, or the bolt on Home): turns the heavy parts off for real, not just
+  out of sight: the moving background, the visualizer, colours from covers, glass blur, animations and Home's
+  shelves, song of the day and chart. Tick the ones to keep. Playback, sound, stats and sync carry on as normal.
 - **Desktop window:** Prism draws its own title bar in your theme's colours (double-click it to maximise). On a
   tiling window manager, Display → "Use the system title bar" switches back to the system frame.
 - A bars app icon in four colours (Dark, Light, Mono, Spectrum): Settings → Appearance → Icon changes the icon on
